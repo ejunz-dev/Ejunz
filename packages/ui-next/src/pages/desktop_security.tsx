@@ -9,7 +9,7 @@ import {
 import { usePageData, useUserContext } from '../context/page-data';
 import { useBuildUrl } from '../hooks/use-build-url';
 import { i18n } from '../i18n';
-import './home_security.css';
+import './desktop_security.css';
 
 interface Geoip {
   display?: string;
@@ -159,7 +159,7 @@ function Modal({ title, onClose, children, footer }: ModalProps) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="uix-modal" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="uix-modal uix-modal--security" role="dialog" aria-modal="true" aria-label={title}>
         <header className="uix-modal__header">
           <h2 className="uix-modal__title">{title}</h2>
           <button type="button" className="uix-modal__close" onClick={onClose} aria-label={i18n('Close')}>×</button>
@@ -403,11 +403,11 @@ function AuthenticatorList({ authenticators, url }: { authenticators: Authentica
   );
 }
 
-export default function HomeSecurity() {
+export default function DesktopSecurity() {
   const { args } = usePageData();
   const user = useUserContext();
   const buildUrl = useBuildUrl();
-  const url = buildUrl('home_security');
+  const url = buildUrl('desktop_security');
 
   const sessions = useMemo(
     () => (Array.isArray(args.sessions) ? args.sessions as Session[] : []),
@@ -471,7 +471,7 @@ export default function HomeSecurity() {
   }
 
   return (
-    <div className="uix-home-security">
+    <div className="uix-desktop-security">
       {hasLocalMail ? (
         <Callout type="warn">{i18n("You haven't set an email.")}</Callout>
       ) : null}

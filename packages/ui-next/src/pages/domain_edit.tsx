@@ -124,7 +124,7 @@ export default function DomainEdit() {
     <DomainManageLayout>
       <div className="uix-domain-edit">
         <h1>{i18n('Edit Domain')}</h1>
-        <form method="post" action={window.location.href}>
+        <form method="post" action={window.location.href} data-settings-save-form>
           {[...families.entries()].map(([family, values]) => (
             <Card key={family} title={i18n(family)}>
               <div className="uix-domain-edit__fields">
@@ -132,7 +132,7 @@ export default function DomainEdit() {
               </div>
             </Card>
           ))}
-          <div className="uix-domain-edit__submit"><Button type="submit" variant="primary">{i18n('Save All Changes')}</Button></div>
+          <div className="uix-domain-edit__submit" data-settings-save-control><Button type="submit" variant="primary">{i18n('Save All Changes')}</Button></div>
         </form>
       </div>
     </DomainManageLayout>

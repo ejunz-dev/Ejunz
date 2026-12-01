@@ -39,7 +39,7 @@ export default function DomainJoinApplications() {
         ) : null}
         {roles.length <= 1 ? <Callout type="warn">{i18n("The 'default' role applies to ALL REGISTERED USER. You may want to create a new role in 'Manage Role' page.")}</Callout> : null}
         <Card title={i18n('Settings')}>
-          <form method="post" action={window.location.href} className="uix-domain-join-applications__form">
+          <form method="post" action={window.location.href} className="uix-domain-join-applications__form" data-settings-save-form>
             <label className="uix-domain-join-applications__field">
               <span>{i18n('Method')}</span>
               <select className="uix-domain-join-applications__input" name="method" value={method} onChange={(event) => setMethod(Number(event.target.value))}>
@@ -67,7 +67,7 @@ export default function DomainJoinApplications() {
               <input className="uix-domain-join-applications__input" name="invitationCode" defaultValue={settings?.code || ''} disabled={method !== 2} />
               <small>{i18n('The invitation code must contain only letters and numbers and be no longer than 64 characters.')}</small>
             </label>
-            <div><Button type="submit" variant="primary">{i18n('Update Settings')}</Button></div>
+            <div data-settings-save-control><Button type="submit" variant="primary">{i18n('Update Settings')}</Button></div>
           </form>
         </Card>
       </div>

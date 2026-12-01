@@ -1,37 +1,44 @@
-/* Homepage layout. Shared primitives (uix-card/list/button/tag/callout/muted) live in components/ui.css. */
-
-.uix-home {
-  width: min(1200px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 0 0 2rem;
+/* Desktop widget layout. */
+.nodes-desktop-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
   box-sizing: border-box;
+  width: min(100%, 1000px);
+  min-width: 0;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 40px;
 }
-.uix-home__columns {
+.nodes-desktop-columns {
   display: grid;
+  flex: 1;
+  min-height: 0;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 1rem;
-  margin-top: 1rem;
-  align-items: start;
+  align-items: stretch;
 }
-.uix-home__column {
-  grid-column: span 12;
-  min-width: 0;
+.nodes-desktop-column {
   display: flex;
+  min-width: 0;
+  min-height: 0;
   flex-direction: column;
+  justify-content: center;
   gap: 1rem;
 }
-@media (max-width: 1024px) {
-  .uix-home {
-    width: min(980px, calc(100% - 2rem));
-  }
-  .uix-home__column {
-    grid-column: span 12 !important;
-  }
+.nodes-desktop-widget { width: 100%; min-width: 0; }
+.nodes-desktop-widget-error {
+  padding: 1rem;
+  border: 1px solid var(--web-negative);
+  border-radius: 5px;
+  background: var(--web-card-bg);
+  color: var(--web-negative);
+  text-align: center;
 }
-@media (max-width: 640px) {
-  .uix-home {
-    width: calc(100% - 1.5rem);
-  }
+@media (max-width: 600px) {
+  .nodes-desktop-main { padding: 36px 20px 24px; }
+  .nodes-desktop-column { grid-column: span 12 !important; }
 }
 .uix-bulletin {
   white-space: pre-wrap;

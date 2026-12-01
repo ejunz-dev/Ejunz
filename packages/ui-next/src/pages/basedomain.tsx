@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { usePageData } from '../context/page-data';
 import { Button, Card, Link, Tag } from '../components';
+import { desktopRoute } from '../desktop/nav';
+import { useRouteMap } from '../hooks/use-route-map';
 import { i18n } from '../i18n';
 import './basedomain.css';
 
@@ -60,7 +62,7 @@ export default function BaseDomain() {
         {!filtered.length ? <div className="uix-muted">{i18n('No knowledge bases in this domain yet.')}</div> : null}
       </div>
       <p className="uix-muted" style={{ marginTop: '1rem' }}>
-        <Link to="homepage">{i18n('homepage')}</Link>
+        <Link to={desktopRoute(useRouteMap()) || 'desktop'}>{i18n('Desktop')}</Link>
       </p>
     </div>
   );

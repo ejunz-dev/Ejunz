@@ -8,8 +8,6 @@ import type { DocStatusType } from './model/document';
 import type { GroupDefinitionDoc } from './model/agent';
 import type { Handler } from './service/server';
 
-export * from '@ejunz/common/types';
-
 type document = typeof import('./model/document');
 
 export interface System {

@@ -66,6 +66,17 @@ class SwitchLanguageHandler extends Handler {
     }
 }
 
+class SetThemeHandler extends Handler {
+    noCheckPermView = true;
+
+    @param('theme', Types.Range(['light', 'dark']))
+    async get(domainId: string, theme: 'light' | 'dark') {
+        this.checkPriv(PRIV.USER_PRIV_USER_PROFILE);
+        await user.setById(this.user._id, { theme });
+        this.back();
+    }
+}
+
 export class FilesHandler extends Handler {
     noCheckPermView = true;
     udoc: User;
@@ -98,7 +109,7 @@ export class FilesHandler extends Handler {
             urlForFilePreview: (filename: string) => this.url('fs_download', { uid: this.udoc._id, filename, noDisposition: 1 }),
         };
         this.response.pjax = 'partials/files.html';
-        this.response.template = 'home_files.html';
+        this.response.template = 'desktop_files.html';
     }
 
     @post('filename', Types.Filename)
@@ -226,7 +237,8 @@ class HeapSnapshotHandler extends Handler {
 
 export async function apply(ctx: Context) {
     ctx.Route('switch_language', '/language/:lang', SwitchLanguageHandler);
-    ctx.Route('home_files', '/file', FilesHandler);
+    ctx.Route('set_theme', '/set_theme/:theme', SetThemeHandler);
+    ctx.Route('desktop_files', '/file', FilesHandler);
     ctx.Route('file_view', '/file/view/:filename', FileViewHandler);
     ctx.Route('fs_download', '/file/:uid/:filename', FSDownloadHandler);
     ctx.Route('storage_named', '/storage/:filename', StorageHandler);

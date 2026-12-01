@@ -1,0 +1,45 @@
+import type { PageData } from '../context/page-data';
+import { endpoints } from '../globals';
+
+const SHELL_KEYS = ['navItems', 'navDropdown', 'groupspaceItems', 'settingsFamilies', 'settingsItems', 'settingsSystemFamilies', 'joinedDomains', 'domain', 'domainId', 'navBrandUrl', 'navBrandLogo', 'desktopColumns', 'desktopPrefs', 'footerPins'];
+
+export class PageRedirectError extends Error {
+  constructor(readonly url: string) {
+    super('redirect');
+  }
+}
+
+export async function loadPage(url: string, shell: PageData, options: { followRedirect?: boolean } = {}): Promise<PageData> {
+  const ep = endpoints[0] || window.location.origin;
+  const reqUrl = new URL(url, ep).href;
+  const response = await fetch(reqUrl, {
+    headers: {
+      Accept: 'application/json',
+      'x-ejunz-inject': 'uicontext,usercontext,pagename',
+    },
+  });
+  if (response.redirected) {
+    if (options.followRedirect !== false) window.location.href = response.url;
+    throw new PageRedirectError(response.url);
+  }
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+  const body = await response.json();
+  const name = response.headers.get('x-ejunz-page') || '';
+  const template = response.headers.get('x-ejunz-template') || '';
+  const { UiContext, UserContext, ...pageArgs } = body as Record<string, any>;
+  const previous = shell.args.UiContext || {};
+  const nextUi = UiContext && typeof UiContext === 'object' ? { ...UiContext } : { ...previous };
+  for (const key of SHELL_KEYS) {
+    if (nextUi[key] === undefined && previous[key] !== undefined) nextUi[key] = previous[key];
+  }
+  return {
+    name,
+    template,
+    url,
+    args: {
+      ...pageArgs,
+      UiContext: nextUi,
+      UserContext: UserContext && typeof UserContext === 'object' ? UserContext : shell.args.UserContext,
+    },
+  };
+}

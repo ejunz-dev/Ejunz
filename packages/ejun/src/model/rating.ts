@@ -203,13 +203,13 @@ function enrichSortAndRank(rows: DomainStatRow[]): RankedStatRow[] {
     return enriched.map((r, i) => ({ ...r, rank: i + 1 }));
 }
 
-/** Build full contribution leaderboard (expensive; prefer cached reads on homepage). */
+/** Build full contribution leaderboard (expensive; prefer cached reads on desktop). */
 export async function buildSortedContributionRows(domainId: string): Promise<RankedStatRow[]> {
     const rows = await aggregateContributionByUser(domainId);
     return enrichSortAndRank(rows);
 }
 
-/** Build full consumption leaderboard (expensive; prefer cached reads on homepage). */
+/** Build full consumption leaderboard (expensive; prefer cached reads on desktop). */
 export async function buildSortedConsumptionRows(db: Db, domainId: string): Promise<RankedStatRow[]> {
     const rows = await aggregateConsumptionByUser(db, domainId);
     return enrichSortAndRank(rows);

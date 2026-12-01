@@ -14,27 +14,27 @@
   -moz-osx-font-smoothing: grayscale;
   color: var(--dsw-alias-label-primary);
   background: var(--dsw-alias-bg-base);
-  --bd-bg: #f5f7f8;
+  --bd-bg: #fafafa;
   --bd-surface: #fff;
-  --bd-ink: #17212b;
-  --bd-muted: #71808d;
-  --bd-line: #dce3e8;
-  --bd-accent: #1769aa;
-  --bd-accent-soft: #e8f2fa;
-  --bd-problem-accent: #a65c14;
-  --bd-problem-accent-soft: #fff2e4;
+  --bd-ink: #171717;
+  --bd-muted: #737373;
+  --bd-line: #eaeaea;
+  --bd-accent: #0070f3;
+  --bd-accent-soft: #f0f7ff;
+  --bd-problem-accent: #b45309;
+  --bd-problem-accent-soft: #fff8eb;
 }
 
 .ea-app[data-ds-dark-theme] {
-  --bd-bg: #15191d;
-  --bd-surface: #20262c;
-  --bd-ink: #e6edf3;
-  --bd-muted: #9aa7b2;
-  --bd-line: #38434d;
-  --bd-accent: #7db7e8;
-  --bd-accent-soft: #263d50;
-  --bd-problem-accent: #f2a65a;
-  --bd-problem-accent-soft: #4a2e18;
+  --bd-bg: #000;
+  --bd-surface: #111;
+  --bd-ink: #ededed;
+  --bd-muted: #a1a1a1;
+  --bd-line: #242424;
+  --bd-accent: #52a8ff;
+  --bd-accent-soft: #102033;
+  --bd-problem-accent: #f5a524;
+  --bd-problem-accent-soft: #2a220c;
 }
 
 .ea-pageShell {
@@ -446,6 +446,8 @@
 .ea-sessionDrawer {
   display: flex;
   width: min(var(--ea-session-drawer-width), calc(100vw - 1rem));
+  background: var(--bd-surface);
+  color: var(--bd-ink);
   animation: bd-drawer-in-right .12s ease;
   flex-direction: column;
   overflow-x: hidden;
@@ -1242,7 +1244,7 @@
   border: none;
   border-radius: 999px;
   background: var(--dsw-alias-button-info-fill);
-  color: #fff;
+  color: var(--dsw-alias-label-primary-foreground);
   cursor: pointer;
   transition: background-color 100ms ease;
 }
@@ -1292,7 +1294,7 @@
   width: auto;
   max-width: 100%;
   object-fit: contain;
-  color: #FF6400;
+  color: #ededed;
 }
 
 .ea-notice {
@@ -1939,7 +1941,7 @@
 .ea-questionSubmit {
   border-color: var(--dsw-alias-button-info-fill);
   background: var(--dsw-alias-button-info-fill);
-  color: #fff;
+  color: var(--dsw-alias-label-primary-foreground);
 }
 
 .ea-questionItem {

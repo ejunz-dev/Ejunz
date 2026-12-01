@@ -1004,7 +1004,7 @@ export class BaseEditorHandler extends Handler {
             buildTodayContributionAllDomains(uid),
         ]);
         const { contributions, contributionDetails } = contrib;
-        // Keep "This domain today" consistent with homepage stats (single source of truth).
+        // Keep "This domain today" consistent with desktop stats (single source of truth).
         const todayKey = moment.utc().format('YYYY-MM-DD');
         const t = await getTodayUserDomainContribution(domainId, uid, todayKey);
         const todayContribution = { ...t, nodeChars: 0, cardChars: 0, problemChars: 0 };

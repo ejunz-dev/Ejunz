@@ -346,10 +346,8 @@ body[data-ds-dark-theme] {
  * font stack deliberately omits a bare `monospace` tail (Windows CJK falls
  * back to SimSun otherwise). */
 .ea-app {
-  --dsw-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --ds-font-family-code: 'SF Mono', 'JetBrains Mono', 'Fira Code', Consolas,
-    'Liberation Mono', Menlo, Courier, 'PingFang SC', 'Microsoft YaHei';
+  --dsw-font-family: "Geist", "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ds-font-family-code: "Geist Mono", "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --ds-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-transition-duration: 0.2s;
   --ds-transition-duration-fast: 0.1s;
@@ -445,4 +443,109 @@ body[data-ds-dark-theme] {
    matches the transparent track rather than the UA's opaque default. */
 ::-webkit-scrollbar-corner {
   background: transparent;
+}
+
+/* Unkernel palette for the dark theme only. The light alias sheet above stays in effect otherwise. */
+.ea-app[data-ds-dark-theme],
+body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: #000;
+  --dsw-alias-bg-layer-1: #0a0a0a;
+  --dsw-alias-bg-layer-2: #111111;
+  --dsw-alias-bg-layer-3: #161616;
+  --dsw-alias-bg-mask-1: rgb(0 0 0 / 50%);
+  --dsw-alias-bg-mask-2: rgb(0 0 0 / 32%);
+  --dsw-alias-bg-mask-3: rgb(0 0 0 / 48%);
+  --dsw-alias-bg-mask-photo: rgb(0 0 0 / 88%);
+  --dsw-alias-bg-mask-drop: rgb(0 0 0 / 70%);
+  --dsw-alias-bg-module-platform: #161616;
+  --dsw-alias-bg-multi-select: #1a1a1a;
+  --dsw-alias-bg-overlay: #1a1a1a;
+  --dsw-alias-bg-skeleton: rgb(255 255 255 / 8%);
+  --dsw-alias-border-inverted2: #242424;
+  --dsw-alias-border-inverted: #333333;
+  --dsw-alias-border-l1: #242424;
+  --dsw-alias-border-l2-darkmode-thin: #242424;
+  --dsw-alias-border-l2: #242424;
+  --dsw-alias-border-l3: #333333;
+  --dsw-alias-border-l4: #333333;
+  --dsw-alias-brand-primary-invert: #000;
+  --dsw-alias-brand-primary-new-colorprimary-new-color: #52a8ff;
+  --dsw-alias-brand-primary: #ededed;
+  --dsw-alias-brand-text: #ededed;
+  --dsw-alias-button-contrast-fill: #ededed;
+  --dsw-alias-button-elevated-fill: rgb(255 255 255 / 9%);
+  --dsw-alias-button-floating-fill: #111111;
+  --dsw-alias-button-floating-hover: #1a1a1a;
+  --dsw-alias-button-ghost-active-border: #333333;
+  --dsw-alias-button-ghost-active-fill: #1a1a1a;
+  --dsw-alias-button-ghost-active-hover: #242424;
+  --dsw-alias-button-info-fill: #ededed;
+  --dsw-alias-button-info-hover: #ffffff;
+  --dsw-alias-button-primary-dimmed: #1a1a1a;
+  --dsw-alias-button-primary-fill: #ededed;
+  --dsw-alias-button-primary-hover: #ffffff;
+  --dsw-alias-button-tool-bar-fill-invisible: rgb(255 255 255 / 8%);
+  --dsw-alias-button-tool-bar-fill: rgb(255 255 255 / 9%);
+  --dsw-alias-button-tool-bar-hover: rgb(255 255 255 / 14%);
+  --dsw-alias-interactive-bg-active: rgb(255 255 255 / 14%);
+  --dsw-alias-interactive-bg-hover-accent: rgb(255 255 255 / 14%);
+  --dsw-alias-interactive-bg-hover-danger: rgb(255 97 102 / 15%);
+  --dsw-alias-interactive-bg-hover-solid: #1a1a1a;
+  --dsw-alias-interactive-bg-hover: rgb(255 255 255 / 8%);
+  --dsw-alias-label-caption: #7d7d7d;
+  --dsw-alias-label-dimmed: #333333;
+  --dsw-alias-label-primary-bluish: #ededed;
+  --dsw-alias-label-primary-dimmed: #a1a1a1;
+  --dsw-alias-label-primary-foreground: #000;
+  --dsw-alias-label-primary-inverted: #0a0a0a;
+  --dsw-alias-label-primary: #ededed;
+  --dsw-alias-label-secondary: #a1a1a1;
+  --dsw-alias-label-tertiary: #7d7d7d;
+  --dsw-alias-markdown-citation: #111111;
+  --dsw-alias-markdown-code-block-banner: #111111;
+  --dsw-alias-markdown-code-block: #0a0a0a;
+  --dsw-alias-markdown-code-segment-selected: #161616;
+  --dsw-alias-markdown-code-segment-unselected: #0a0a0a;
+  --dsw-alias-markdown-inline-code: #1a1a1a;
+  --dsw-alias-markdown-placeholder: #111111;
+  --dsw-alias-markdown-tag: #1a1a1a;
+  --dsw-alias-scrollbar-bg-l1: #333333;
+  --dsw-alias-scrollbar-bg-l2: #3a3a3a;
+  --dsw-alias-scrollbar-hover-l1: #555555;
+  --dsw-alias-scrollbar-hover-l2: #666666;
+  --dsw-alias-state-business-primary: #52a8ff;
+  --dsw-alias-state-business-tertiary: #102033;
+  --dsw-alias-state-error-primary: #ff6166;
+  --dsw-alias-state-error-secondary: #ff6166;
+  --dsw-alias-state-success-primary: #45d483;
+  --dsw-alias-state-success-secondary: #45d483;
+  --dsw-alias-state-success-tertiary: #143028;
+  --dsw-alias-state-warn-label: #f5a524;
+  --dsw-alias-state-warn-primary: #f5a524;
+  --dsw-alias-state-warn-secondary: #f5a524;
+  --dsw-alias-state-warn-tertiary: #2a220c;
+  --dsw-alias-toast-bg: #121212;
+  --dsw-alias-tooltip-bg: #000;
+  --dsw-specific-bubble-highlight: #1a1a1a;
+  --dsw-specific-bubble: #111111;
+  --dsw-specific-input-major: #0a0a0a;
+  --dsw-specific-login-input: #0a0a0a;
+  --dsw-specific-menu: #000;
+  --dsw-specific-selector: #161616;
+  --dsw-specific-sidebar-fill: #0a0a0a;
+  --dsw-specific-sidebar-nav-item-active-accent: #52a8ff;
+  --dsw-specific-sidebar-nav-item-active: rgb(255 255 255 / 10%);
+  --dsw-specific-sidebar-nav-item-hover: #1a1a1a;
+  --dsw-specific-tip: #161616;
+  --dsw-static-deepseek-400: #52a8ff;
+  --dsw-static-deepseek-450: #52a8ff;
+  --dsw-static-deepseek-500: #52a8ff;
+  --dsw-static-green-400: #45d483;
+  --dsw-static-green-500: #45d483;
+  --dsw-static-amber-400: #f5a524;
+  --dsw-static-amber-500: #f5a524;
+  --dsw-static-amber-600: #f5a524;
+  --dsw-static-red-400: #ff6166;
+  --dsw-static-red-500: #ff6166;
+  --dsw-static-red-600: #ff6166;
 }

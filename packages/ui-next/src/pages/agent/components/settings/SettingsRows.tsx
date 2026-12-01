@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { i18n } from '@/i18n';
+import { useUserContext } from '@/context/page-data';
+import { useBuildUrl } from '@/hooks/use-build-url';
+import { getLocaleList, i18n } from '@/i18n';
 import { RowMenu, type RowMenuItem } from './RowMenu';
 import css from './SettingsRows.module.css';
 
@@ -24,35 +26,22 @@ function SettingsRowShell({ title, description, alert, children }: SettingsRowSh
     </div>;
 }
 
-const LOCALE_ITEMS: RowMenuItem[] = [
-    { id: 'zh', label: i18n('Chinese') },
-    { id: 'en', label: i18n('English') },
-];
-
-export function LanguageRow({ rpc }: { rpc: SettingsRpc }) {
-    const [active, setActive] = useState('zh');
-
-    useEffect(() => {
-        let disposed = false;
-        void (async () => {
-            try {
-                const value = await rpc('settings.describe', {}) as { namespaces?: { ns?: string; value?: unknown }[] };
-                const stored = (value.namespaces ?? []).find((item) => item.ns === 'locale')?.value;
-                if (!disposed && stored && typeof stored === 'object' && typeof (stored as Record<string, unknown>).preference === 'string') {
-                    setActive((stored as { preference: string }).preference);
-                }
-            } catch { }
-        })();
-        return () => { disposed = true; };
-    }, [rpc]);
+export function LanguageRow() {
+    const user = useUserContext();
+    const buildUrl = useBuildUrl();
+    const active = String(user.viewLang || 'zh');
+    const items = Object.entries(getLocaleList()).map(([id, info]) => ({
+        id,
+        label: info.flag ? `${info.flag} ${info.name}` : info.name,
+    }));
 
     const select = (id: string) => {
-        setActive(id);
-        window.location.reload();
+        if (id === active) return;
+        window.location.href = buildUrl('switch_language', { lang: id });
     };
 
     return <SettingsRowShell title={i18n('Language')}>
-        <RowMenu items={LOCALE_ITEMS} selectedId={active} onSelect={select} />
+        <RowMenu items={items} selectedId={active} onSelect={select} />
     </SettingsRowShell>;
 }
 
