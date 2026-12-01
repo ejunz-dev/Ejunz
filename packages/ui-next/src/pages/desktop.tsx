@@ -1,9 +1,9 @@
 import { Fragment, type ReactNode } from 'react';
 import { usePageData } from '../context/page-data';
 import { Button, Callout, Card, List, ListItem, Tag } from '../components';
-import { HitokotoWidget, SuggestionWidget } from '../components/homepage';
+import { HitokotoWidget, McpRequestsWidget, McpSessionsWidget, SuggestionWidget } from '../components/desktop';
 import { i18n } from '../i18n';
-import './homepage.css';
+import './desktop.css';
 
 type Udict = Record<string, { uname?: string }>;
 
@@ -98,6 +98,8 @@ function groupNodes(value: unknown): [string, any[]][] {
 function renderSection(name: string, payload: unknown, udict: Udict, domain: { bulletin?: string }): ReactNode {
   if (name === 'hitokoto') return <HitokotoWidget />;
   if (name === 'suggestion') return <SuggestionWidget />;
+  if (name === 'mcp-sessions') return <McpSessionsWidget payload={payload} />;
+  if (name === 'mcp-requests') return <McpRequestsWidget payload={payload} />;
   if (name === 'bulletin') {
     return domain.bulletin ? (
       <section className="uix-card uix-bulletin-widget">
@@ -204,25 +206,25 @@ function renderSection(name: string, payload: unknown, udict: Udict, domain: { b
       </Card>
     );
   }
-  return <Callout type="warn" title={i18n('Request failed')}>{i18n('Template {0} not found.', name)}</Callout>;
+  return <div className="nodes-desktop-widget-error" role="alert">{i18n('Unknown desktop widget: {0}', name)}</div>;
 }
 
-export default function Homepage() {
+export default function Desktop() {
   const { args } = usePageData();
-  const contents = Array.isArray(args.contents) ? args.contents : [];
+  const columns = Array.isArray(args.desktopColumns) ? args.desktopColumns : [];
   const udict = (args.udict || {}) as Udict;
   const domain = (args.domain || {}) as { bulletin?: string };
   return (
-    <div className="uix-home">
-      <div className="uix-home__columns">
-        {contents.map((column: any, i) => (
-          <div key={i} className="uix-home__column" style={{ gridColumn: `span ${column.width || 12}` }}>
+    <main className="nodes-desktop-main">
+      <div className="nodes-desktop-columns">
+        {columns.map((column: any, i) => (
+          <div key={i} className="nodes-desktop-column" style={{ gridColumn: `span ${column.width || 12}` }}>
             {(column.sections || []).map(([name, payload]: [string, unknown], j: number) => (
-              <Fragment key={j}>{renderSection(name, payload, udict, domain)}</Fragment>
+              <div className="nodes-desktop-widget" key={j}>{renderSection(name, payload, udict, domain)}</div>
             ))}
           </div>
         ))}
       </div>
-    </div>
+    </main>
   );
 }

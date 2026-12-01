@@ -1,7 +1,8 @@
 import { registerPage } from '../registry/page';
 
-registerPage('homepage', () => import('./homepage'));
-registerPage('home_domain', () => import('./home_domain'));
+registerPage('desktop', () => import('./desktop'));
+registerPage('manage_setting', () => import('./manage_setting'));
+registerPage('desktop_domain', () => import('./desktop_domain'));
 registerPage('domain_dashboard', () => import('./domain_dashboard'));
 registerPage('domain_edit', () => import('./domain_edit'));
 registerPage('domain_join_applications', () => import('./domain_join_applications'));
@@ -9,10 +10,10 @@ registerPage('domain_role', () => import('./domain_role'));
 registerPage('domain_user', () => import('./domain_user'));
 registerPage('domain_permission', () => import('./domain_permission'));
 registerPage('domain_group', () => import('./domain_group'));
-registerPage('home_settings', () => import('./home_settings'));
-registerPage('home_security', () => import('./home_security'));
+registerPage('desktop_settings', () => import('./desktop_settings'));
+registerPage('desktop_security', () => import('./desktop_security'));
 registerPage('base_domain', () => import('./basedomain'));
-registerPage('user_login', () => import('./login'));
+registerPage('user_login', () => import('./login'), { layout: 'plain' });
 registerPage('user_sudo', () => import('./user_sudo'));
 registerPage('user_sudo_redirect', () => import('./user_sudo_redirect'));
 registerPage('base_detail', () => import('./base_detail'));

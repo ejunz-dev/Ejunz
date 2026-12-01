@@ -42,6 +42,20 @@ export function inject(node: UIInjectableFields, name: string, args: Record<stri
 export function getNodes(name: UIInjectableFields) {
     return nodes[name];
 }
+
+type ShellContextBuilder = (handler: any) => Promise<Record<string, any>> | Record<string, any>;
+const shellContextBuilders = new Map<string, ShellContextBuilder>();
+
+export function registerShellContext(name: string, builder: ShellContextBuilder) {
+    shellContextBuilders.set(name, builder);
+    return () => shellContextBuilders.delete(name);
+}
+
+export async function buildShellContext(handler: any) {
+    const context: Record<string, any> = {};
+    for (const builder of shellContextBuilders.values()) Object.assign(context, await builder(handler));
+    return context;
+}
 /** @deprecated */
 export const Nav = (name, args, prefix, ...permPrivChecker) => {
     inject('Nav', name, { ...args, prefix }, ...permPrivChecker);
@@ -53,7 +67,7 @@ export const AgentAdd = (name, args, icon = 'add', text = 'Create Agent') => {
 export const BaseAdd = (name, args, icon = 'add', text = 'Create Base') => {
     inject('BaseAdd', name, { ...args, icon, text });
 };
-// inject('NavMainDropdown', 'homepage', { prefix: 'homepage' });
+// inject('NavMainDropdown', 'desktop', { prefix: 'desktop' });
 // inject('NavMainDropdown', 'workspace_main', { prefix: 'workspace' });
 // inject('NavMainDropdown', 'production_main', { prefix: 'productionhub' });
 // inject('NavMainDropdown', 'processing_main', { prefix: 'processinghub' });
@@ -61,7 +75,8 @@ export const BaseAdd = (name, args, icon = 'add', text = 'Create Base') => {
 // inject('NavMainDropdown', 'talkspace_main');
 
 
-inject('Nav', 'homepage', { prefix: 'homepage' });
+inject('Nav', 'desktop');
+inject('Nav', 'desktop_settings', { displayName: 'Settings', category: 'preference' }, PRIV.USER_PRIV_USER_PROFILE);
 inject('Nav', 'learn', { prefix: 'learn' });
 inject('Nav', 'develop', { prefix: 'develop' });
 inject('Nav', 'base_domain', { prefix: 'base' });
@@ -79,6 +94,7 @@ inject('Nav', 'discussion_main', { prefix: 'discussion' });
 
 inject('NavDropdown', 'domain_dashboard', { prefix: 'domain' }, PERM.USER_PERM_EDIT_DOMAIN);
 inject('NavDropdown', 'manage_dashboard', { prefix: 'manage' }, PRIV.USER_PRIV_EDIT_SYSTEM);
+inject('NavDropdown', 'manage_setting', { displayName: 'Settings' }, PRIV.USER_PRIV_EDIT_SYSTEM);
 inject('AgentAdd', 'agent_create', { icon: 'add', text: 'Create Agent' });
 inject('BaseAdd', 'base_create', { icon: 'add', text: 'Create Base' });
 inject('ControlPanel', 'manage_dashboard');
@@ -87,15 +103,15 @@ inject('ControlPanel', 'manage_user_import');
 inject('ControlPanel', 'manage_user_priv');
 inject('ControlPanel', 'manage_setting');
 inject('ControlPanel', 'manage_config');
-inject('DomainManage', 'domain_dashboard', { family: 'Properties', icon: 'info' });
-inject('DomainManage', 'domain_edit', { family: 'Properties', icon: 'info' });
-inject('DomainManage', 'domain_join_applications', { family: 'Properties', icon: 'info' });
-inject('DomainManage', 'domain_role', { family: 'Access Control', icon: 'user' });
-inject('DomainManage', 'domain_user', { family: 'Access Control', icon: 'user' });
-inject('DomainManage', 'domain_permission', { family: 'Access Control', icon: 'user' });
-inject('DomainManage', 'domain_group', { family: 'Access Control', icon: 'user' });
+inject('DomainManage', 'domain_dashboard', { icon: 'info' });
+inject('DomainManage', 'domain_edit', { icon: 'info' });
+inject('DomainManage', 'domain_join_applications', { icon: 'info' });
+inject('DomainManage', 'domain_role', { icon: 'user' });
+inject('DomainManage', 'domain_user', { icon: 'user' });
+inject('DomainManage', 'domain_permission', { icon: 'user' });
+inject('DomainManage', 'domain_group', { icon: 'user' });
 
 global.Ejunz.ui.inject = inject;
 global.Ejunz.ui.nodes = nodes as any;
 global.Ejunz.ui.getNodes = getNodes;
-Object.assign(global.Ejunz.ui, { Nav });
+Object.assign(global.Ejunz.ui, { Nav, registerShellContext, buildShellContext });

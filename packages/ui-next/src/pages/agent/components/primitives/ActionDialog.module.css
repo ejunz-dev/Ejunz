@@ -96,12 +96,12 @@
 .confirm {
     border-color: var(--dsw-alias-button-info-fill);
     background: var(--dsw-alias-button-info-fill);
-    color: #fff;
+    color: var(--dsw-alias-label-primary-foreground);
 }
 
 .danger {
-    border-color: var(--dsw-alias-state-error-primary);
-    background: var(--dsw-alias-state-error-primary);
+    border-color: #d93036;
+    background: #d93036;
     color: #fff;
 }
 

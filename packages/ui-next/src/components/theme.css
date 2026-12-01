@@ -1,71 +1,75 @@
-:root {
+/* Light is the default. Dark keeps the unkernel black palette. */
+
+:root,
+html.theme--light {
   color-scheme: light;
   --web-bg: #fff;
-  --web-fg: #222;
-  --web-muted-fg: hsl(0, 0%, 45%);
-  --web-border: hsl(0, 0%, 89.8%);
+  --web-fg: #171717;
+  --web-muted-fg: #737373;
+  --web-border: #eaeaea;
   --web-card-bg: #fff;
   --web-btn-bg: #fff;
-  --web-link: #2563eb;
-  --web-primary: #2563eb;
+  --web-link: #0070f3;
+  --web-primary: #171717;
   --web-on-primary: #fff;
-  --web-tag-bg: hsl(0, 0%, 93.1%);
-  --web-info-bg: hsl(210, 100%, 95%);
-  --web-warn-bg: hsl(48, 100%, 95%);
-  --web-error-bg: hsl(0, 100%, 95%);
-  --bd-bg: #f5f7f8;
+  --web-tag-bg: #f4f4f5;
+  --web-info-bg: #f0f7ff;
+  --web-warn-bg: #fff8eb;
+  --web-error-bg: #fff1f1;
+  --bd-bg: #fafafa;
   --bd-surface: #fff;
-  --bd-ink: #17212b;
-  --bd-muted: #71808d;
-  --bd-line: #dce3e8;
-  --bd-accent: #1769aa;
-  --bd-accent-soft: #e8f2fa;
-  --bd-problem-accent: #a65c14;
-  --bd-problem-accent-soft: #fff2e4;
-  --bd-tutor-accent: #e8a317;
-  --bd-tutor-soft: #fff8e6;
-  --bd-tutor-soft-hover: #fff3d4;
-  --web-positive: #15803d;
-  --web-negative: #b91c1c;
-  --web-shadow: rgba(0, 0, 0, .14);
+  --bd-ink: #171717;
+  --bd-muted: #737373;
+  --bd-line: #eaeaea;
+  --bd-accent: #0070f3;
+  --bd-accent-soft: #f0f7ff;
+  --bd-problem-accent: #b45309;
+  --bd-problem-accent-soft: #fff8eb;
+  --bd-tutor-accent: #b45309;
+  --bd-tutor-soft: #fff8eb;
+  --bd-tutor-soft-hover: #fff1d6;
+  --web-positive: #178a4a;
+  --web-negative: #dc2626;
+  --web-shadow: rgb(0 0 0 / 12%);
 }
 
 html.theme--dark {
   color-scheme: dark;
-  --web-bg: #15191d;
-  --web-fg: #e6edf3;
-  --web-muted-fg: #9aa7b2;
-  --web-border: #38434d;
-  --web-card-bg: #20262c;
-  --web-btn-bg: #252d34;
-  --web-link: #7db7e8;
-  --web-primary: #3d8dcc;
-  --web-on-primary: #fff;
-  --web-tag-bg: #303a43;
-  --web-info-bg: #1d3549;
-  --web-warn-bg: #4a3b1d;
-  --web-error-bg: #4a2529;
-  --bd-bg: #15191d;
-  --bd-surface: #20262c;
-  --bd-ink: #e6edf3;
-  --bd-muted: #9aa7b2;
-  --bd-line: #38434d;
-  --bd-accent: #7db7e8;
-  --bd-accent-soft: #263d50;
-  --bd-problem-accent: #f2a65a;
-  --bd-problem-accent-soft: #4a2e18;
-  --bd-tutor-accent: #f2b65d;
-  --bd-tutor-soft: #4a2e18;
-  --bd-tutor-soft-hover: #5a3a1f;
-  --web-positive: #4ade80;
-  --web-negative: #f87171;
-  --web-shadow: rgba(0, 0, 0, .34);
+  --web-bg: #000;
+  --web-fg: #ededed;
+  --web-muted-fg: #a1a1a1;
+  --web-border: #242424;
+  --web-card-bg: #111;
+  --web-btn-bg: rgb(255 255 255 / 9%);
+  --web-link: #52a8ff;
+  --web-primary: #ededed;
+  --web-on-primary: #000;
+  --web-tag-bg: #1a1a1a;
+  --web-info-bg: #102033;
+  --web-warn-bg: #2a220c;
+  --web-error-bg: #2b1214;
+  --bd-bg: #000;
+  --bd-surface: #111;
+  --bd-ink: #ededed;
+  --bd-muted: #a1a1a1;
+  --bd-line: #242424;
+  --bd-accent: #52a8ff;
+  --bd-accent-soft: #102033;
+  --bd-problem-accent: #f5a524;
+  --bd-problem-accent-soft: #2a220c;
+  --bd-tutor-accent: #f5a524;
+  --bd-tutor-soft: #2a220c;
+  --bd-tutor-soft-hover: #3a3014;
+  --web-positive: #45d483;
+  --web-negative: #ff6166;
+  --web-shadow: rgb(0 0 0 / 45%);
 }
 
 html,
 body {
   background: var(--web-bg);
   color: var(--web-fg);
+  font-family: "Geist", "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 html.theme--dark .uix-mobile-menu {
@@ -76,8 +80,4 @@ html.theme--dark .uix-mobile-menu .uix-nav__item,
 html.theme--dark .uix-mobile-menu .uix-nav__user,
 html.theme--dark .uix-mobile-menu__close {
   color: var(--web-fg);
-}
-
-body {
-  transition: background-color .16s ease, color .16s ease;
 }

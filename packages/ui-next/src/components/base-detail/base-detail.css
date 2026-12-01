@@ -14,8 +14,8 @@
 .bd-header__actions { gap: .45rem; }
 .bd-header__action { border: 1px solid var(--bd-line); background: var(--bd-surface); color: var(--bd-ink); border-radius: 5px; padding: .42rem .7rem; cursor: pointer; font: inherit; font-size: .78rem; }
 .bd-header__action:hover, .bd-header__action:focus-visible, .bd-header__action.is-active { border-color: var(--bd-accent); color: var(--bd-accent); }
-.bd-header__action--primary { border-color: var(--bd-accent); color: var(--web-on-accent, #fff); background: var(--bd-accent); font-weight: 600; }
-.bd-header__action--primary:hover, .bd-header__action--primary:focus-visible { color: var(--web-on-accent, #fff); background: color-mix(in srgb, var(--bd-accent) 86%, #000); }
+.bd-header__action--primary { border-color: transparent; color: #000; background: #ededed; font-weight: 600; }
+.bd-header__action--primary:hover, .bd-header__action--primary:focus-visible { color: #000; background: #fff; }
 .bd-header__action:disabled { opacity: .55; cursor: not-allowed; }
 .bd-header__body { padding: 2.4rem 0 1.2rem; max-width: 780px; }
 .bd-header__eyebrow { margin: 0 0 .65rem; color: var(--bd-accent); text-transform: uppercase; letter-spacing: .13em; font-size: .68rem; font-weight: 700; }

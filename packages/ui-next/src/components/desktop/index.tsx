@@ -1,3 +1,4 @@
+export { McpRequestsWidget, McpSessionsWidget } from './McpDesktopWidgets';
 import { useEffect, useState } from 'react';
 import { Card } from '../card';
 import { i18n } from '../../i18n';

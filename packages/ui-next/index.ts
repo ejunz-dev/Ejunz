@@ -337,6 +337,93 @@ function buildNavDropdown(handler: any) {
     return { badge, items };
 }
 
+function buildSettingsNavigation(handler: any) {
+    const nodes = host.Ejunz?.ui?.getNodes?.('DomainManage') || [];
+    const domainItems = handler.user?.hasPerm?.(host.Ejunz?.model?.builtin?.PERM?.USER_PERM_EDIT_DOMAIN)
+        ? nodes.filter((item: any) => item.checker(handler))
+        : [];
+    const domainArgs = domainItems.map((item: any) => ({ item, args: typeof item.args === 'function' ? item.args(handler) : item.args || {} }));
+    const systemRows = host.Ejunz?.model?.setting?.SYSTEM_SETTINGS || [];
+    const settingsSystemFamilies = [...new Set(systemRows
+        .filter((row: any) => !((row.flag || 0) & 1) && row.family !== 'setting_storage')
+        .map((row: any) => String(row.family)))];
+    const families = [
+        { name: 'personal', scope: 'personal', displayName: 'Personal', order: 10 },
+        { name: 'personal_desktop', scope: 'personal', parent: 'personal', displayName: 'Desktop', order: 10 },
+        { name: 'personal_account', scope: 'personal', parent: 'personal', displayName: 'Account', order: 20 },
+        ...(handler.user?.hasPriv?.(host.Ejunz?.model?.builtin?.PRIV?.USER_PRIV_USER_PROFILE) ? [
+            { name: 'domain', scope: 'domain', displayName: 'Domain', order: 20 },
+            { name: 'domain_profile', scope: 'domain', parent: 'domain', displayName: 'Domain Profile', order: 10 },
+        ] : []),
+        ...(domainArgs.length && !handler.user?.hasPriv?.(host.Ejunz?.model?.builtin?.PRIV?.USER_PRIV_USER_PROFILE) ? [
+            { name: 'domain', scope: 'domain', displayName: 'Domain', order: 20 },
+        ] : []),
+        ...(buildNavDropdown(handler).items.some((item: { name: string }) => item.name === 'manage_setting') ? [
+            { name: 'system', scope: 'system', displayName: 'System', order: 30 },
+            { name: 'system_configuration', scope: 'system', parent: 'system', displayName: 'Server Configuration', order: 10 },
+        ] : []),
+    ];
+    const domainSection: Record<string, string> = {
+        domain_permission: 'permissions',
+        domain_role: 'roles',
+        domain_user: 'users',
+    };
+    const items = [
+        { name: 'desktop', family: 'personal_desktop', section: 'desktop', displayName: 'Desktop', order: 10 },
+        { name: 'footer', family: 'personal_desktop', section: 'footer', displayName: 'Dock', order: 20 },
+        { name: 'language', family: 'personal_desktop', section: 'language', displayName: 'Language', order: 30 },
+        { name: 'theme', family: 'personal_desktop', section: 'theme', displayName: 'Theme', order: 40 },
+        { name: 'keyboard', family: 'personal_desktop', section: 'keyboard', displayName: 'Keyboard', order: 50 },
+        { name: 'about', family: 'personal_desktop', section: 'about', displayName: 'About', order: 60 },
+        { name: 'account', family: 'personal_account', section: 'account', route: 'desktop_settings', params: { category: 'account' }, displayName: 'Account', order: 10 },
+        { name: 'preferences', family: 'personal_account', section: 'preferences', route: 'desktop_settings', params: { category: 'preference' }, displayName: 'Preferences', order: 20 },
+        { name: 'security', family: 'personal_account', section: 'security', route: 'desktop_security', displayName: 'Security', order: 30 },
+        { name: 'domain_profile', family: 'domain_profile', section: 'domain', route: 'desktop_settings', params: { category: 'domain' }, displayName: 'Domain Profile' },
+        ...(families.some((family) => family.name === 'system') ? [
+            { name: 'system_settings', family: 'system_configuration', section: 'system', displayName: 'Server Configuration', order: 10 },
+        ] : []),
+        ...domainArgs.map(({ item, args }) => {
+            const name = String(item.name);
+            return {
+                name,
+                family: 'domain',
+                route: name,
+                section: domainSection[name],
+                displayName: String(item.displayName || args.displayName || name),
+                order: typeof args.order === 'number' ? args.order : undefined,
+            };
+        }),
+    ];
+    return { settingsFamilies: families, settingsItems: items, settingsSystemFamilies };
+}
+
+async function buildShellContext(handler: any) {
+    try {
+        return await host.Ejunz?.ui?.buildShellContext?.(handler) || {};
+    } catch (error) {
+        logger.error('Failed to build desktop shell context: %s', error instanceof Error ? error.message : String(error));
+        return {};
+    }
+}
+
+function shellStore() {
+    try {
+        const system = host.Ejunz?.model?.system as { get?: (key: string) => unknown } | undefined;
+        if (!system?.get) return { desktopPrefs: null };
+        return { desktopPrefs: system.get('desktop.prefs') ?? null };
+    } catch (error) {
+        console.error(error);
+        return { desktopPrefs: null };
+    }
+}
+
+function buildGroupspaceItems(handler: any) {
+    const nodes = host.Ejunz?.ui?.getNodes?.('Groupspace') || [];
+    return nodes.filter((item: any) => item.checker(handler)).map((item: any) => ({
+        name: String(item.name),
+    }));
+}
+
 export async function apply(ctx: Context) {
     if (process.env.EJUNZ_CLI) return;
 
@@ -394,6 +481,10 @@ export async function apply(ctx: Context) {
                             ...context.handler.UiContext,
                             navItems: buildNavItems(context.handler),
                             navDropdown: buildNavDropdown(context.handler),
+                            groupspaceItems: buildGroupspaceItems(context.handler),
+                            ...buildSettingsNavigation(context.handler),
+                            ...await buildShellContext(context.handler),
+                            ...shellStore(),
                         },
                         ...args,
                     },
@@ -445,6 +536,10 @@ export async function apply(ctx: Context) {
                             ...context.handler.UiContext,
                             navItems: buildNavItems(context.handler),
                             navDropdown: buildNavDropdown(context.handler),
+                            groupspaceItems: buildGroupspaceItems(context.handler),
+                            ...buildSettingsNavigation(context.handler),
+                            ...await buildShellContext(context.handler),
+                            ...shellStore(),
                         },
                         ...args,
                     },

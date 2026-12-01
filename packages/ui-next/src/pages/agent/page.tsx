@@ -2227,7 +2227,7 @@ export default function AgentPage() {
                 sections={[
                     { id: 'general', label: i18n('General settings'), render: () => <div className="ea-settingsColumn">
                     <AgentPresetRow rpc={rpc as <T>(method: string, payload: unknown) => Promise<T>} />
-                    <LanguageRow rpc={rpc as <T>(method: string, payload: unknown) => Promise<T>} />
+                    <LanguageRow />
                     <GeneralSection rpc={rpc as <T>(method: string, payload: unknown) => Promise<T>} onThemeChange={applyTheme} />
                     <EnterBehaviorRow rpc={rpc as <T>(method: string, payload: unknown) => Promise<T>} onBehaviorChange={setBusyEnter} />
                 </div> },

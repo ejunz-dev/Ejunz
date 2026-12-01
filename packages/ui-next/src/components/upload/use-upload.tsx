@@ -8,7 +8,7 @@ import {
   type UploadOptions, type UploadProgress, type UploadedFile,
 } from './upload';
 
-const DEFAULT_ENDPOINT = 'home_files';
+const DEFAULT_ENDPOINT = 'desktop_files';
 
 export interface UseUploadFilesOptions {
   endpoint?: string | (() => string);

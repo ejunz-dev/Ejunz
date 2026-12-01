@@ -60,14 +60,17 @@ const App = defineSlot('app:root', () => {
 
   const Layout = store.getDefault(`layout:${entry.layout}`) ?? DefaultLayout;
   const { Page } = entry;
+  const shellOwnsPage = (entry.layout ?? 'default') === 'default';
 
   return (
     <SlotErrorBoundary slotName={slotName} label="renderer">
       <Suspense fallback={null}>
         <Layout>
-          <Suspense fallback={<Loading />}>
-            <Page />
-          </Suspense>
+          {shellOwnsPage ? null : (
+            <Suspense fallback={<Loading />}>
+              <Page />
+            </Suspense>
+          )}
         </Layout>
       </Suspense>
     </SlotErrorBoundary>

@@ -93,7 +93,7 @@ class UserLoginHandler extends Handler {
         await successfulAuth.call(this, udoc);
         this.session.save = rememberme;
         this.response.redirect = redirect || ((this.request.referer || '/login').endsWith('/login')
-            ? this.url('homepage') : this.request.referer);
+            ? this.url('desktop') : this.request.referer);
     }
 }
 
@@ -101,12 +101,17 @@ class UserSudoHandler extends Handler {
     async get() {
         if (!this.session.sudoArgs?.method) throw new ForbiddenError();
         this.response.template = 'user_sudo.html';
+        this.response.body = {
+            sudoTarget: this.session.sudoArgs.redirect,
+            sudoMethod: this.session.sudoArgs.method,
+        };
     }
 
     @param('password', Types.String, true)
     @param('tfa', Types.String, true)
     @param('authnChallenge', Types.String, true)
-    async post(domainId: string, password = '', tfa = '', authnChallenge = '') {
+    @param('embedded', Types.Boolean, true)
+    async post(domainId: string, password = '', tfa = '', authnChallenge = '', embedded = false) {
         if (!this.session.sudoArgs?.method) throw new ForbiddenError();
         await Promise.all([
             this.limitRate('user_sudo', 60, 5, '{{user}}'),
@@ -121,6 +126,11 @@ class UserSudoHandler extends Handler {
             if (!verifyTFA(this.user._tfa, tfa)) throw new InvalidTokenError('2FA');
         } else await this.user.checkPassword(password);
         this.session.sudo = Date.now();
+        if (embedded) {
+            this.session.sudoArgs.method = null;
+            this.response.body = { ok: true };
+            return;
+        }
         if (this.session.sudoArgs.method.toLowerCase() !== 'get') {
             this.response.template = 'user_sudo_redirect.html';
             this.response.body = this.session.sudoArgs;
@@ -206,7 +216,7 @@ class UserWebauthnHandler extends Handler {
             await successfulAuth.call(this, await user.getById(domainId, udoc._id));
             await token.del(challenge, token.TYPE_WEBAUTHN);
             this.response.redirect = redirect || ((this.request.referer || '/login').endsWith('/login')
-                ? this.url('homepage') : this.request.referer);
+                ? this.url('desktop') : this.request.referer);
         } else {
             await token.update(challenge, token.TYPE_WEBAUTHN, 60, { verified: true });
             this.back();
@@ -319,7 +329,7 @@ class UserRegisterWithCodeHandler extends Handler {
         if (Object.keys(this.tdoc.setInDomain || {}).length) await domain.setUserInDomain(domainId, uid, this.tdoc.setInDomain);
         await this.ctx.oauth.set(this.tdoc.identity.platform, this.tdoc.identity.id, uid);
         await successfulAuth.call(this, await user.getById(domainId, uid));
-        this.response.redirect = this.tdoc.redirect || this.url('home_settings', { category: 'preference' });
+        this.response.redirect = this.tdoc.redirect || this.url('desktop_settings', { category: 'preference' });
     }
 }
 
@@ -379,7 +389,7 @@ class UserLostPassWithCodeHandler extends Handler {
         await user.setById(tdoc.uid, { authenticators: [], tfa: false });
         await user.setPassword(tdoc.uid, password);
         await token.del(code, token.TYPE_LOSTPASS);
-        this.response.redirect = this.url('homepage');
+        this.response.redirect = this.url('desktop');
     }
 }
 
@@ -1253,7 +1263,7 @@ class OauthCallbackHandler extends Handler {
             if (existing && existing !== this.user._id) {
                 throw new BadRequestError('Already binded to another account');
             }
-            this.response.redirect = '/home/security';
+            this.response.redirect = '/desktop/security';
             if (existing !== this.user._id) await this.ctx.oauth.set(args.type, r._id, this.user._id);
             return;
         }

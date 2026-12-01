@@ -1,0 +1,168 @@
+import { Suspense, useLayoutEffect, useRef, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
+import { PageDataProvider } from '../context/page-data';
+import { i18n } from '../i18n';
+import { store } from '../registry/store';
+import { useCompact } from './compact';
+import { useDocumentTheme } from './useDocumentTheme';
+import { boxOf, effectsReady, playFx } from './fx';
+import { isSettingsRoute, pageKey, settingsShell } from './nav';
+import { DeskWindowNav, FILL_PAGES, pageEntry, useDeskSession, type DeskRect, type DeskWindow } from './session';
+
+type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+
+function usePageVersion(name: string) {
+  const slot = `page:${name}` as `page:${string}`;
+  return useSyncExternalStore(
+    (cb) => store.subscribe(slot, cb),
+    () => store.getVersion(slot),
+  );
+}
+
+export function WindowFrame({ win }: { win: DeskWindow }) {
+  const session = useDeskSession();
+  const compact = useCompact();
+  const theme = useDocumentTheme();
+  const page = pageKey(win.page.name, win.page.template);
+  usePageVersion(page);
+  usePageVersion(win.page.name);
+  if (!session) return null;
+  const entry = settingsShell(page)
+    ? pageEntry({ ...win.page, name: 'manage_setting', template: 'manage_setting' })
+    : pageEntry(win.page);
+  const Page = entry?.Page;
+  const fill = FILL_PAGES.has(page) || isSettingsRoute(page);
+  const front = session.windows.filter((item) => !item.minimized && !item.closing).sort((a, b) => b.z - a.z)[0];
+  const back = compact && !win.minimized && front?.id !== win.id;
+  const drawnMax = win.maximized || compact;
+  const focused = session.focusedId === win.id;
+
+  const frameRef = useRef<HTMLElement>(null);
+  const prevRef = useRef<{ minimized: boolean; maximized: boolean; closing: boolean; box: { x: number; y: number; w: number; h: number } } | null>(null);
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
+  useLayoutEffect(() => {
+    const el = frameRef.current;
+    const live = sessionRef.current;
+    if (!el || !live) return;
+    const now = { minimized: win.minimized, maximized: win.maximized, closing: !!win.closing };
+    if (!effectsReady()) {
+      prevRef.current = { ...now, box: boxOf(el) };
+      return;
+    }
+    const prev = prevRef.current;
+    let started = false;
+    const drop = () => live.forget(win.id);
+    if (!prev) started = !now.closing && !now.minimized && playFx(el, win.route, 'open');
+    else if (now.closing && !prev.closing) started = playFx(el, win.route, 'close', { finish: drop });
+    else if (now.minimized !== prev.minimized) started = playFx(el, win.route, now.minimized ? 'minimize' : 'restore');
+    else if (!now.minimized && !now.closing && now.maximized !== prev.maximized) started = playFx(el, win.route, 'flip', { from: prev.box });
+    if (now.closing && !prev?.closing && !started) drop();
+    prevRef.current = { ...now, box: boxOf(el) };
+  }, [win.closing, win.id, win.maximized, win.minimized, win.route, win.x, win.y, win.w, win.h]);
+
+  const drag = (event: ReactPointerEvent) => {
+    if (drawnMax || win.closing) return;
+    if ((event.target as HTMLElement).closest('button')) return;
+    event.preventDefault();
+    document.documentElement.classList.add('desk-dragging');
+    session.focus(win.id);
+    const origin = { x: event.clientX, y: event.clientY, left: win.x, top: win.y };
+    const move = (ev: PointerEvent) => session.move(win.id, origin.left + ev.clientX - origin.x, origin.top + ev.clientY - origin.y);
+    const end = () => {
+      document.documentElement.classList.remove('desk-dragging');
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+  };
+
+  const resize = (edge: Edge, event: ReactPointerEvent) => {
+    if (drawnMax) return;
+    event.preventDefault();
+    event.stopPropagation();
+    session.focus(win.id);
+    document.documentElement.classList.add('desk-dragging');
+    const origin = { x: event.clientX, y: event.clientY, left: win.x, top: win.y, w: win.w, h: win.h };
+    const move = (ev: PointerEvent) => {
+      const dx = ev.clientX - origin.x;
+      const dy = ev.clientY - origin.y;
+      const next: DeskRect = { x: origin.left, y: origin.top, w: origin.w, h: origin.h };
+      if (edge.includes('e')) next.w = origin.w + dx;
+      if (edge.includes('s')) next.h = origin.h + dy;
+      if (edge.includes('w')) {
+        next.w = origin.w - dx;
+        next.x = origin.left + dx;
+      }
+      if (edge.includes('n')) {
+        next.h = origin.h - dy;
+        next.y = origin.top + dy;
+      }
+      next.w = Math.max(360, next.w);
+      next.h = Math.max(240, next.h);
+      session.resize(win.id, next);
+    };
+    const end = () => {
+      document.documentElement.classList.remove('desk-dragging');
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+  };
+
+  const style = drawnMax
+    ? { zIndex: win.z }
+    : { left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z };
+  return (
+    <section
+      ref={frameRef}
+      className={`desk-window${fill ? ' desk-window--fill' : ''}${page === 'groupspace' ? ' desk-window--groupspace' : ''}${drawnMax ? ' is-max' : ''}${focused ? ' is-focused' : ''}${win.minimized ? ' is-min' : ''}${back ? ' is-back' : ''}${win.closing ? ' is-closing' : ''}`}
+      style={style}
+      aria-label={win.title}
+      inert={back || win.minimized || undefined}
+      onPointerDown={() => { if (!win.closing) session.focus(win.id); }}
+    >
+      {drawnMax ? null : (['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] as Edge[]).map((edge) => (
+        <span key={edge} className={`desk-window__edge desk-window__edge--${edge}`} onPointerDown={(event) => resize(edge, event)} />
+      ))}
+      <header className="desk-window__title" onPointerDown={drag} onDoubleClick={() => { if (!compact) session.toggleMax(win.id); }}>
+        <span className="desk-window__glyph" aria-hidden>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="16" height="16" rx="3" /></svg>
+        </span>
+        <h1>{win.title}</h1>
+        <div className="desk-window__controls" onDoubleClick={(event) => event.stopPropagation()}>
+          {compact ? null : (
+            <>
+              <button type="button" className="desk-window__btn" aria-label={i18n('Minimize')} onClick={() => session.minimize(win.id)}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 12h12" /></svg>
+              </button>
+              <button type="button" className="desk-window__btn" aria-label={win.maximized ? i18n('Restore') : i18n('Maximize')} onClick={() => session.toggleMax(win.id)}>
+                {win.maximized
+                  ? <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="8.5" width="10.5" height="10.5" rx="1.5" /><path d="M8.5 8.5V6.5A1.5 1.5 0 0 1 10 5h7.5A1.5 1.5 0 0 1 19 6.5V14a1.5 1.5 0 0 1-1.5 1.5h-2" /></svg>
+                  : <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5" /></svg>}
+              </button>
+            </>
+          )}
+          <button type="button" className="desk-window__btn desk-window__btn--close" aria-label={i18n('Close')} onClick={() => session.close(win.id)}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+          </button>
+        </div>
+      </header>
+      <div className={`desk-window__body uix-shell theme--${theme}`}>
+        {win.loading ? <p className="desk-window__status">{i18n('Loading...')}</p> : null}
+        {win.error ? <p className="desk-window__status">{win.error}</p> : null}
+        {!win.loading && !win.error && Page ? (
+          <PageDataProvider key={`${win.id}:${win.page.url}`} initial={win.page}>
+            <DeskWindowNav id={win.id}>
+              <Suspense fallback={<p className="desk-window__status">{i18n('Loading...')}</p>}>
+                <Page />
+              </Suspense>
+            </DeskWindowNav>
+          </PageDataProvider>
+        ) : null}
+        {!win.loading && !win.error && !Page ? <p className="desk-window__status">{i18n('Page not found:')} {page}</p> : null}
+      </div>
+    </section>
+  );
+}

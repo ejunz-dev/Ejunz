@@ -1,0 +1,157 @@
+/* Dark windows use the unkernel surface. Light windows keep the light tokens. */
+
+.desk-window__body.uix-shell.theme--dark {
+  --web-bg: #0a0a0a;
+  --web-fg: #ededed;
+  --web-muted-fg: #a1a1a1;
+  --web-border: #242424;
+  --web-card-bg: #111111;
+  --web-btn-bg: #161616;
+  --web-link: #52a8ff;
+  --web-primary: #ededed;
+  --web-on-primary: #000;
+  --web-tag-bg: #1a1a1a;
+  --web-info-bg: #102033;
+  --web-warn-bg: #2a220c;
+  --web-error-bg: #2b1214;
+  --web-positive: #45d483;
+  --web-negative: #ff6166;
+  --web-shadow: rgb(0 0 0 / 40%);
+  --bd-bg: #0a0a0a;
+  --bd-surface: #111111;
+  --bd-ink: #ededed;
+  --bd-muted: #a1a1a1;
+  --bd-line: #242424;
+  --bd-accent: #52a8ff;
+  --bd-accent-soft: #102033;
+  --color-base-100: #111111;
+  --color-base-200: #0a0a0a;
+  --color-base-300: #161616;
+  --color-base-content: #ededed;
+  --color-primary: #52a8ff;
+  --color-primary-content: #06121f;
+  color: #ededed;
+  background: #000;
+  font-family: "Geist", "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+}
+
+.desk-window__body.theme--dark .ea-app,
+.desk-window__body.theme--dark .harness-workspace,
+.desk-window__body.theme--dark .nodes-desktop-main,
+.desk-window__body.theme--dark .uix-domain-manage,
+.desk-window__body.theme--dark .lesson-shell,
+.desk-window__body.theme--dark .lesson-page,
+.desk-window__body.theme--dark .bd-page {
+  color: #ededed;
+  background: #0a0a0a;
+  --bd-bg: #0a0a0a;
+  --bd-surface: #111111;
+  --bd-ink: #ededed;
+  --bd-muted: #a1a1a1;
+  --bd-line: #242424;
+  --bd-accent: #52a8ff;
+  --bd-accent-soft: #102033;
+  --dsw-alias-bg-base: #0a0a0a;
+  --dsw-alias-bg-layer-1: #111111;
+  --dsw-alias-bg-layer-2: #161616;
+  --dsw-alias-bg-layer-3: #1c1c1c;
+  --dsw-alias-label-primary: #ededed;
+  --dsw-alias-label-secondary: #a1a1a1;
+  --dsw-alias-label-tertiary: #7d7d7d;
+  --dsw-alias-border-l2: rgb(255 255 255 / 12%);
+  --dsw-alias-interactive-bg-hover: rgb(255 255 255 / 8%);
+  --lp-text-primary: #ededed;
+  --lp-text-secondary: #a1a1a1;
+  --lp-text-tertiary: #7d7d7d;
+  --lp-body-text: #ededed;
+  --lp-bg-page: #0a0a0a;
+  --lp-bg-card: #111111;
+  --lp-border: #242424;
+}
+
+.desk-window__body.theme--dark .uix-card,
+.desk-window__body.theme--dark .nodes-desktop-widget,
+.desk-window__body.theme--dark .uix-domain-manage__sidebar,
+.desk-window__body.theme--dark .bd-header,
+.desk-window__body.theme--dark .ea-bootCard {
+  background: #111111;
+  color: #ededed;
+  border-color: #242424;
+  box-shadow: none;
+}
+
+.desk-window__body .uix-domain-manage {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: auto;
+  max-width: none;
+  min-height: 100%;
+  margin: 0;
+}
+
+.desk-window__body .uix-domain-manage__sidebar {
+  order: -1;
+  position: sticky;
+  top: 0;
+  align-self: stretch;
+  width: 196px;
+  flex: none;
+  border: 0;
+  border-right: 1px solid var(--web-border, #eaeaea);
+  border-radius: 0;
+}
+
+.desk-window__body .uix-domain-manage__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 16px;
+}
+
+.desk-window__body.theme--dark .uix-domain-manage__link.is-active,
+.desk-window__body.theme--dark .uix-domain-manage__link:hover {
+  background: rgb(255 255 255 / 8%);
+  color: #ededed;
+}
+
+.desk-window__body.theme--light .uix-domain-manage__link.is-active,
+.desk-window__body.theme--light .uix-domain-manage__link:hover {
+  background: #f4f4f5;
+  color: #171717;
+}
+
+.desk-window__body.theme--dark input,
+.desk-window__body.theme--dark textarea,
+.desk-window__body.theme--dark select {
+  background: #0a0a0a;
+  color: #ededed;
+  border-color: #333333;
+}
+
+.desk-window__body a { color: var(--web-link, #0070f3); }
+:where(.desk-window__body) button { color: inherit; }
+
+.desk-window__body table {
+  color: inherit;
+  border-color: var(--web-border, #eaeaea);
+}
+
+.desk-window__body.theme--dark h1,
+.desk-window__body.theme--dark h2,
+.desk-window__body.theme--dark h3 {
+  color: #ededed;
+}
+
+@media (max-width: 760px) {
+  .desk-window__body .uix-domain-manage {
+    display: grid;
+  }
+
+  .desk-window__body .uix-domain-manage__sidebar {
+    position: static;
+    width: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--web-border, #eaeaea);
+  }
+}

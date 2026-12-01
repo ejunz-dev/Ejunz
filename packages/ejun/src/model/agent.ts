@@ -13,7 +13,6 @@ import { Context } from '../context';
 import { FileUploadError, ProblemNotFoundError } from '../error';
 import type { Document, User, GroupDefinitionDoc
 } from '../interface';
-import { parseConfig } from '../lib/testdataConfig';
 import * as bus from '../service/bus';
 import {
     ArrayKeys, MaybeArray, NumberKeys, Projection,

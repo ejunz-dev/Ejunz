@@ -3,7 +3,7 @@ import { Button, Card, Field } from '../components';
 import { usePageData, useUserContext } from '../context/page-data';
 import { useBuildUrl } from '../hooks/use-build-url';
 import { i18n } from '../i18n';
-import './home_settings.css';
+import './desktop_settings.css';
 
 const FLAG_HIDDEN = 1;
 const FLAG_DISABLED = 2;
@@ -138,7 +138,7 @@ function AvatarControls() {
         if (!file) throw new Error(i18n('Please select a file.'));
         (body as FormData).append('file', file);
       }
-      const response = await fetch(buildUrl('home_avatar'), {
+      const response = await fetch(buildUrl('desktop_avatar'), {
         method: 'POST',
         credentials: 'same-origin',
         headers: body instanceof URLSearchParams ? { 'Content-Type': 'application/x-www-form-urlencoded' } : undefined,
@@ -184,7 +184,7 @@ function AvatarControls() {
   );
 }
 
-export default function HomeSettings() {
+export default function DesktopSettings() {
   const { args } = usePageData();
   const category = String(args.category || 'preference');
   const current = args.current || {};
@@ -199,11 +199,10 @@ export default function HomeSettings() {
     });
     return [...families.entries()];
   }, [category, settings]);
-
   return (
-    <div className="uix-home-settings">
+    <div className="uix-desktop-settings">
       {category === 'account' ? <AvatarControls /> : null}
-      <form method="post" action={window.location.href} className="uix-settings__form">
+      <form method="post" action={window.location.href} className="uix-settings__form" data-settings-save-form>
         <input type="hidden" name="category" value={category} />
         {grouped.map(([family, familySettings]) => (
           <Card key={family} title={i18n(family)}>
@@ -215,7 +214,7 @@ export default function HomeSettings() {
             </div>
           </Card>
         ))}
-        <div className="uix-settings__submit"><Button type="submit" variant="primary">{i18n('Save All Changes')}</Button></div>
+        <div className="uix-settings__submit" data-settings-save-control><Button type="submit" variant="primary">{i18n('Save All Changes')}</Button></div>
       </form>
     </div>
   );

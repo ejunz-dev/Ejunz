@@ -142,7 +142,7 @@ export default function DomainGroup() {
           </div>
           <div className="uix-domain-group__actions">
             <Button disabled={busy || !selected.length} onClick={() => { void deleteGroups(); }}>{i18n('Remove Selected Group')}</Button>
-            <Button variant="primary" disabled={busy} onClick={() => { void saveGroups(); }}>{i18n('Save All Changes')}</Button>
+            <Button className="uix-domain-group__save-settings" variant="primary" disabled={busy} onClick={() => { void saveGroups(); }}>{i18n('Save All Changes')}</Button>
           </div>
         </Card>
       </div>

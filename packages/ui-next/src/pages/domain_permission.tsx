@@ -54,7 +54,7 @@ export default function DomainPermission() {
           </Callout>
         ) : null}
         <Card title={i18n('Permissions')}>
-          <form method="post" action={window.location.href}>
+          <form method="post" action={window.location.href} data-settings-save-form>
             <div className="uix-domain-permission__table-wrap">
               <table className="uix-domain-permission__table">
                 <thead>
@@ -88,7 +88,7 @@ export default function DomainPermission() {
                 ))}
               </table>
             </div>
-            <div className="uix-domain-permission__actions"><Button type="submit" variant="primary">{i18n('Update Permission')}</Button></div>
+            <div className="uix-domain-permission__actions" data-settings-save-control><Button type="submit" variant="primary">{i18n('Update Permission')}</Button></div>
           </form>
         </Card>
       </div>

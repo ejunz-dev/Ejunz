@@ -6,6 +6,7 @@ import { i18n } from '../i18n';
 import './user_sudo.css';
 
 type SudoMethod = 'password' | 'tfa' | 'authn';
+type UserSudoProps = { embedded?: boolean; onComplete?: () => void };
 
 async function fetchJson(url: string, init?: RequestInit) {
   const response = await fetch(url, { credentials: 'same-origin', ...init });
@@ -14,7 +15,7 @@ async function fetchJson(url: string, init?: RequestInit) {
   return data;
 }
 
-export default function UserSudo() {
+export default function UserSudo({ embedded = false, onComplete }: UserSudoProps = {}) {
   const user = useUserContext();
   const buildUrl = useBuildUrl();
   const formRef = useRef<HTMLFormElement>(null);
@@ -40,17 +41,52 @@ export default function UserSudo() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ result }),
       });
-      if (challengeRef.current) challengeRef.current.value = authnInfo.authOptions.challenge;
-      authnVerifiedRef.current = true;
-      formRef.current?.requestSubmit();
+      if (embedded) {
+        await fetchJson(buildUrl('user_sudo'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ authnChallenge: authnInfo.authOptions.challenge, embedded: true }),
+        });
+        authnVerifiedRef.current = false;
+        onComplete?.();
+        setBusy(false);
+      } else {
+        if (challengeRef.current) challengeRef.current.value = authnInfo.authOptions.challenge;
+        authnVerifiedRef.current = true;
+        formRef.current?.requestSubmit();
+      }
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));
       setBusy(false);
     }
   }
 
+  async function submitEmbedded() {
+    const form = formRef.current;
+    if (!form || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const formData = new FormData(form);
+      await fetchJson(buildUrl('user_sudo'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password: String(formData.get('password') || ''),
+          tfa: String(formData.get('tfa') || ''),
+          embedded: true,
+        }),
+      });
+      onComplete?.();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : String(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <div className="uix-user-sudo">
+    <div className={`uix-user-sudo${embedded ? ' uix-user-sudo--embedded' : ''}`}>
       <div className="uix-user-sudo__content">
         <h1>{i18n('Confirm Access')}</h1>
         {error ? <Callout type="error">{error}</Callout> : null}
@@ -59,6 +95,13 @@ export default function UserSudo() {
           method="post"
           action={buildUrl('user_sudo')}
           onSubmit={(event) => {
+            if (embedded) {
+              event.preventDefault();
+              if (busy) return;
+              if (method === 'authn') void submitWebAuthn();
+              else void submitEmbedded();
+              return;
+            }
             if (method === 'authn' && !authnVerifiedRef.current) {
               event.preventDefault();
               if (!busy) void submitWebAuthn();

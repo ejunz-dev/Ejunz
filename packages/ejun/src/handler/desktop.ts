@@ -13,6 +13,7 @@ import {
 } from '../error';
 import { DomainDoc, Setting } from '../interface';
 import avatar, { validate } from '../lib/avatar';
+import { registerShellContext } from '../lib/ui';
 import * as mail from '../lib/mail';
 import { verifyTFA } from '../lib/verifyTFA';
 import BlackListModel from '../model/blacklist';
@@ -47,7 +48,7 @@ import {
 } from '../model/rating';
 import RatingModel from '../model/rating';
 
-export class HomeHandler extends Handler {
+export class DesktopHandler extends Handler {
     uids = new Set<number>();
 
     collectUser(uids: number[]) {
@@ -172,10 +173,10 @@ export class HomeHandler extends Handler {
         return { rows: top };
     }
 
-    async get({ domainId }) {
-        const homepageConfig = this.ctx.setting.get('ejun.homepage');
-        const info = yaml.load(homepageConfig) as any;
-        const contents = [];
+    async getDesktopData(domainId: string) {
+        const desktopConfig = this.ctx.setting.get('ejun.desktop');
+        const info = yaml.load(desktopConfig) as any;
+        const desktopColumns = [];
         for (const column of info) {
             const tasks = [];
             for (const name in column) {
@@ -190,23 +191,53 @@ export class HomeHandler extends Handler {
                     );
                 }
             }
-            contents.push({
+            desktopColumns.push({
                 width: column.width,
                 // eslint-disable-next-line no-await-in-loop
                 sections: await Promise.all(tasks),
             });
         }
         const udict = await user.getList(domainId, Array.from(this.uids));
+        return { desktopColumns, udict, domain: this.domain };
+    }
+
+    async get({ domainId }) {
+        const data = await this.getDesktopData(domainId);
+        this.UiContext.desktopColumns = data.desktopColumns;
         this.response.template = 'main.html';
-        this.response.body = {
-            contents,
-            udict,
-            domain: this.domain,
-        };
+        this.response.body = data;
     }
 }
 
-class HomeSecurityHandler extends Handler {
+export async function buildDesktopShellContext(handler: any) {
+    const ui = handler.UiContext || {};
+    const domainId = String(handler.args?.domainId || ui.domainId || 'system');
+    let data: { desktopColumns: any[]; udict: any; domain: any };
+    if (Object.prototype.hasOwnProperty.call(ui, 'desktopColumns')) {
+        const body = handler.response?.body || {};
+        data = {
+            desktopColumns: ui.desktopColumns,
+            udict: body.udict || {},
+            domain: body.domain || handler.domain || ui.domain,
+        };
+    } else {
+        const builder = Object.assign(Object.create(DesktopHandler.prototype), handler) as DesktopHandler;
+        builder.uids = new Set<number>();
+        data = await builder.getDesktopData(domainId);
+    }
+    const dudoc = handler.user?._id > 0
+        ? await domain.getDomainUser(domainId, { _id: handler.user._id, priv: handler.user.priv }) as Record<string, any>
+        : {};
+    return {
+        desktopShellLoaded: true,
+        desktopColumns: data.desktopColumns,
+        desktopUdict: data.udict,
+        desktopDomain: data.domain,
+        footerPins: { pins: Array.isArray(dudoc.desktopDockPins) ? dudoc.desktopDockPins : null },
+    };
+}
+
+class DesktopSecurityHandler extends Handler {
     @requireSudo
     async get() {
         // TODO(iceboy): pagination? or limit session count for uid?
@@ -222,7 +253,7 @@ class HomeSecurityHandler extends Handler {
             );
         }
         const relations = await this.ctx.oauth.list(this.user._id);
-        this.response.template = 'home_security.html';
+        this.response.template = 'desktop_security.html';
         this.response.body = {
             sudoUid: this.session.sudoUid || null,
             sessions,
@@ -272,7 +303,7 @@ class HomeSecurityHandler extends Handler {
         );
         const prefix = (this.domain.host || [])[0] || system.get('server.url');
         const m = await this.renderHTML('user_changemail_mail.html', {
-            path: `/home/changeMail/${code}`,
+            path: `/desktop/changeMail/${code}`,
             uname: this.user.uname,
             url_prefix: prefix.endsWith('/') ? prefix.slice(0, -1) : prefix,
         });
@@ -439,10 +470,10 @@ function set(s: Setting, key: string, value: any) {
     return value;
 }
 
-class HomeSettingsHandler extends Handler {
+class DesktopSettingsHandler extends Handler {
     @param('category', Types.Range(['preference', 'account', 'domain']))
     async get({ }, category: string) {
-        this.response.template = 'home_settings.html';
+        this.response.template = 'desktop_settings.html';
         this.response.body = {
             category,
             page_name: `home_${category}`,
@@ -476,7 +507,7 @@ class HomeSettingsHandler extends Handler {
     }
 }
 
-class HomeAvatarHandler extends Handler {
+class DesktopAvatarHandler extends Handler {
     @param('avatar', Types.String, true)
     async post({ }, input: string) {
         if (input) {
@@ -508,11 +539,11 @@ class UserChangemailWithCodeHandler extends Handler {
             user.setEmail(this.user._id, tdoc.email),
             token.del(code, token.TYPE_CHANGEMAIL),
         ]);
-        this.response.redirect = this.url('home_security');
+        this.response.redirect = this.url('desktop_security');
     }
 }
 
-class HomeDomainHandler extends Handler {
+class DesktopDomainHandler extends Handler {
     @query('all', Types.Boolean)
     async get({ }, all: boolean) {
         let ddocs: DomainDoc[] = [];
@@ -539,7 +570,7 @@ class HomeDomainHandler extends Handler {
                 role[ddoc._id] = udoc.role;
             }
         }
-        this.response.template = 'home_domain.html';
+        this.response.template = 'desktop_domain.html';
         this.response.body = {
             ddocs: ddocs.map((ddoc) => ({
                 ...ddoc,
@@ -571,7 +602,7 @@ class HomeDomainHandler extends Handler {
     }
 }
 
-class HomeDomainCreateHandler extends Handler {
+class DesktopDomainCreateHandler extends Handler {
     async get() {
         this.response.template = 'domain_create.html';
     }
@@ -600,7 +631,7 @@ class HomeDomainCreateHandler extends Handler {
     }
 }
 
-class HomeMessagesHandler extends Handler {
+class DesktopMessagesHandler extends Handler {
     async get() {
         // TODO(iceboy): projection, pagination.
         const messages = await message.getByUser(this.user._id);
@@ -625,7 +656,7 @@ class HomeMessagesHandler extends Handler {
         }
         await user.setById(this.user._id, { unreadMsg: 0 });
         this.response.body = { messages: parsed };
-        this.response.template = 'home_messages.html';
+        this.response.template = 'desktop_messages.html';
     }
 
     @param('uid', Types.Int)
@@ -650,14 +681,15 @@ class HomeMessagesHandler extends Handler {
 
 export const inject = { geoip: { required: false }, oauth: {} };
 export function apply(ctx: Context) {
-    ctx.Route('homepage', '/', HomeHandler);
-    ctx.Route('home_security', '/home/security', HomeSecurityHandler, PRIV.USER_PRIV_USER_PROFILE);
-    ctx.Route('user_changemail_with_code', '/home/changeMail/:code', UserChangemailWithCodeHandler, PRIV.USER_PRIV_USER_PROFILE);
-    ctx.Route('home_settings', '/home/settings/:category', HomeSettingsHandler, PRIV.USER_PRIV_USER_PROFILE);
-    ctx.Route('home_avatar', '/home/avatar', HomeAvatarHandler, PRIV.USER_PRIV_USER_PROFILE);
-    ctx.Route('home_domain', '/home/domain', HomeDomainHandler, PRIV.USER_PRIV_USER_PROFILE);
-    ctx.Route('home_domain_create', '/home/domain/create', HomeDomainCreateHandler, PRIV.USER_PRIV_CREATE_DOMAIN);
-    ctx.Route('home_messages', '/home/messages', HomeMessagesHandler, PRIV.USER_PRIV_USER_PROFILE);
+    registerShellContext('desktop', buildDesktopShellContext);
+    ctx.Route('desktop', '/', DesktopHandler);
+    ctx.Route('desktop_security', '/desktop/security', DesktopSecurityHandler, PRIV.USER_PRIV_USER_PROFILE);
+    ctx.Route('user_changemail_with_code', '/desktop/changeMail/:code', UserChangemailWithCodeHandler, PRIV.USER_PRIV_USER_PROFILE);
+    ctx.Route('desktop_settings', '/desktop/settings/:category', DesktopSettingsHandler, PRIV.USER_PRIV_USER_PROFILE);
+    ctx.Route('desktop_avatar', '/desktop/avatar', DesktopAvatarHandler, PRIV.USER_PRIV_USER_PROFILE);
+    ctx.Route('desktop_domain', '/desktop/domain', DesktopDomainHandler, PRIV.USER_PRIV_USER_PROFILE);
+    ctx.Route('desktop_domain_create', '/desktop/domain/create', DesktopDomainCreateHandler, PRIV.USER_PRIV_CREATE_DOMAIN);
+    ctx.Route('desktop_messages', '/desktop/messages', DesktopMessagesHandler, PRIV.USER_PRIV_USER_PROFILE);
 
     async function notifyMessage(uid: number[], mdoc: any, h) {
         const udoc = (await user.getById('system', mdoc.from))!;

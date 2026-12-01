@@ -213,7 +213,7 @@ class DomainDashboardHandler extends ManageHandler {
             domain.del(domainId),
             oplog.log(this, 'domain.delete', {}),
         ]);
-        this.response.redirect = this.url('home_domain', { domainId: 'system' });
+        this.response.redirect = this.url('desktop_domain', { domainId: 'system' });
     }
 }
 
@@ -522,7 +522,7 @@ class DomainJoinHandler extends Handler {
             }),
             oplog.log(this, 'domain.join', {}),
         ]);
-        this.response.redirect = redirect || this.url('homepage', { domainId: target, query: { notification: 'Successfully joined domain.' } });
+        this.response.redirect = redirect || this.url('desktop', { domainId: target, query: { notification: 'Successfully joined domain.' } });
     }
 }
 

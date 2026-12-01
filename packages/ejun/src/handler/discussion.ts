@@ -127,7 +127,7 @@ class DiscussionNodeHandler extends DiscussionHandler {
 class DiscussionCreateHandler extends DiscussionHandler {
     async get({ type, name }) {
         const path = [
-            ['Ejunz', 'homepage'],
+            ['Ejunz', 'desktop'],
             ['discussion_main', 'discussion_main'],
             [this.vnode.title, 'discussion_node', { type, name }, true],
             ['discussion_create', null],
@@ -191,7 +191,7 @@ class DiscussionDetailHandler extends DiscussionHandler {
             ]);
         }
         const path = [
-            ['Ejunz', 'homepage'],
+            ['Ejunz', 'desktop'],
             ['discussion_main', 'discussion_main'],
             [this.vnode.title, 'discussion_node', { type: discussion.typeDisplay[this.ddoc.parentType], name: this.ddoc.parentId }, true],
             [this.ddoc.title, null, null, true],
