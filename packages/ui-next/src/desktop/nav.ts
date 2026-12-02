@@ -9,6 +9,7 @@ export interface NavItem {
 const SETTINGS_SECTIONS = new Set([
   'desktop_settings',
   'desktop_security',
+  'domain_edit',
   'domain_permission',
   'domain_role',
   'domain_user',
