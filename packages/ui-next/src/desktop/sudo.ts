@@ -1,10 +1,10 @@
+import { desktopBus } from './bus';
+
 type SudoRequest = { resume: () => void; cancel?: () => void };
-type SudoListener = () => void;
 
 const requests: SudoRequest[] = [];
-const listeners = new Set<SudoListener>();
 function emit() {
-  listeners.forEach((listener) => listener());
+  desktopBus.emit('desktop/sudo/queue-change');
 }
 
 function isSudoUrl(value: string): boolean {
@@ -30,9 +30,8 @@ export function hasSudoRequests(): boolean {
   return requests.length > 0;
 }
 
-export function subscribeSudo(listener: SudoListener): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+export function subscribeSudo(listener: () => void): () => void {
+  return desktopBus.on('desktop/sudo/queue-change', listener);
 }
 
 export function completeSudoRequests() {

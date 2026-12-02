@@ -14,6 +14,7 @@ import { KeyboardHelp } from '../../desktop/KeyboardHelp';
 import { loadPage, PageRedirectError } from '../../desktop/load-page';
 import { pageKey } from '../../desktop/nav';
 import { useDeskReplaceUrl } from '../../desktop/session';
+import { desktopBus } from '../../desktop/bus';
 import { requestSudo } from '../../desktop/sudo';
 import './settings.css';
 
@@ -271,6 +272,7 @@ export default function ManageSetting() {
   const [systemValues, setSystemValues] = useState<Record<string, unknown>>(() => valuesFromSystem(initialSystemData));
   const [savedSystemValues, setSavedSystemValues] = useState<Record<string, unknown>>(() => valuesFromSystem(initialSystemData));
   const autoSystemLoad = useRef(false);
+  const selectSectionRef = useRef<(name: string) => void>(() => {});
   const [loadingSection, setLoadingSection] = useState('');
   const [loadError, setLoadError] = useState('');
   const [root, setRoot] = useState<HTMLElement | null>(null);
@@ -415,6 +417,15 @@ export default function ManageSetting() {
       setLoadingSection('');
     }
   }
+
+  selectSectionRef.current = (name) => {
+    const section = sections.find((item) => item.id === name || item.route === name);
+    const setting = settingsItems.find((item) => item.name === name || item.route === name);
+    const id = section?.id || setting?.section || setting?.name;
+    if (id) void select(id);
+  };
+
+  useEffect(() => desktopBus.on('desktop/settings/select', (name) => selectSectionRef.current(name)), []);
 
   useEffect(() => {
     if (active !== 'system') {

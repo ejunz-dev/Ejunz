@@ -8,6 +8,7 @@ import { store } from '../registry/store';
 import type { PageEntry } from '../registry/types';
 import { loadPage, PageRedirectError } from './load-page';
 import { requestSudo } from './sudo';
+import { desktopBus } from './bus';
 import { desktopRoute, isActive, isDesktop, isSettingsRoute, pageKey, readNavItems, settingsShell, type NavItem } from './nav';
 
 export const FILL_PAGES = new Set(['agent', 'agent_workspace', 'groupspace', 'lesson', 'learn_lesson', 'manage_setting', 'desktop_settings', 'desktop_security', 'domain_permission', 'domain_role', 'domain_user']);
@@ -158,8 +159,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
   const workspaceRef = useRef<HTMLDivElement | null>(null);
   const [windows, setWindows] = useState<DeskWindow[]>(() => {
     const page = pageKey(shell.name, shell.template);
-    if (page === 'user_sudo') return [];
-    if (isDesktop(page)) {
+    if (isDesktop(page) || page === 'user_sudo') {
       return readSavedWindows(shell).map((saved) => ({
         ...saved,
         title: saved.route,
@@ -188,7 +188,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
   const windowsRef = useRef(windows);
   windowsRef.current = windows;
   const bootRoute = pageKey(shell.name, shell.template);
-  const restoredIds = useRef(isDesktop(bootRoute) ? windows.map((win) => win.id) : []);
+  const restoredIds = useRef(isDesktop(bootRoute) || bootRoute === 'user_sudo' ? windows.map((win) => win.id) : []);
   idRef.current = windows.reduce((max, win) => Math.max(max, Number(win.id.slice(1)) || 0), 0);
   zRef.current = windows.reduce((max, win) => Math.max(max, win.z), 1);
   const initialFocus = [...windows].filter((win) => !win.minimized).sort((a, b) => b.z - a.z)[0]?.id ?? null;
@@ -345,7 +345,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
     const existing = windowsRef.current.find((win) => !win.closing && matches(win, item));
     if (existing && settingsShell(item.name)) {
       if (existing.minimized || existing.id !== focusedIdRef.current) focus(existing.id);
-      window.dispatchEvent(new CustomEvent('ejunz-settings-section', { detail: item.name }));
+      desktopBus.emit('desktop/settings/select', item.name);
       return;
     }
     if (existing) {
