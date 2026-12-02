@@ -1,9 +1,9 @@
-import { registerWindow } from '../registry/window';
+import { registerWindow } from '../../registry/window';
 
 registerWindow('settings', {
   displayName: 'Settings',
   routes: ['manage_setting', 'desktop_settings', 'desktop_security', 'domain_permission', 'domain_role', 'domain_user'],
-  component: () => import('./settings/SettingsWindow'),
+  component: () => import('./SettingsWindow'),
   families: [
     { name: 'personal', scope: 'personal', displayName: 'Personal', order: 10 },
     { name: 'personal_desktop', scope: 'personal', parent: 'personal', displayName: 'Desktop', order: 10 },
