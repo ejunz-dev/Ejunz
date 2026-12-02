@@ -11,10 +11,10 @@ import { FooterSettings } from '../../desktop/FooterSettings';
 import { useFooterChanged, saveFooter } from '../../desktop/footer';
 import { useDesktopChanged, saveDesktop } from '../../desktop/wallpaper';
 import { KeyboardHelp } from '../../desktop/KeyboardHelp';
-import { loadPage } from '../../desktop/load-page';
+import { loadPage, PageRedirectError } from '../../desktop/load-page';
 import { pageKey } from '../../desktop/nav';
 import { useDeskReplaceUrl } from '../../desktop/session';
-import UserSudo from '../../pages/user_sudo';
+import { requestSudo } from '../../desktop/sudo';
 import './settings.css';
 
 type Section = {
@@ -271,10 +271,8 @@ export default function ManageSetting() {
   const [systemValues, setSystemValues] = useState<Record<string, unknown>>(() => valuesFromSystem(initialSystemData));
   const [savedSystemValues, setSavedSystemValues] = useState<Record<string, unknown>>(() => valuesFromSystem(initialSystemData));
   const autoSystemLoad = useRef(false);
-  const pendingEmbeddedSave = useRef<(() => Promise<void>) | null>(null);
   const [loadingSection, setLoadingSection] = useState('');
   const [loadError, setLoadError] = useState('');
-  const [sudoTarget, setSudoTarget] = useState<string | null>(null);
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [wide, setWide] = useState(true);
   const [expandedFamilies, setExpandedFamilies] = useState<Record<string, boolean>>({});
@@ -394,7 +392,7 @@ export default function ManageSetting() {
         const page = systemData || await loadPage(target, data, { followRedirect: false });
         setSystemData(page);
       } catch (error) {
-        if (error instanceof Error && error.message === 'redirect') setSudoTarget(target);
+        if (error instanceof PageRedirectError) requestSudo(() => { void select(id); });
         else setLoadError(sectionError(error));
       } finally {
         setLoadingSection('');
@@ -411,7 +409,7 @@ export default function ManageSetting() {
       const page = await loadPage(target, data, { followRedirect: false });
       setLoadedPages((previous) => ({ ...previous, [id]: page }));
     } catch (error) {
-      if (error instanceof Error && error.message === 'redirect') setSudoTarget(target);
+      if (error instanceof PageRedirectError) requestSudo(() => { void select(id); });
       else setLoadError(sectionError(error));
     } finally {
       setLoadingSection('');
@@ -430,7 +428,7 @@ export default function ManageSetting() {
     void loadPage(target, data, { followRedirect: false })
       .then(setSystemData)
       .catch((error) => {
-        if (error instanceof Error && error.message === 'redirect') setSudoTarget(target);
+        if (error instanceof PageRedirectError) requestSudo(() => { void select('system'); });
         else setLoadError(sectionError(error));
       })
       .finally(() => setLoadingSection(''));
@@ -467,8 +465,11 @@ export default function ManageSetting() {
       const responsePath = new URL(response.url, window.location.href).pathname;
       const sudoPath = new URL(buildUrl('user_sudo'), window.location.href).pathname;
       if (response.redirected && (responsePath === sudoPath || response.headers.get('x-ejunz-page') === 'user_sudo')) {
-        pendingEmbeddedSave.current = submit;
-        setSudoTarget(target);
+        requestSudo(() => {
+          void submit().catch(async (error) => {
+            await Notification.show({ message: error instanceof Error ? error.message : String(error), type: 'error', duration: 6000 });
+          });
+        });
         return;
       }
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
@@ -504,9 +505,8 @@ export default function ManageSetting() {
         });
         const responsePath = new URL(response.url, window.location.href).pathname;
         const sudoPath = new URL(buildUrl('user_sudo'), window.location.href).pathname;
-        if (response.redirected && responsePath === sudoPath) {
-          pendingEmbeddedSave.current = () => save();
-          setSudoTarget(systemData.url);
+        if ((response.redirected && responsePath === sudoPath) || response.headers.get('x-ejunz-page') === 'user_sudo') {
+          requestSudo(() => { void save(); });
           return;
         }
         if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
@@ -542,23 +542,13 @@ export default function ManageSetting() {
       }
       await Notification.show({ message: i18n('Settings saved.'), type: 'success', duration: 2200 });
     } catch (error) {
-      await Notification.show({ message: error instanceof Error ? error.message : String(error), type: 'error', duration: 6000 });
+      if (error instanceof PageRedirectError) requestSudo(() => { void save(); });
+      else await Notification.show({ message: error instanceof Error ? error.message : String(error), type: 'error', duration: 6000 });
     } finally {
       setSaving(false);
     }
   }
 
-  const resumeSudoSection = () => {
-    const section = active;
-    setSudoTarget(null);
-    const pendingSave = pendingEmbeddedSave.current;
-    pendingEmbeddedSave.current = null;
-    if (pendingSave) {
-      void pendingSave().catch(async (error) => {
-        await Notification.show({ message: error instanceof Error ? error.message : String(error), type: 'error', duration: 6000 });
-      });
-    } else void select(section);
-  };
   const activeSettingItem = settingsItems.find((item) => item.name === active && item.route);
   const current = sections.find((section) => section.id === active) || (activeSettingItem ? {
     id: activeSettingItem.name,
@@ -739,15 +729,6 @@ export default function ManageSetting() {
         <p className={dirty ? 'is-dirty' : ''} title={dirty ? changedText : undefined}>{dirty ? `${changedText}. ${i18n('Applies when you save')}` : i18n('Options apply when you save')}</p>
         <button type="button" className={`desk-settings__save${dirty ? ' is-ready' : ''}`} disabled={!dirty || saving} onClick={() => void save()}>{i18n(saving ? 'Saving…' : 'Save')}</button>
       </footer>
-      {sudoTarget ? (
-        <div className="desk-settings__sudo-overlay" role="presentation" onPointerDown={(event) => { if (event.target === event.currentTarget) setSudoTarget(null); }}>
-          <section className="desk-settings__sudo-dialog" role="dialog" aria-modal="true" aria-labelledby="desk-settings-sudo-title">
-            <header><h2 id="desk-settings-sudo-title">{i18n('Confirm Access')}</h2><button type="button" aria-label={i18n('Close')} onClick={() => setSudoTarget(null)}>×</button></header>
-            <p>{i18n('Confirm your identity to open this protected settings section.')}</p>
-            <UserSudo embedded onComplete={resumeSudoSection} />
-          </section>
-        </div>
-      ) : null}
     </main>
   );
 }

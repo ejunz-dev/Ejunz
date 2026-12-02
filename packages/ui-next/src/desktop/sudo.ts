@@ -17,6 +17,11 @@ function isSudoUrl(value: string): boolean {
   }
 }
 
+function isSudoResponse(response: Response): boolean {
+  return (response.redirected && isSudoUrl(response.url))
+    || response.headers.get('x-ejunz-page') === 'user_sudo';
+}
+
 export function requestSudo(resume: () => void, cancel?: () => void) {
   requests.push({ resume, cancel });
   emit();
@@ -53,7 +58,7 @@ export function installSudoFetch(): () => void {
       return nativeFetch(input, init);
     }
     const response = await nativeFetch(request.clone());
-    if (!response.redirected || !isSudoUrl(response.url)) return response;
+    if (!isSudoResponse(response)) return response;
     await new Promise<void>((resolve, reject) => {
       requestSudo(resolve, () => reject(new Error('Sudo verification cancelled')));
     });

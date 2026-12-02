@@ -213,32 +213,3 @@
   .desk-settings__about { padding: 12px 16px; }
   .desk-settings__about > div { grid-template-columns: minmax(0, 1fr); gap: 5px; }
 }
-
-.desk-settings__sudo-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  display: grid;
-  place-items: center;
-  overflow: auto;
-  background: rgb(0 0 0 / 58%);
-  padding: 18px;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-.desk-settings__sudo-dialog {
-  box-sizing: border-box;
-  width: min(420px, 100%);
-  max-height: 100%;
-  overflow: auto;
-  border: 1px solid var(--uk-line-strong);
-  border-radius: 9px;
-  background: var(--uk-bg);
-  padding: 18px;
-  color: var(--uk-fg);
-  box-shadow: 0 20px 70px rgb(0 0 0 / 45%);
-}
-.desk-settings__sudo-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.desk-settings__sudo-dialog h2 { margin: 0; font-size: 16px; font-weight: 600; }
-.desk-settings__sudo-dialog > header button { width: 28px; height: 28px; border: 1px solid var(--uk-line); border-radius: 6px; background: var(--uk-surface); color: var(--uk-muted); cursor: pointer; font: inherit; }
-.desk-settings__sudo-dialog > p { margin: 6px 0 16px; color: var(--uk-faint); font-size: 12px; }
