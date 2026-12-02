@@ -32,6 +32,7 @@ type SessionValue = {
   focusedId: string | null;
   workspaceRef: RefObject<HTMLDivElement | null>;
   openItem: (item: NavItem) => void;
+  openSudoWindow: () => void;
   focus: (id: string) => void;
   close: (id: string) => void;
   forget: (id: string) => void;
@@ -223,6 +224,46 @@ export function DeskSession({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const openSudoWindow = useCallback(() => {
+    const existing = windowsRef.current.find((win) => win.route === 'sudo_auth' && !win.closing);
+    if (existing) {
+      focus(existing.id);
+      return;
+    }
+    const shell = shellRef.current;
+    const directSudo = pageKey(shell.name, shell.template) === 'user_sudo';
+    const box = bounds();
+    const width = Math.min(480, Math.max(320, box.w - 48));
+    const height = Math.min(560, Math.max(320, box.h - 48));
+    const currentWindow = windowsRef.current.find((win) => win.id === focusedIdRef.current && !win.closing);
+    const returnUrl = (currentWindow && (windowUrlsRef.current.get(currentWindow.id) || currentWindow.page.url)) || shell.url;
+    const id = `w${++idRef.current}`;
+    const sudoWindow: DeskWindow = {
+      id,
+      route: 'sudo_auth',
+      title: i18n('Confirm Access'),
+      page: {
+        ...shell,
+        name: 'sudo_auth',
+        template: 'sudo_auth',
+        url: returnUrl,
+        args: directSudo ? { ...shell.args, __sudoDirect: true } : shell.args,
+      },
+      x: Math.max(16, Math.round((box.w - width) / 2)),
+      y: Math.max(16, Math.round((box.h - height) / 2)),
+      w: width,
+      h: height,
+      z: ++zRef.current,
+      minimized: false,
+      maximized: false,
+      loading: false,
+      error: '',
+    };
+    windowUrlsRef.current.set(id, returnUrl);
+    setWindows((list) => [...list.map((win) => ({ ...win, maximized: false })), sudoWindow]);
+    setFocusedId(id);
+  }, [bounds, focus]);
+
   const navigate = useCallback(async (id: string, url: string) => {
     setWindows((list) => list.map((win) => (win.id === id ? { ...win, loading: true, error: '' } : win)));
     try {
@@ -266,7 +307,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
     if (bootRoute === 'user_sudo' || bootRoute === 'user_sudo_redirect' || typeof localStorage === 'undefined') return undefined;
     const userId = shell.args.UserContext?._id ?? 'anonymous';
     const saved = windows
-      .filter((win) => !win.closing)
+      .filter((win) => !win.closing && win.route !== 'sudo_auth')
       .map(({ id, route, x, y, w, h, z, minimized, maximized }) => ({
         id, route, x, y, w, h, z, minimized, maximized,
         url: windowUrlsRef.current.get(id) || windowsRef.current.find((item) => item.id === id)?.page.url || '',
@@ -384,6 +425,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
     focusedId,
     workspaceRef,
     openItem,
+    openSudoWindow,
     focus,
     close: (id) => {
       const next = windowsRef.current.filter((win) => win.id !== id && !win.closing && !win.minimized);
@@ -408,7 +450,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
     resize: (id, rect) => setWindows((list) => list.map((win) => (win.id === id ? { ...win, ...rect, maximized: false } : win))),
     navigate,
     replaceUrl,
-  }), [buildUrl, focus, focusedId, navigate, openItem, replaceUrl, windows]);
+  }), [buildUrl, focus, focusedId, navigate, openItem, openSudoWindow, replaceUrl, windows]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
