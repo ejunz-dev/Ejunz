@@ -7,7 +7,7 @@ function emit() {
   desktopBus.emit('desktop/sudo/queue-change');
 }
 
-function isSudoUrl(value: string): boolean {
+export function isSudoUrl(value: string): boolean {
   try {
     const url = new URL(value, window.location.href);
     return url.origin === window.location.origin && /(?:^|\/)user\/sudo\/?$/.test(url.pathname);
@@ -16,8 +16,10 @@ function isSudoUrl(value: string): boolean {
   }
 }
 
-function isSudoResponse(response: Response): boolean {
+export function isSudoResponse(response: Response): boolean {
+  const redirect = response.headers.get('x-ejunz-redirect');
   return (response.redirected && isSudoUrl(response.url))
+    || (redirect !== null && isSudoUrl(redirect))
     || response.headers.get('x-ejunz-page') === 'user_sudo';
 }
 

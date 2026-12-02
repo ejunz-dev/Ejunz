@@ -61,6 +61,7 @@ export default (logger, xff, xhost) => async (ctx: KoaContext, next: Next) => {
         if (response.redirect) {
             response.body ||= {};
             response.body.url = response.redirect;
+            if (request.json) ctx.set('x-ejunz-redirect', response.redirect);
         }
         if (!response.type) {
             if (response.pjax && args.pjax) {
