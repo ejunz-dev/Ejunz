@@ -96,12 +96,82 @@ inject('NavDropdown', 'domain_dashboard', { prefix: 'domain' }, PERM.USER_PERM_E
 inject('NavDropdown', 'manage_dashboard', { prefix: 'manage' }, PRIV.USER_PRIV_EDIT_SYSTEM);
 inject('NavDropdown', 'manage_setting', { displayName: 'Settings' }, PRIV.USER_PRIV_EDIT_SYSTEM);
 inject('SettingsSection', 'domain_dashboard', { family: 'domain', route: 'domain_dashboard', displayName: 'domain_dashboard' }, PERM.USER_PERM_EDIT_DOMAIN);
-inject('SettingsSection', 'domain_edit', { family: 'domain', route: 'domain_edit', displayName: 'domain_edit' }, PERM.USER_PERM_EDIT_DOMAIN);
+inject('SettingsSection', 'domain_edit', { family: 'domain', route: 'domain_edit', section: 'domain_edit', displayName: 'domain_edit' }, PERM.USER_PERM_EDIT_DOMAIN);
 inject('SettingsSection', 'domain_join_applications', { family: 'domain', route: 'domain_join_applications', displayName: 'domain_join_applications' }, PERM.USER_PERM_EDIT_DOMAIN);
 inject('SettingsSection', 'domain_role', { family: 'domain', route: 'domain_role', section: 'roles', displayName: 'domain_role' }, PERM.USER_PERM_EDIT_DOMAIN);
 inject('SettingsSection', 'domain_user', { family: 'domain', route: 'domain_user', section: 'users', displayName: 'domain_user' }, PERM.USER_PERM_EDIT_DOMAIN);
 inject('SettingsSection', 'domain_permission', { family: 'domain', route: 'domain_permission', section: 'permissions', displayName: 'domain_permission' }, PERM.USER_PERM_EDIT_DOMAIN);
 inject('SettingsSection', 'domain_group', { family: 'domain', route: 'domain_group', displayName: 'domain_group' }, PERM.USER_PERM_EDIT_DOMAIN);
+inject('SettingsSection', 'domain_profile', {
+    family: 'domain_profile', scope: 'domain', parent: 'domain',
+    familyDisplayName: 'Domain Profile', familyOrder: 10,
+    route: 'desktop_settings', page: 'desktop_settings', section: 'domain_profile',
+    params: { category: 'domain' }, displayName: 'Domain Profile', order: 20,
+}, PRIV.USER_PRIV_USER_PROFILE);
+
+inject('SettingsSection', 'desktop', {
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'desktop', displayName: 'Desktop', order: 10,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('SettingsSection', 'footer', {
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'footer', displayName: 'Dock', order: 20,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('SettingsSection', 'language', {
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'language', displayName: 'Language', order: 30,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('SettingsSection', 'theme', {
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'theme', displayName: 'Theme', order: 40,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('SettingsSection', 'keyboard', {
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'keyboard', displayName: 'Keyboard Shortcuts', order: 50,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('SettingsSection', 'about', {
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'about', displayName: 'About', order: 60,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('SettingsSection', 'account', {
+    family: 'personal_account', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Account', familyOrder: 20,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    route: 'desktop_settings', page: 'desktop_settings', section: 'account',
+    params: { category: 'account' }, displayName: 'Account', order: 10,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('SettingsSection', 'preferences', {
+    family: 'personal_account', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Account', familyOrder: 20,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    route: 'desktop_settings', page: 'desktop_settings', section: 'preferences',
+    params: { category: 'preference' }, displayName: 'Preferences', order: 20,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('SettingsSection', 'security', {
+    family: 'personal_account', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Account', familyOrder: 20,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    route: 'desktop_security', page: 'desktop_security', section: 'security',
+    displayName: 'Security', order: 30,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('SettingsSection', 'system_settings', {
+    family: 'system_configuration', scope: 'system', parent: 'system',
+    familyDisplayName: 'Server Configuration', familyOrder: 10,
+    familyParentDisplayName: 'System', familyParentOrder: 30,
+    section: 'system', displayName: 'Server Configuration', order: 25,
+}, PRIV.USER_PRIV_EDIT_SYSTEM);
 
 global.Ejunz.ui.inject = inject;
 global.Ejunz.ui.nodes = nodes as any;

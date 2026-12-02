@@ -26,6 +26,7 @@ type Section = {
   page?: string;
   params?: Record<string, string>;
   family?: string;
+  order?: number;
 };
 
 type SettingsFamily = {
@@ -326,14 +327,29 @@ export default function ManageSetting() {
     const security = pages.filter((section) => section.id === 'security');
     const otherPages = pages.filter((section) => section.id !== 'security');
     const hasSystemAccess = Boolean(systemData) || (Array.isArray(ui.navDropdown?.items) && ui.navDropdown.items.some((item: { name?: string }) => item.name === 'manage_setting'));
-    const localSections: Section[] = (settingsWindow?.items || [])
-      .filter((item) => Boolean(item.section && !item.route) && (item.section !== 'system' || hasSystemAccess))
-      .sort((left, right) => (left.order || 0) - (right.order || 0))
-      .map((item) => ({
+    const localSectionsById = new Map<string, Section>();
+    for (const item of (settingsWindow?.items || []).filter((item) => Boolean(item.section && !item.route))) {
+      if (item.section === 'system' && !hasSystemAccess) continue;
+      localSectionsById.set(item.section!, {
         id: item.section!,
         label: item.displayName,
         description: item.description || '',
-      }));
+        family: item.family,
+        order: item.order,
+      });
+    }
+    for (const item of hostItems) {
+      if (!item.section || item.route || (item.section === 'system' && !hasSystemAccess)) continue;
+      localSectionsById.set(item.section, {
+        id: item.section,
+        label: item.displayName || item.name,
+        description: item.description || '',
+        family: item.family,
+        order: item.order,
+      });
+    }
+    const localSections = [...localSectionsById.values()]
+      .sort((left, right) => (left.order || 0) - (right.order || 0));
     const result = [...security, ...localSections, ...otherPages];
     return result;
   }, [registeredPages, routeMap, settingsWindow, systemData, ui.navDropdown, ui.settingsItems]);

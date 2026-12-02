@@ -350,13 +350,22 @@ function buildSettingsNavigation(handler: any) {
     for (const { args } of entries) {
         if (typeof args.family !== 'string' || !args.family) continue;
         const family = args.family;
+        const scope = ['personal', 'domain', 'system'].includes(args.scope) ? args.scope : 'domain';
         familiesByName.set(family, {
             name: family,
-            scope: ['personal', 'domain', 'system'].includes(args.scope) ? args.scope : 'domain',
+            scope,
             ...(typeof args.parent === 'string' ? { parent: args.parent } : {}),
             displayName: String(args.familyDisplayName || family),
             order: typeof args.familyOrder === 'number' ? args.familyOrder : undefined,
         });
+        if (typeof args.parent === 'string' && !familiesByName.has(args.parent)) {
+            familiesByName.set(args.parent, {
+                name: args.parent,
+                scope,
+                displayName: String(args.familyParentDisplayName || args.parent),
+                order: typeof args.familyParentOrder === 'number' ? args.familyParentOrder : undefined,
+            });
+        }
     }
     const hasUserProfile = Boolean(handler.user?.hasPriv?.(host.Ejunz?.model?.builtin?.PRIV?.USER_PRIV_USER_PROFILE));
     if (hasUserProfile && !familiesByName.has('domain_profile')) {
@@ -380,7 +389,7 @@ function buildSettingsNavigation(handler: any) {
         return {
             name,
             family: String(args.family || 'domain'),
-            route: String(args.route || name),
+            ...(typeof args.route === 'string' ? { route: args.route } : {}),
             ...(typeof args.section === 'string' ? { section: args.section } : {}),
             ...(typeof args.page === 'string' ? { page: args.page } : {}),
             ...(params && Object.keys(params).length ? { params } : {}),
