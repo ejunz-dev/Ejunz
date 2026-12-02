@@ -3,9 +3,35 @@ type SudoListener = () => void;
 
 const requests: SudoRequest[] = [];
 const listeners = new Set<SudoListener>();
+const sudoOverlayTargets: HTMLElement[] = [];
+const sudoOverlayTargetListeners = new Set<SudoListener>();
 
 function emit() {
   listeners.forEach((listener) => listener());
+}
+
+function emitSudoOverlayTarget() {
+  sudoOverlayTargetListeners.forEach((listener) => listener());
+}
+
+export function registerSudoOverlayTarget(target: HTMLElement): () => void {
+  sudoOverlayTargets.push(target);
+  emitSudoOverlayTarget();
+  return () => {
+    const index = sudoOverlayTargets.lastIndexOf(target);
+    if (index === -1) return;
+    sudoOverlayTargets.splice(index, 1);
+    emitSudoOverlayTarget();
+  };
+}
+
+export function getSudoOverlayTarget(): HTMLElement | null {
+  return sudoOverlayTargets[sudoOverlayTargets.length - 1] || null;
+}
+
+export function subscribeSudoOverlayTarget(listener: SudoListener): () => void {
+  sudoOverlayTargetListeners.add(listener);
+  return () => sudoOverlayTargetListeners.delete(listener);
 }
 
 function isSudoUrl(value: string): boolean {
