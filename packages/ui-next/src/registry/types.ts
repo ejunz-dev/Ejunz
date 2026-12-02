@@ -36,7 +36,7 @@ export interface WindowItemRegistration {
   description?: string;
   order?: number;
 }
-export type WindowLoader = () => Promise<{ default: React.ComponentType<any> }>;
+export type WindowLoader = () => Promise<{ default: React.ComponentType<React.PropsWithChildren> }>;
 export interface WindowFamily {
   name: string;
   scope?: 'personal' | 'domain' | 'system';

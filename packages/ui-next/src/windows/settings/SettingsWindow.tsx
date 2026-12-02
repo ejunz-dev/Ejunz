@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type PropsWithChildren, type ReactNode } from 'react';
 import { Notification } from '../../components/notification';
 import { PageDataProvider, usePageData, useUserContext, type PageData } from '../../context/page-data';
 import { useBuildUrl } from '../../hooks/use-build-url';
@@ -244,7 +244,7 @@ function sectionForPage(data: PageData): string {
   return hostItem?.section || hostItem?.name || 'desktop';
 }
 
-export default function ManageSetting() {
+export default function ManageSetting({ children }: PropsWithChildren) {
   const data = usePageData();
   const user = useUserContext();
   const ui = data.args.UiContext || {};
@@ -722,7 +722,9 @@ export default function ManageSetting() {
             values={systemValues}
             onChange={(key, value) => setSystemValues((previous) => ({ ...previous, [key]: value }))}
           /> : null}
-          {current?.route && embeddedData && Embedded ? (
+          {children ? (
+            <div className="desk-settings__embed">{children}</div>
+          ) : current?.route && embeddedData && Embedded ? (
             <div className="desk-settings__embed">
               <PageDataProvider key={active} initial={embeddedData}>
                 <Suspense fallback={<p className="desk-settings__status" role="status">{i18n('Loading...')}</p>}>

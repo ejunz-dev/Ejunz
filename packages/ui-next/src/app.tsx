@@ -22,17 +22,21 @@ const App = defineSlot('app:root', () => {
 
   const isError = !!(args as Record<string, unknown>).error;
 
-  const [slotName, entry, isWindow] = useMemo(() => {
+  const [slotName, entry, registeredWindow] = useMemo(() => {
     if (isError) {
-      return ['page:error', store.getDefault('page:error'), false] as const;
+      return ['page:error', store.getDefault('page:error'), undefined] as const;
     }
     const templateName = typeof template === 'string' ? template.replace(/\.html$/, '') : null;
     const route = templateName || name;
     const registeredWindow = windowForRoute(route);
     if (registeredWindow) {
       const slot = `window:${registeredWindow.name}` as const;
+      const templateEntry = templateName
+        ? store.getDefault(`page:${templateName}` as `page:${string}`)
+        : undefined;
+      const pageEntry = templateEntry || store.getDefault(`page:${name}` as `page:${string}`);
       if (import.meta.env.DEV) console.log(`[ui-next] using window slot "${slot}" for page "${name}"`);
-      return [slot, undefined, true] as const;
+      return [slot, pageEntry, registeredWindow] as const;
     }
     if (templateName) {
       const templateSlot = `page:${templateName}` as `page:${string}`;
@@ -41,14 +45,14 @@ const App = defineSlot('app:root', () => {
         if (import.meta.env.DEV) {
           console.log(`[ui-next] using template "${templateName}" for page "${name}"`);
         }
-        return [templateSlot, templateEntry, false] as const;
+        return [templateSlot, templateEntry, undefined] as const;
       }
     }
     const slot = `page:${name}` as `page:${string}`;
     if (import.meta.env.DEV) {
       console.log(`[ui-next] using page slot "${slot}"`);
     }
-    return [slot, store.getDefault(slot), false] as const;
+    return [slot, store.getDefault(slot), undefined] as const;
   }, [name, template, isError]);
 
   const [subscribe, getSnapshot] = useMemo(() => [
@@ -58,7 +62,7 @@ const App = defineSlot('app:root', () => {
 
   useSyncExternalStore(subscribe, getSnapshot);
 
-  if (!entry && !isWindow) {
+  if (!entry && !registeredWindow) {
     return (
       <div>
         {i18n('Page not found:')} <code>{name}</code>
@@ -69,7 +73,8 @@ const App = defineSlot('app:root', () => {
   const layout = entry?.layout ?? 'default';
   const Layout = store.getDefault(`layout:${layout}`) ?? DefaultLayout;
   const Page = entry?.Page;
-  const shellOwnsPage = isWindow || layout === 'default';
+  const Window = registeredWindow?.Component;
+  const shellOwnsPage = layout === 'default';
 
   return (
     <SlotErrorBoundary slotName={slotName} label="renderer">
@@ -77,7 +82,7 @@ const App = defineSlot('app:root', () => {
         <Layout>
           {shellOwnsPage || !Page ? null : (
             <Suspense fallback={<Loading />}>
-              <Page />
+              {Window ? <Window><Page /></Window> : <Page />}
             </Suspense>
           )}
         </Layout>
