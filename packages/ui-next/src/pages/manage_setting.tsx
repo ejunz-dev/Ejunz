@@ -5,6 +5,7 @@ import { useBuildUrl } from '../hooks/use-build-url';
 import { useRouteMap } from '../hooks/use-route-map';
 import { getLocaleList, i18n } from '../i18n';
 import { pageComponent } from '../registry/page';
+import { windowEntry, windowPages } from '../registry/window';
 import { DesktopSettings } from '../desktop/DesktopSettings';
 import { FooterSettings } from '../desktop/FooterSettings';
 import { useFooterChanged, saveFooter } from '../desktop/footer';
@@ -21,6 +22,7 @@ type Section = {
   label: string;
   description: string;
   route?: string;
+  page?: string;
   params?: Record<string, string>;
   family?: string;
 };
@@ -38,6 +40,7 @@ type SettingsItem = {
   family: string;
   section?: string;
   route?: string;
+  page?: string;
   params?: Record<string, string>;
   displayName?: string;
   description?: string;
@@ -67,16 +70,6 @@ const LOCAL_SECTIONS: Section[] = [
   { id: 'theme', label: 'Theme', description: 'Light or dark appearance' },
   { id: 'keyboard', label: 'Keyboard', description: 'Desktop shortcuts' },
   { id: 'about', label: 'About', description: 'Version information' },
-];
-
-const PAGE_SECTIONS: Section[] = [
-  { id: 'security', label: 'Security', description: 'Sessions and authenticators', route: 'desktop_security' },
-  { id: 'account', label: 'Account', description: 'Profile and account details', route: 'desktop_settings', params: { category: 'account' } },
-  { id: 'preferences', label: 'Preferences', description: 'Personal preferences', route: 'desktop_settings', params: { category: 'preference' } },
-  { id: 'domain', label: 'Domain', description: 'Your domain profile', route: 'desktop_settings', params: { category: 'domain' } },
-  { id: 'permissions', label: 'Permissions', description: 'Domain permissions', route: 'domain_permission' },
-  { id: 'roles', label: 'Roles', description: 'Domain roles', route: 'domain_role' },
-  { id: 'users', label: 'Users', description: 'Domain members', route: 'domain_user' },
 ];
 
 const stringValue = (value: unknown) => {
@@ -248,21 +241,24 @@ function sectionError(error: unknown) {
 function sectionForPage(data: PageData): string {
   const route = pageKey(data.name, data.template);
   if (route === 'manage_setting') return 'system';
-  if (route === 'desktop_settings') {
-    const category = String(data.args.category || 'preference');
-    return category === 'account' ? 'account' : category === 'domain' ? 'domain' : 'preferences';
-  }
-  if (route === 'desktop_security') return 'security';
-  if (route === 'domain_permission') return 'permissions';
-  if (route === 'domain_role') return 'roles';
-  if (route === 'domain_user') return 'users';
-  return 'desktop';
+  const registered = windowPages('settings').find((item) => (
+    item.route === route
+    && Object.entries(item.params || {}).every(([key, value]) => String(data.args[key] ?? (key === 'category' ? 'preference' : '')) === value)
+  ));
+  if (registered) return registered.section || registered.id;
+  const settingsItems = data.args.UiContext?.settingsItems;
+  const hostItem = Array.isArray(settingsItems)
+    ? settingsItems.find((item: SettingsItem) => item.route === route)
+    : undefined;
+  return hostItem?.section || hostItem?.name || 'desktop';
 }
 
 export default function ManageSetting() {
   const data = usePageData();
   const user = useUserContext();
   const ui = data.args.UiContext || {};
+  const settingsWindow = windowEntry('settings');
+  const registeredPages = windowPages('settings');
   const routeMap = useRouteMap();
   const buildUrl = useBuildUrl();
   const replaceWindowUrl = useDeskReplaceUrl();
@@ -310,7 +306,32 @@ export default function ManageSetting() {
   }, [systemData]);
 
   const sections = useMemo(() => {
-    const pages = PAGE_SECTIONS.filter((section) => Boolean(routeMap[section.route!])).map((section) => ({ ...section }));
+    const pagesById = new Map<string, Section>();
+    for (const item of registeredPages.filter((page) => Boolean(routeMap[page.route || page.page]))) {
+      pagesById.set(item.section || item.id || item.page, {
+        id: item.section || item.id || item.page,
+        label: item.displayName,
+        description: item.description || '',
+        route: item.route || item.page,
+        page: item.page,
+        params: item.params,
+        family: item.family,
+      });
+    }
+    const hostItems = Array.isArray(ui.settingsItems) ? ui.settingsItems as SettingsItem[] : [];
+    for (const item of hostItems) {
+      if (!item.section || !item.route || !routeMap[item.route]) continue;
+      pagesById.set(item.section, {
+        id: item.section,
+        label: item.displayName || item.name,
+        description: item.description || '',
+        route: item.route,
+        page: item.page || item.route,
+        params: item.params,
+        family: item.family,
+      });
+    }
+    const pages = [...pagesById.values()];
     const security = pages.filter((section) => section.id === 'security');
     const otherPages = pages.filter((section) => section.id !== 'security');
     const hasSystemAccess = Boolean(systemData) || (Array.isArray(ui.navDropdown?.items) && ui.navDropdown.items.some((item: { name?: string }) => item.name === 'manage_setting'));
@@ -318,15 +339,40 @@ export default function ManageSetting() {
     if (hasSystemAccess) result.push({ id: 'system', label: 'System', description: 'Server configuration' });
     result.push(...LOCAL_SECTIONS.slice(2), ...otherPages);
     return result;
-  }, [routeMap, systemData, ui.navDropdown]);
+  }, [registeredPages, routeMap, systemData, ui.navDropdown, ui.settingsItems]);
 
-  const settingsFamilies = useMemo(() => (Array.isArray(ui.settingsFamilies) ? ui.settingsFamilies as SettingsFamily[] : [])
-    .filter((family) => typeof family.name === 'string' && ['personal', 'domain', 'system'].includes(family.scope || ''))
-    .sort((left, right) => (left.order || 0) - (right.order || 0)), [ui.settingsFamilies]);
-  const settingsItems = useMemo(() => (Array.isArray(ui.settingsItems) ? ui.settingsItems as SettingsItem[] : [])
-    .filter((item) => typeof item.name === 'string' && typeof item.family === 'string')
-    .filter((item) => item.section ? sections.some((section) => section.id === item.section) : Boolean(item.route && routeMap[item.route]))
-    .sort((left, right) => (left.order || 0) - (right.order || 0)), [routeMap, sections, ui.settingsItems]);
+  const settingsFamilies = useMemo(() => {
+    const byName = new Map<string, SettingsFamily>();
+    for (const family of [
+      ...(Array.isArray(ui.settingsFamilies) ? ui.settingsFamilies as SettingsFamily[] : []),
+      ...(settingsWindow?.families || []),
+    ]) {
+      if (typeof family.name === 'string' && ['personal', 'domain', 'system'].includes(family.scope || '')) byName.set(family.name, family);
+    }
+    return [...byName.values()].sort((left, right) => (left.order || 0) - (right.order || 0));
+  }, [settingsWindow, ui.settingsFamilies]);
+  const settingsItems = useMemo(() => {
+    const byName = new Map<string, SettingsItem>();
+    for (const item of [
+      ...(Array.isArray(ui.settingsItems) ? ui.settingsItems as SettingsItem[] : []),
+      ...registeredPages.map((page) => ({
+        name: page.id || page.page,
+        family: page.family,
+        section: page.section,
+        route: page.route || page.page,
+        page: page.page,
+        params: page.params,
+        displayName: page.displayName,
+        description: page.description,
+        order: page.order,
+      })),
+    ]) {
+      if (typeof item.name === 'string' && typeof item.family === 'string') byName.set(item.name, item);
+    }
+    return [...byName.values()]
+      .filter((item) => item.section ? sections.some((section) => section.id === item.section) : Boolean(item.route && routeMap[item.route]))
+      .sort((left, right) => (left.order || 0) - (right.order || 0));
+  }, [registeredPages, routeMap, sections, ui.settingsItems]);
 
   function syncSectionUrl(id: string) {
     const section = sections.find((item) => item.id === id);
@@ -521,10 +567,11 @@ export default function ManageSetting() {
     label: activeSettingItem.displayName || activeSettingItem.name,
     description: activeSettingItem.description || '',
     route: activeSettingItem.route,
+    page: activeSettingItem.page,
     params: activeSettingItem.params,
   } : sections[0]);
   const embeddedData = loadedPages[active];
-  const Embedded = current?.route ? pageComponent(current.route) : null;
+  const Embedded = current?.route ? pageComponent(current.page || current.route) : null;
   const languages = Object.entries(getLocaleList());
   const languageDirty = language !== String(user.viewLang || 'zh');
   const themeDirty = theme !== (user.theme === 'dark' ? 'dark' : 'light');

@@ -1,6 +1,7 @@
 /// <reference path="./vite-env.d.ts" />
 
 import './pages';
+import './windows';
 
 import './components/theme.css';
 import './components/base-detail/base-detail.css';

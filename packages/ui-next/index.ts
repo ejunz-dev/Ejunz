@@ -375,10 +375,6 @@ function buildSettingsNavigation(handler: any) {
         { name: 'theme', family: 'personal_desktop', section: 'theme', displayName: 'Theme', order: 40 },
         { name: 'keyboard', family: 'personal_desktop', section: 'keyboard', displayName: 'Keyboard', order: 50 },
         { name: 'about', family: 'personal_desktop', section: 'about', displayName: 'About', order: 60 },
-        { name: 'account', family: 'personal_account', section: 'account', route: 'desktop_settings', params: { category: 'account' }, displayName: 'Account', order: 10 },
-        { name: 'preferences', family: 'personal_account', section: 'preferences', route: 'desktop_settings', params: { category: 'preference' }, displayName: 'Preferences', order: 20 },
-        { name: 'security', family: 'personal_account', section: 'security', route: 'desktop_security', displayName: 'Security', order: 30 },
-        { name: 'domain_profile', family: 'domain_profile', section: 'domain', route: 'desktop_settings', params: { category: 'domain' }, displayName: 'Domain Profile' },
         ...(families.some((family) => family.name === 'system') ? [
             { name: 'system_settings', family: 'system_configuration', section: 'system', displayName: 'Server Configuration', order: 10 },
         ] : []),

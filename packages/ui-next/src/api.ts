@@ -53,11 +53,12 @@ export { useBuildUrl } from './hooks/use-build-url';
 // Registry
 export type {
   Interceptor, InterceptorEntry, InterceptorOptions,
-  PluginAPI, PluginDefinition,
-  SlotName,
+  PluginAPI, PluginDefinition, RegisterPageOptions, RegisterWindowOptions,
+  WindowEntry, WindowFamily, WindowPageEntry, WindowPageRegistration, WindowSlotName, SlotName,
 } from './registry';
-export { defineSlot, registerLayout, registerPage } from './registry';
+export { defineSlot, registerLayout, registerPage, registerWindow } from './registry';
 export { pageComponent } from './registry/page';
+export { windowEntry, windowPages } from './registry/window';
 
 // Shared dependencies
 export { default as React, useEffect, useMemo, useState } from 'react';
