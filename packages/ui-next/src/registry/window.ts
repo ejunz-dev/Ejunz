@@ -36,7 +36,7 @@ export function windowEntry(name: string): WindowEntry | undefined {
 export function windowForRoute(route: string): WindowEntry | undefined {
   return store.getDefaults('window:')
     .map(([, value]) => value as WindowEntry)
-    .find((entry) => entry.routes?.includes(route));
+    .find((entry) => entry.routes?.includes(route) || entry.pages?.some((page) => page.route === route || page.page === route));
 }
 
 export function windowPages(name: string): WindowPageEntry[] {

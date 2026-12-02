@@ -2,7 +2,7 @@ import { registerWindow } from '../../registry/window';
 
 registerWindow('settings', {
   displayName: 'Settings',
-  routes: ['manage_setting', 'desktop_settings', 'desktop_security', 'domain_edit', 'domain_permission', 'domain_role', 'domain_user'],
+  routes: ['manage_setting', 'domain_permission', 'domain_role', 'domain_user'],
   component: () => import('./SettingsWindow'),
   families: [
     { name: 'personal', scope: 'personal', displayName: 'Personal', order: 10 },

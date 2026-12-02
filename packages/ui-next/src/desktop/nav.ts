@@ -1,3 +1,5 @@
+import { windowForRoute } from '../registry/window';
+
 export interface NavItem {
   name: string;
   displayName?: string;
@@ -6,17 +8,8 @@ export interface NavItem {
   href?: string;
 }
 
-const SETTINGS_SECTIONS = new Set([
-  'desktop_settings',
-  'desktop_security',
-  'domain_edit',
-  'domain_permission',
-  'domain_role',
-  'domain_user',
-]);
-
 export function settingsShell(page: string): boolean {
-  return SETTINGS_SECTIONS.has(page);
+  return page !== 'manage_setting' && windowForRoute(page)?.name === 'settings';
 }
 
 export function isDesktop(page: string): boolean {
