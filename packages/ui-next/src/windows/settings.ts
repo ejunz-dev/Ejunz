@@ -2,10 +2,21 @@ import { registerWindow } from '../registry/window';
 
 registerWindow('settings', {
   displayName: 'Settings',
+  routes: ['manage_setting', 'desktop_settings', 'desktop_security', 'domain_permission', 'domain_role', 'domain_user'],
+  component: () => import('./settings/SettingsWindow'),
   families: [
     { name: 'personal', scope: 'personal', displayName: 'Personal', order: 10 },
     { name: 'personal_desktop', scope: 'personal', parent: 'personal', displayName: 'Desktop', order: 10 },
     { name: 'personal_account', scope: 'personal', parent: 'personal', displayName: 'Account', order: 20 },
+  ],
+  items: [
+    { name: 'desktop', family: 'personal_desktop', section: 'desktop', displayName: 'Desktop', order: 10 },
+    { name: 'footer', family: 'personal_desktop', section: 'footer', displayName: 'Dock', order: 20 },
+    { name: 'language', family: 'personal_desktop', section: 'language', displayName: 'Language', order: 30 },
+    { name: 'theme', family: 'personal_desktop', section: 'theme', displayName: 'Theme', order: 40 },
+    { name: 'keyboard', family: 'personal_desktop', section: 'keyboard', displayName: 'Keyboard', order: 50 },
+    { name: 'about', family: 'personal_desktop', section: 'about', displayName: 'About', order: 60 },
+    { name: 'system_settings', family: 'system_configuration', section: 'system', displayName: 'Server Configuration', order: 25 },
   ],
   pages: [
     {

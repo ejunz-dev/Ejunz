@@ -25,6 +25,18 @@ export interface WindowPageEntry extends WindowPageRegistration {
   id: string;
   route: string;
 }
+export interface WindowItemRegistration {
+  name: string;
+  family: string;
+  section?: string;
+  route?: string;
+  page?: string;
+  params?: Record<string, string>;
+  displayName: string;
+  description?: string;
+  order?: number;
+}
+export type WindowLoader = () => Promise<{ default: React.ComponentType<any> }>;
 export interface WindowFamily {
   name: string;
   scope?: 'personal' | 'domain' | 'system';
@@ -35,13 +47,19 @@ export interface WindowFamily {
 export interface WindowEntry {
   name: string;
   displayName?: string;
+  routes?: string[];
+  Component?: React.LazyExoticComponent<React.ComponentType<any>>;
   families?: WindowFamily[];
   pages?: WindowPageEntry[];
+  items?: WindowItemRegistration[];
 }
 export interface RegisterWindowOptions {
   displayName?: string;
+  routes?: string[];
+  component?: WindowLoader;
   families?: WindowFamily[];
   pages?: WindowPageRegistration[];
+  items?: WindowItemRegistration[];
 }
 export interface PageEntry<P = any> {
   Page: React.LazyExoticComponent<React.ComponentType<P>>;

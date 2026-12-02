@@ -1,21 +1,21 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Notification } from '../components/notification';
-import { PageDataProvider, usePageData, useUserContext, type PageData } from '../context/page-data';
-import { useBuildUrl } from '../hooks/use-build-url';
-import { useRouteMap } from '../hooks/use-route-map';
-import { getLocaleList, i18n } from '../i18n';
-import { pageComponent } from '../registry/page';
-import { windowEntry, windowPages } from '../registry/window';
-import { DesktopSettings } from '../desktop/DesktopSettings';
-import { FooterSettings } from '../desktop/FooterSettings';
-import { useFooterChanged, saveFooter } from '../desktop/footer';
-import { useDesktopChanged, saveDesktop } from '../desktop/wallpaper';
-import { KeyboardHelp } from '../desktop/KeyboardHelp';
-import { loadPage } from '../desktop/load-page';
-import { pageKey } from '../desktop/nav';
-import { useDeskReplaceUrl } from '../desktop/session';
-import UserSudo from './user_sudo';
-import './manage_setting.css';
+import { Notification } from '../../components/notification';
+import { PageDataProvider, usePageData, useUserContext, type PageData } from '../../context/page-data';
+import { useBuildUrl } from '../../hooks/use-build-url';
+import { useRouteMap } from '../../hooks/use-route-map';
+import { getLocaleList, i18n } from '../../i18n';
+import { pageComponent } from '../../registry/page';
+import { windowEntry, windowPages } from '../../registry/window';
+import { DesktopSettings } from '../../desktop/DesktopSettings';
+import { FooterSettings } from '../../desktop/FooterSettings';
+import { useFooterChanged, saveFooter } from '../../desktop/footer';
+import { useDesktopChanged, saveDesktop } from '../../desktop/wallpaper';
+import { KeyboardHelp } from '../../desktop/KeyboardHelp';
+import { loadPage } from '../../desktop/load-page';
+import { pageKey } from '../../desktop/nav';
+import { useDeskReplaceUrl } from '../../desktop/session';
+import UserSudo from '../../pages/user_sudo';
+import './settings.css';
 
 type Section = {
   id: string;
@@ -62,15 +62,6 @@ type SettingRow = {
 const HIDDEN = 1;
 const DISABLED = 2;
 const SECRET = 4;
-
-const LOCAL_SECTIONS: Section[] = [
-  { id: 'desktop', label: 'Desktop', description: 'Wallpaper and appearance' },
-  { id: 'footer', label: 'Dock', description: 'Apps kept in the dock' },
-  { id: 'language', label: 'Language', description: 'Interface language' },
-  { id: 'theme', label: 'Theme', description: 'Light or dark appearance' },
-  { id: 'keyboard', label: 'Keyboard', description: 'Desktop shortcuts' },
-  { id: 'about', label: 'About', description: 'Version information' },
-];
 
 const stringValue = (value: unknown) => {
   if (value == null) return '';
@@ -335,11 +326,17 @@ export default function ManageSetting() {
     const security = pages.filter((section) => section.id === 'security');
     const otherPages = pages.filter((section) => section.id !== 'security');
     const hasSystemAccess = Boolean(systemData) || (Array.isArray(ui.navDropdown?.items) && ui.navDropdown.items.some((item: { name?: string }) => item.name === 'manage_setting'));
-    const result = [...security, ...LOCAL_SECTIONS.slice(0, 2)];
-    if (hasSystemAccess) result.push({ id: 'system', label: 'System', description: 'Server configuration' });
-    result.push(...LOCAL_SECTIONS.slice(2), ...otherPages);
+    const localSections: Section[] = (settingsWindow?.items || [])
+      .filter((item) => Boolean(item.section && !item.route) && (item.section !== 'system' || hasSystemAccess))
+      .sort((left, right) => (left.order || 0) - (right.order || 0))
+      .map((item) => ({
+        id: item.section!,
+        label: item.displayName,
+        description: item.description || '',
+      }));
+    const result = [...security, ...localSections, ...otherPages];
     return result;
-  }, [registeredPages, routeMap, systemData, ui.navDropdown, ui.settingsItems]);
+  }, [registeredPages, routeMap, settingsWindow, systemData, ui.navDropdown, ui.settingsItems]);
 
   const settingsFamilies = useMemo(() => {
     const byName = new Map<string, SettingsFamily>();
@@ -355,6 +352,7 @@ export default function ManageSetting() {
     const byName = new Map<string, SettingsItem>();
     for (const item of [
       ...(Array.isArray(ui.settingsItems) ? ui.settingsItems as SettingsItem[] : []),
+      ...(settingsWindow?.items || []),
       ...registeredPages.map((page) => ({
         name: page.id || page.page,
         family: page.family,
@@ -372,7 +370,7 @@ export default function ManageSetting() {
     return [...byName.values()]
       .filter((item) => item.section ? sections.some((section) => section.id === item.section) : Boolean(item.route && routeMap[item.route]))
       .sort((left, right) => (left.order || 0) - (right.order || 0));
-  }, [registeredPages, routeMap, sections, ui.settingsItems]);
+  }, [registeredPages, routeMap, sections, settingsWindow, ui.settingsItems]);
 
   function syncSectionUrl(id: string) {
     const section = sections.find((item) => item.id === id);
