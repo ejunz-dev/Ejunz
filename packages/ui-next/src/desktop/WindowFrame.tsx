@@ -38,7 +38,8 @@ export function WindowFrame({ win }: { win: DeskWindow }) {
   useWindowVersion(pageWindow?.name || '');
   if (!session) return null;
   const entry = pageEntry(win.page);
-  const Page = pageWindow?.Component || entry?.Page;
+  const Page = entry?.Page;
+  const Window = pageWindow?.Component;
   const fill = FILL_PAGES.has(page) || isSettingsRoute(page);
   const front = session.windows.filter((item) => !item.minimized && !item.closing).sort((a, b) => b.z - a.z)[0];
   const back = compact && !win.minimized && front?.id !== win.id;
@@ -161,16 +162,16 @@ export function WindowFrame({ win }: { win: DeskWindow }) {
       <div className={`desk-window__body uix-shell theme--${theme}`}>
         {win.loading ? <p className="desk-window__status">{i18n('Loading...')}</p> : null}
         {win.error ? <p className="desk-window__status">{win.error}</p> : null}
-        {!win.loading && !win.error && Page ? (
+        {!win.loading && !win.error && (Page || Window) ? (
           <PageDataProvider key={`${win.id}:${win.page.url}`} initial={win.page}>
             <DeskWindowNav id={win.id}>
               <Suspense fallback={<p className="desk-window__status">{i18n('Loading...')}</p>}>
-                <Page />
+                {Window ? (Page ? <Window><Page /></Window> : <Window />) : Page ? <Page /> : null}
               </Suspense>
             </DeskWindowNav>
           </PageDataProvider>
         ) : null}
-        {!win.loading && !win.error && !Page ? <p className="desk-window__status">{i18n('Page not found:')} {page}</p> : null}
+        {!win.loading && !win.error && !Page && !Window ? <p className="desk-window__status">{i18n('Page not found:')} {page}</p> : null}
       </div>
     </section>
   );
