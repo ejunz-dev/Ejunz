@@ -81,6 +81,10 @@ function createRegistryStore() {
     return state.defaults[name] as SlotValue<N> | undefined;
   }
 
+  function getDefaults(prefix: string): [string, unknown][] {
+    return Object.entries(state.defaults).filter(([name]) => name.startsWith(prefix));
+  }
+
   return {
     subscribe,
     getVersion,
@@ -88,6 +92,7 @@ function createRegistryStore() {
     getInterceptors,
     setDefault,
     getDefault,
+    getDefaults,
   };
 }
 

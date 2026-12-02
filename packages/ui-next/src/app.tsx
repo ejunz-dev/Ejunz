@@ -2,6 +2,7 @@ import { Suspense, useMemo, useSyncExternalStore } from 'react';
 import DefaultLayout from './components/layout';
 import { usePageData } from './context/page-data';
 import { defineSlot } from './registry';
+import { windowForRoute } from './registry/window';
 import { SlotErrorBoundary } from './registry/error-boundary';
 import { i18n } from './i18n';
 import { store } from './registry/store';
@@ -21,11 +22,18 @@ const App = defineSlot('app:root', () => {
 
   const isError = !!(args as Record<string, unknown>).error;
 
-  const [slotName, entry] = useMemo(() => {
+  const [slotName, entry, isWindow] = useMemo(() => {
     if (isError) {
-      return ['page:error', store.getDefault('page:error')] as const;
+      return ['page:error', store.getDefault('page:error'), false] as const;
     }
     const templateName = typeof template === 'string' ? template.replace(/\.html$/, '') : null;
+    const route = templateName || name;
+    const registeredWindow = windowForRoute(route);
+    if (registeredWindow) {
+      const slot = `window:${registeredWindow.name}` as const;
+      if (import.meta.env.DEV) console.log(`[ui-next] using window slot "${slot}" for page "${name}"`);
+      return [slot, undefined, true] as const;
+    }
     if (templateName) {
       const templateSlot = `page:${templateName}` as `page:${string}`;
       const templateEntry = store.getDefault(templateSlot);
@@ -33,14 +41,14 @@ const App = defineSlot('app:root', () => {
         if (import.meta.env.DEV) {
           console.log(`[ui-next] using template "${templateName}" for page "${name}"`);
         }
-        return [templateSlot, templateEntry] as const;
+        return [templateSlot, templateEntry, false] as const;
       }
     }
     const slot = `page:${name}` as `page:${string}`;
     if (import.meta.env.DEV) {
       console.log(`[ui-next] using page slot "${slot}"`);
     }
-    return [slot, store.getDefault(slot)] as const;
+    return [slot, store.getDefault(slot), false] as const;
   }, [name, template, isError]);
 
   const [subscribe, getSnapshot] = useMemo(() => [
@@ -50,7 +58,7 @@ const App = defineSlot('app:root', () => {
 
   useSyncExternalStore(subscribe, getSnapshot);
 
-  if (!entry) {
+  if (!entry && !isWindow) {
     return (
       <div>
         {i18n('Page not found:')} <code>{name}</code>
@@ -58,15 +66,16 @@ const App = defineSlot('app:root', () => {
     );
   }
 
-  const Layout = store.getDefault(`layout:${entry.layout}`) ?? DefaultLayout;
-  const { Page } = entry;
-  const shellOwnsPage = (entry.layout ?? 'default') === 'default';
+  const layout = entry?.layout ?? 'default';
+  const Layout = store.getDefault(`layout:${layout}`) ?? DefaultLayout;
+  const Page = entry?.Page;
+  const shellOwnsPage = isWindow || layout === 'default';
 
   return (
     <SlotErrorBoundary slotName={slotName} label="renderer">
       <Suspense fallback={null}>
         <Layout>
-          {shellOwnsPage ? null : (
+          {shellOwnsPage || !Page ? null : (
             <Suspense fallback={<Loading />}>
               <Page />
             </Suspense>

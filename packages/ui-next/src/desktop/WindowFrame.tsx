@@ -5,7 +5,8 @@ import { store } from '../registry/store';
 import { useCompact } from './compact';
 import { useDocumentTheme } from './useDocumentTheme';
 import { boxOf, effectsReady, playFx } from './fx';
-import { isSettingsRoute, pageKey, settingsShell } from './nav';
+import { isSettingsRoute, pageKey } from './nav';
+import { windowForRoute } from '../registry/window';
 import { DeskWindowNav, FILL_PAGES, pageEntry, useDeskSession, type DeskRect, type DeskWindow } from './session';
 
 type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
@@ -18,18 +19,26 @@ function usePageVersion(name: string) {
   );
 }
 
+function useWindowVersion(name: string) {
+  const slot = `window:${name}` as `window:${string}`;
+  return useSyncExternalStore(
+    (cb) => store.subscribe(slot, cb),
+    () => store.getVersion(slot),
+  );
+}
+
 export function WindowFrame({ win }: { win: DeskWindow }) {
   const session = useDeskSession();
   const compact = useCompact();
   const theme = useDocumentTheme();
   const page = pageKey(win.page.name, win.page.template);
+  const pageWindow = windowForRoute(page);
   usePageVersion(page);
   usePageVersion(win.page.name);
+  useWindowVersion(pageWindow?.name || '');
   if (!session) return null;
-  const entry = settingsShell(page)
-    ? pageEntry({ ...win.page, name: 'manage_setting', template: 'manage_setting' })
-    : pageEntry(win.page);
-  const Page = entry?.Page;
+  const entry = pageEntry(win.page);
+  const Page = pageWindow?.Component || entry?.Page;
   const fill = FILL_PAGES.has(page) || isSettingsRoute(page);
   const front = session.windows.filter((item) => !item.minimized && !item.closing).sort((a, b) => b.z - a.z)[0];
   const back = compact && !win.minimized && front?.id !== win.id;

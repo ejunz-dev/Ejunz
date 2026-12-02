@@ -348,9 +348,6 @@ function buildSettingsNavigation(handler: any) {
         .filter((row: any) => !((row.flag || 0) & 1) && row.family !== 'setting_storage')
         .map((row: any) => String(row.family)))];
     const families = [
-        { name: 'personal', scope: 'personal', displayName: 'Personal', order: 10 },
-        { name: 'personal_desktop', scope: 'personal', parent: 'personal', displayName: 'Desktop', order: 10 },
-        { name: 'personal_account', scope: 'personal', parent: 'personal', displayName: 'Account', order: 20 },
         ...(handler.user?.hasPriv?.(host.Ejunz?.model?.builtin?.PRIV?.USER_PRIV_USER_PROFILE) ? [
             { name: 'domain', scope: 'domain', displayName: 'Domain', order: 20 },
             { name: 'domain_profile', scope: 'domain', parent: 'domain', displayName: 'Domain Profile', order: 10 },
@@ -369,15 +366,6 @@ function buildSettingsNavigation(handler: any) {
         domain_user: 'users',
     };
     const items = [
-        { name: 'desktop', family: 'personal_desktop', section: 'desktop', displayName: 'Desktop', order: 10 },
-        { name: 'footer', family: 'personal_desktop', section: 'footer', displayName: 'Dock', order: 20 },
-        { name: 'language', family: 'personal_desktop', section: 'language', displayName: 'Language', order: 30 },
-        { name: 'theme', family: 'personal_desktop', section: 'theme', displayName: 'Theme', order: 40 },
-        { name: 'keyboard', family: 'personal_desktop', section: 'keyboard', displayName: 'Keyboard', order: 50 },
-        { name: 'about', family: 'personal_desktop', section: 'about', displayName: 'About', order: 60 },
-        ...(families.some((family) => family.name === 'system') ? [
-            { name: 'system_settings', family: 'system_configuration', section: 'system', displayName: 'Server Configuration', order: 10 },
-        ] : []),
         ...domainArgs.map(({ item, args }) => {
             const name = String(item.name);
             return {
