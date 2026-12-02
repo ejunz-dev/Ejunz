@@ -246,6 +246,35 @@ function sectionForPage(data: PageData): string {
   return hostItem?.section || hostItem?.name || 'desktop';
 }
 
+type SettingsPanelLocation = { family: string; itemId: string | null };
+type SettingsPanelHistory = { entries: SettingsPanelLocation[]; index: number };
+
+function rootFamily(family: string, families: SettingsFamily[]): string {
+  const parents = new Map(families.map((item) => [item.name, item.parent || '']));
+  const visited = new Set<string>();
+  let current = family;
+  while (parents.get(current) && !visited.has(current)) {
+    visited.add(current);
+    current = parents.get(current)!;
+  }
+  return current;
+}
+
+function initialPanelHistory(data: PageData): SettingsPanelHistory {
+  const route = pageKey(data.name, data.template);
+  if (route === 'manage_setting') return { entries: [{ family: 'system', itemId: null }], index: 0 };
+  const itemId = sectionForPage(data);
+  const hostItems = Array.isArray(data.args.UiContext?.settingsItems) ? data.args.UiContext.settingsItems as SettingsItem[] : [];
+  const hostItem = hostItems.find((item) => item.section === itemId || item.name === itemId || item.route === route);
+  const page = windowPages('settings').find((item) => item.section === itemId || item.id === itemId || item.route === route);
+  const family = rootFamily(hostItem?.family || page?.family || 'personal', [
+    ...(Array.isArray(data.args.UiContext?.settingsFamilies) ? data.args.UiContext.settingsFamilies as SettingsFamily[] : []),
+    ...(windowEntry('settings')?.families || []),
+  ]);
+  const items = [{ family, itemId: null }, { family, itemId }];
+  return { entries: items, index: 1 };
+}
+
 export default function ManageSetting() {
   const data = usePageData();
   const user = useUserContext();
@@ -258,7 +287,10 @@ export default function ManageSetting() {
   const desktopChanged = useDesktopChanged();
   const footerChanged = useFooterChanged();
   const initialSystemData = pageKey(data.name, data.template) === 'manage_setting' && Array.isArray(data.args.settings) ? data : null;
-  const [active, setActive] = useState(() => sectionForPage(data));
+  const [panelHistory, setPanelHistory] = useState(() => initialPanelHistory(data));
+  const panelLocation = panelHistory.entries[panelHistory.index] || { family: 'personal', itemId: null };
+  const active = panelLocation.itemId || '';
+  const activeFamily = panelLocation.family;
   const [language, setLanguage] = useState(String(user.viewLang || 'zh'));
   const [theme, setTheme] = useState(user.theme === 'dark' ? 'dark' : 'light');
   const [saving, setSaving] = useState(false);
@@ -278,7 +310,6 @@ export default function ManageSetting() {
   const [loadError, setLoadError] = useState('');
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [wide, setWide] = useState(true);
-  const [expandedFamilies, setExpandedFamilies] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!root) return undefined;
@@ -388,19 +419,36 @@ export default function ManageSetting() {
       .sort((left, right) => (left.order || 0) - (right.order || 0));
   }, [registeredPages, routeMap, sections, settingsWindow, ui.settingsItems]);
 
+  function pushPanelLocation(location: SettingsPanelLocation) {
+    setPanelHistory((current) => {
+      const previous = current.entries[current.index];
+      if (previous?.family === location.family && previous.itemId === location.itemId) return current;
+      const entries = [...current.entries.slice(0, current.index + 1), location];
+      return { entries, index: entries.length - 1 };
+    });
+  }
+
   function syncSectionUrl(id: string) {
     const section = sections.find((item) => item.id === id);
-    const settingItem = settingsItems.find((item) => item.name === id);
+    const settingItem = settingsItems.find((item) => item.name === id || item.section === id);
     const currentRoute = pageKey(data.name, data.template);
     const route = section?.route || settingItem?.route || (id === 'system' || currentRoute === 'manage_setting' ? 'manage_setting' : 'desktop_settings');
     const params = section?.params || settingItem?.params || (route === 'desktop_settings' ? { category: 'preference' } : {});
-    const url = buildUrl(route, params);
-    replaceWindowUrl?.(url);
+    replaceWindowUrl?.(buildUrl(route, params));
   }
 
-  async function select(id: string) {
+  function syncSectionListUrl(family: string) {
+    const route = family === 'system' ? 'manage_setting' : 'desktop_settings';
+    const params = route === 'desktop_settings' ? { category: family === 'domain' ? 'domain' : 'preference' } : undefined;
+    replaceWindowUrl?.(buildUrl(route, params));
+  }
+
+  async function select(id: string, recordHistory = true) {
+    const section = sections.find((item) => item.id === id);
+    const settingItem = settingsItems.find((item) => item.name === id || item.section === id);
+    const family = rootFamily(settingItem?.family || section?.family || activeFamily, settingsFamilies);
+    if (recordHistory) pushPanelLocation({ family, itemId: id });
     if (id !== active) setEmbeddedDirty(false);
-    setActive(id);
     syncSectionUrl(id);
     setLoadError('');
     if (id === 'system') {
@@ -410,15 +458,13 @@ export default function ManageSetting() {
         const page = systemData || await loadPage(target, data, { followRedirect: false });
         setSystemData(page);
       } catch (error) {
-        if (error instanceof PageRedirectError) requestSudo(() => { void select(id); });
+        if (error instanceof PageRedirectError) requestSudo(() => { void select(id, false); });
         else setLoadError(sectionError(error));
       } finally {
         setLoadingSection('');
       }
       return;
     }
-    const section = sections.find((item) => item.id === id);
-    const settingItem = settingsItems.find((item) => item.name === id);
     const route = section?.route || settingItem?.route;
     if (!route || loadedPages[id]) return;
     setLoadingSection(id);
@@ -427,11 +473,37 @@ export default function ManageSetting() {
       const page = await loadPage(target, data, { followRedirect: false });
       setLoadedPages((previous) => ({ ...previous, [id]: page }));
     } catch (error) {
-      if (error instanceof PageRedirectError) requestSudo(() => { void select(id); });
+      if (error instanceof PageRedirectError) requestSudo(() => { void select(id, false); });
       else setLoadError(sectionError(error));
     } finally {
       setLoadingSection('');
     }
+  }
+
+  function movePanelHistory(delta: -1 | 1) {
+    const index = panelHistory.index + delta;
+    const location = panelHistory.entries[index];
+    if (!location) return;
+    setPanelHistory((current) => ({ ...current, index }));
+    setEmbeddedDirty(false);
+    setLoadError('');
+    if (!location.itemId) {
+      syncSectionListUrl(location.family);
+      return;
+    }
+    const item = settingsItems.find((entry) => entry.name === location.itemId || entry.section === location.itemId);
+    const section = sections.find((entry) => entry.id === location.itemId);
+    syncSectionUrl(location.itemId);
+    if (location.itemId === 'system' || ((section?.route || item?.route) && !loadedPages[location.itemId])) {
+      void select(location.itemId, false);
+    }
+  }
+
+  function selectSection(family: string) {
+    pushPanelLocation({ family, itemId: null });
+    setEmbeddedDirty(false);
+    setLoadError('');
+    syncSectionListUrl(family);
   }
 
   selectSectionRef.current = (name) => {
@@ -572,15 +644,16 @@ export default function ManageSetting() {
     }
   }
 
-  const activeSettingItem = settingsItems.find((item) => item.name === active && item.route);
-  const current = sections.find((section) => section.id === active) || (activeSettingItem ? {
-    id: activeSettingItem.name,
+  const activeSettingItem = settingsItems.find((item) => (item.name === active || item.section === active) && item.route);
+  const current = active ? sections.find((section) => section.id === active) || (activeSettingItem ? {
+    id: activeSettingItem.section || activeSettingItem.name,
     label: activeSettingItem.displayName || activeSettingItem.name,
     description: activeSettingItem.description || '',
     route: activeSettingItem.route,
     page: activeSettingItem.page,
     params: activeSettingItem.params,
-  } : sections[0]);
+    family: activeSettingItem.family,
+  } : undefined) : undefined;
   const embeddedData = loadedPages[active];
   const Embedded = current?.route ? pageComponent(current.page || current.route) : null;
   const languages = Object.entries(getLocaleList());
@@ -613,10 +686,6 @@ export default function ManageSetting() {
   }
   const orderedFamilies = (parent: string) => (familiesByParent.get(parent) || [])
     .sort((left, right) => (left.order || 0) - (right.order || 0));
-  const hasActiveItem = (familyName: string): boolean => (
-    (itemsByFamily.get(familyName) || []).some((item) => item.section === active || item.name === active)
-    || orderedFamilies(familyName).some((family) => hasActiveItem(family.name))
-  );
   const openSettingItem = (item: SettingsItem) => {
     if (item.section && sections.some((section) => section.id === item.section)) {
       void select(item.section);
@@ -624,74 +693,76 @@ export default function ManageSetting() {
       void select(item.name);
     }
   };
-  const renderFamily = (family: SettingsFamily, depth = 0): ReactNode => {
-    const children = orderedFamilies(family.name);
-    const items = itemsByFamily.get(family.name) || [];
-    if (!children.length && !items.length) return null;
-    const isOpen = expandedFamilies[family.name] ?? (depth === 0 || hasActiveItem(family.name));
+  const itemsInFamily = (familyName: string): SettingsItem[] => [
+    ...(itemsByFamily.get(familyName) || []),
+    ...orderedFamilies(familyName).flatMap((family) => itemsInFamily(family.name)),
+  ];
+  const sectionItems = itemsInFamily(activeFamily);
+  const activeFamilyEntry = settingsFamilies.find((family) => family.name === activeFamily);
+  const rootFamilies = orderedFamilies('');
+  const canGoBack = panelHistory.index > 0;
+  const canGoForward = panelHistory.index < panelHistory.entries.length - 1;
+  const renderSettingItem = (item: SettingsItem): ReactNode => {
+    const groups = item.section === 'system' ? visibleSystemGroups : [];
+    if (groups.length) return groups.map(([family, rows]) => {
+      const selected = active === 'system' && activeSystemFamily === family;
+      return (
+        <button
+          key={`${item.name}:${family}`}
+          type="button"
+          className={`desk-settings__item${selected ? ' is-active' : ''}`}
+          aria-current={selected ? 'page' : undefined}
+          onClick={() => {
+            setActiveSystemFamily(family);
+            openSettingItem(item);
+          }}
+        >
+          <span>{i18n(family)}</span>{rows.length ? <span className="desk-settings__family-count">{rows.length}</span> : null}
+        </button>
+      );
+    });
+    const selected = item.section === active || (!item.section && item.name === active);
     return (
-      <details
-        key={family.name}
-        className={`desk-settings__family${depth ? ' is-nested' : ''}`}
-        open={isOpen}
-        onToggle={(event) => {
-          const open = event.currentTarget.open;
-          setExpandedFamilies((current) => ({ ...current, [family.name]: open }));
-        }}
+      <button
+        key={item.name}
+        type="button"
+        className={`desk-settings__item${selected ? ' is-active' : ''}`}
+        aria-current={selected ? 'page' : undefined}
+        onClick={() => openSettingItem(item)}
       >
-        <summary className="desk-settings__family-label">{i18n(family.displayName || family.name)}</summary>
-        <div className="desk-settings__family-content">
-          {items.map((item) => {
-            const groups = item.section === 'system' ? visibleSystemGroups : [];
-            if (groups.length) return groups.map(([family, rows]) => {
-              const selected = active === 'system' && activeSystemFamily === family;
-              return (
-                <button
-                  key={family}
-                  type="button"
-                  className={`desk-settings__item${selected ? ' is-active' : ''}`}
-                  aria-current={selected ? 'page' : undefined}
-                  onClick={() => {
-                    setActiveSystemFamily(family);
-                    openSettingItem(item);
-                  }}
-                >
-                  <span>{i18n(family)}</span>{rows.length ? <span className="desk-settings__family-count">{rows.length}</span> : null}
-                </button>
-              );
-            });
-            const selected = item.section === active || (!item.section && item.name === active);
+        <span className="desk-settings__item-copy">
+          <span>{i18n(item.displayName || item.name)}</span>
+          {item.description ? <small>{i18n(item.description)}</small> : null}
+        </span>
+        <span className="desk-settings__item-trailing">
+          {item.section && dirtyIds.has(item.section)
+            ? <span className="desk-settings__dot" aria-label={i18n('changed')} />
+            : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 18 6-6-6-6" /></svg>}
+        </span>
+      </button>
+    );
+  };
+
+  return (
+    <main ref={setRoot} className={`desk-settings desk-settings--section-nav${wide ? ' desk-settings--wide' : ''}`}>
+      <div className="desk-settings__body">
+        <nav className="desk-settings__tabs" aria-label={i18n('Settings sections')}>
+          {rootFamilies.map((family) => {
+            const hasChanges = itemsInFamily(family.name).some((item) => Boolean(item.section && dirtyIds.has(item.section)));
             return (
               <button
-                key={item.name}
+                key={family.name}
                 type="button"
-                className={`desk-settings__item${selected ? ' is-active' : ''}`}
-                aria-current={selected ? 'page' : undefined}
-                onClick={() => openSettingItem(item)}
+                className="desk-settings__tab"
+                aria-current={activeFamily === family.name ? 'page' : undefined}
+                onClick={() => selectSection(family.name)}
               >
-                <span>{i18n(item.displayName || item.name)}</span>
-                {item.section && dirtyIds.has(item.section) ? <span className="desk-settings__dot" aria-label={i18n('changed')} /> : null}
+                <span className="desk-settings__glyph" aria-hidden><Icon name={family.name} /></span>
+                <span>{i18n(family.displayName || family.name)}</span>
+                {hasChanges ? <span className="desk-settings__dot" aria-label={i18n('changed')} /> : null}
               </button>
             );
           })}
-          {children.map((child) => renderFamily(child, depth + 1))}
-        </div>
-      </details>
-    );
-  };
-  const rootFamilies = orderedFamilies('');
-
-  return (
-    <main ref={setRoot} className={`desk-settings${wide ? ' desk-settings--wide' : ''}${rootFamilies.length && settingsItems.length ? ' desk-settings--family-tree' : ''}`}>
-      <div className="desk-settings__body">
-        <nav className="desk-settings__tabs" aria-label={i18n('Settings')}>
-          {rootFamilies.length && settingsItems.length ? rootFamilies.map((family) => renderFamily(family)) : sections.map((section) => (
-            <button key={section.id} type="button" data-settings-tab={section.id} aria-current={active === section.id ? 'page' : undefined} className="desk-settings__tab" onClick={() => void select(section.id)}>
-              <span className="desk-settings__glyph" aria-hidden><Icon name={section.id} /></span>
-              <span>{i18n(section.label)}</span>
-              {dirtyIds.has(section.id) ? <span className="desk-settings__dot" aria-label={i18n('changed')} /> : null}
-            </button>
-          ))}
         </nav>
         <section
           className="desk-settings__panes"
@@ -711,39 +782,80 @@ export default function ManageSetting() {
             }
           }}
         >
-          {current ? <header className="desk-settings__section-head"><h2>{i18n(current.label)}</h2><p>{i18n(current.description)}</p></header> : null}
-          {active === 'desktop' ? <DesktopSettings /> : null}
-          {active === 'footer' ? <FooterSettings /> : null}
-          {active === 'language' ? (
-            <label className="desk-settings__choice">
-              <span className="desk-settings__choice-name">{i18n('Language')}</span>
-              <select className="desk-settings__select" value={language} onChange={(event) => setLanguage(event.currentTarget.value)}>
-                {languages.map(([key, locale]) => <option key={key} value={key}>{locale.name}</option>)}
-              </select>
-            </label>
-          ) : null}
-          {active === 'theme' ? (
-            <div className="desk-settings__theme" role="group" aria-label={i18n('Theme')}>
-              {(['light', 'dark'] as const).map((value) => <button key={value} type="button" className={theme === value ? 'is-active' : ''} aria-pressed={theme === value} onClick={() => setTheme(value)}><span className={`desk-settings__theme-swatch theme--${value}`} />{i18n(value === 'light' ? 'Light' : 'Dark')}</button>)}
-            </div>
-          ) : null}
-          {active === 'keyboard' ? <KeyboardHelp /> : null}
-          {active === 'about' ? <About /> : null}
-          {active === 'system' && systemData ? <SystemSettings
-            data={systemData}
-            family={activeSystemFamily}
-            values={systemValues}
-            onChange={(key, value) => setSystemValues((previous) => ({ ...previous, [key]: value }))}
-          /> : null}
-          {current?.route && embeddedData && Embedded ? (
-            <div className="desk-settings__embed">
-              <PageDataProvider key={active} initial={embeddedData}>
-                <Suspense fallback={<p className="desk-settings__status" role="status">{i18n('Loading...')}</p>}>
-                  <Embedded />
-                </Suspense>
-              </PageDataProvider>
-            </div>
-          ) : null}
+          {!active ? (
+            <>
+              <header className="desk-settings__section-head desk-settings__section-head--list">
+                <div>
+                  <h2>{i18n(activeFamilyEntry?.displayName || activeFamily)}</h2>
+                  <p>{i18n('Choose a setting to open its details.')}</p>
+                </div>
+                <div className="desk-settings__history" role="group" aria-label={i18n('Page history')}>
+                  <button type="button" className="desk-settings__history-button" aria-label={i18n('Back')} disabled={!canGoBack} onClick={() => movePanelHistory(-1)}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+                    <span>{i18n('Back')}</span>
+                  </button>
+                  <button type="button" className="desk-settings__history-button" aria-label={i18n('Forward')} disabled={!canGoForward} onClick={() => movePanelHistory(1)}>
+                    <span>{i18n('Forward')}</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                  </button>
+                </div>
+              </header>
+              <div className="desk-settings__section-items">
+                {sectionItems.length ? sectionItems.map(renderSettingItem) : <p className="desk-settings__status">{i18n('No settings are available in this section.')}</p>}
+              </div>
+            </>
+          ) : (
+            <>
+              <header className="desk-settings__section-head desk-settings__section-head--detail">
+                <div>
+                  <h2>{i18n(current?.label || 'Settings')}</h2>
+                  {current?.description ? <p>{i18n(current.description)}</p> : null}
+                </div>
+                <div className="desk-settings__history" role="group" aria-label={i18n('Page history')}>
+                  <button type="button" className="desk-settings__history-button" aria-label={i18n('Back')} disabled={!canGoBack} onClick={() => movePanelHistory(-1)}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+                    <span>{i18n('Back')}</span>
+                  </button>
+                  <button type="button" className="desk-settings__history-button" aria-label={i18n('Forward')} disabled={!canGoForward} onClick={() => movePanelHistory(1)}>
+                    <span>{i18n('Forward')}</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                  </button>
+                </div>
+              </header>
+              {active === 'desktop' ? <DesktopSettings /> : null}
+              {active === 'footer' ? <FooterSettings /> : null}
+              {active === 'language' ? (
+                <label className="desk-settings__choice">
+                  <span className="desk-settings__choice-name">{i18n('Language')}</span>
+                  <select className="desk-settings__select" value={language} onChange={(event) => setLanguage(event.currentTarget.value)}>
+                    {languages.map(([key, locale]) => <option key={key} value={key}>{locale.name}</option>)}
+                  </select>
+                </label>
+              ) : null}
+              {active === 'theme' ? (
+                <div className="desk-settings__theme" role="group" aria-label={i18n('Theme')}>
+                  {(['light', 'dark'] as const).map((value) => <button key={value} type="button" className={theme === value ? 'is-active' : ''} aria-pressed={theme === value} onClick={() => setTheme(value)}><span className={`desk-settings__theme-swatch theme--${value}`} />{i18n(value === 'light' ? 'Light' : 'Dark')}</button>)}
+                </div>
+              ) : null}
+              {active === 'keyboard' ? <KeyboardHelp /> : null}
+              {active === 'about' ? <About /> : null}
+              {active === 'system' && systemData ? <SystemSettings
+                data={systemData}
+                family={activeSystemFamily}
+                values={systemValues}
+                onChange={(key, value) => setSystemValues((previous) => ({ ...previous, [key]: value }))}
+              /> : null}
+              {current?.route && embeddedData && Embedded ? (
+                <div className="desk-settings__embed">
+                  <PageDataProvider key={active} initial={embeddedData}>
+                    <Suspense fallback={<p className="desk-settings__status" role="status">{i18n('Loading...')}</p>}>
+                      <Embedded />
+                    </Suspense>
+                  </PageDataProvider>
+                </div>
+              ) : null}
+            </>
+          )}
           {loadingSection === active ? <p className="desk-settings__status" role="status">{i18n('Loading...')}</p> : null}
           {loadError ? <p className="desk-settings__error" role="alert">{loadError}</p> : null}
         </section>
