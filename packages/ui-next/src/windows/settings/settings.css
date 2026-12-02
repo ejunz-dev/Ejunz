@@ -107,7 +107,7 @@
 .desk-settings__glyph { display: grid; width: 18px; flex: none; place-items: center; opacity: .8; }
 .desk-settings__dot { width: 6px; height: 6px; flex: none; margin-left: auto; border-radius: 50%; background: #f5a524; }
 .desk-settings:not(.desk-settings--wide) .desk-settings__dot { margin-left: 2px; }
-.desk-settings__panes { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.desk-settings__panes { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .desk-settings__section-head { padding: 20px 24px 0; }
 .desk-settings__section-head h2 { margin: 0; color: var(--uk-fg); font: 600 17px/1.3 "Geist", "Geist Variable", system-ui, sans-serif; letter-spacing: -.02em; }
 .desk-settings__section-head p { margin: 4px 0 0; color: var(--uk-faint); font: 12.5px/1.5 "Geist", "Geist Variable", system-ui, sans-serif; }

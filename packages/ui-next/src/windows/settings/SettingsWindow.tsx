@@ -14,7 +14,7 @@ import { KeyboardHelp } from '../../desktop/KeyboardHelp';
 import { loadPage, PageRedirectError } from '../../desktop/load-page';
 import { pageKey } from '../../desktop/nav';
 import { useDeskReplaceUrl } from '../../desktop/session';
-import { requestSudo } from '../../desktop/sudo';
+import { registerSudoOverlayTarget, requestSudo } from '../../desktop/sudo';
 import './settings.css';
 
 type Section = {
@@ -274,6 +274,7 @@ export default function ManageSetting() {
   const [loadingSection, setLoadingSection] = useState('');
   const [loadError, setLoadError] = useState('');
   const [root, setRoot] = useState<HTMLElement | null>(null);
+  const [sudoPane, setSudoPane] = useState<HTMLElement | null>(null);
   const [wide, setWide] = useState(true);
   const [expandedFamilies, setExpandedFamilies] = useState<Record<string, boolean>>({});
 
@@ -285,6 +286,10 @@ export default function ManageSetting() {
     observer.observe(root);
     return () => observer.disconnect();
   }, [root]);
+  useEffect(() => {
+    if (!sudoPane) return undefined;
+    return registerSudoOverlayTarget(sudoPane);
+  }, [sudoPane]);
   useEffect(() => {
     if (!systemData) return;
     const values = valuesFromSystem(systemData);
@@ -671,6 +676,7 @@ export default function ManageSetting() {
           ))}
         </nav>
         <section
+          ref={setSudoPane}
           className="desk-settings__panes"
           role="tabpanel"
           aria-live="polite"

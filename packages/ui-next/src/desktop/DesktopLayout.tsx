@@ -1,11 +1,12 @@
-import { Suspense, useEffect, useRef, useState, type PropsWithChildren } from 'react';
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type PropsWithChildren } from 'react';
+import { createPortal } from 'react-dom';
 import { PageDataProvider, usePageData, type PageData } from '../context/page-data';
 import { useBuildUrl } from '../hooks/use-build-url';
 import { i18n } from '../i18n';
 import { pageComponent } from '../registry/page';
 import { loadPage } from './load-page';
 import UserSudo from '../pages/user_sudo';
-import { cancelSudoRequests, completeSudoRequests, hasSudoRequests, installSudoFetch, requestSudo, subscribeSudo } from './sudo';
+import { cancelSudoRequests, completeSudoRequests, getSudoOverlayTarget, hasSudoRequests, installSudoFetch, requestSudo, subscribeSudo, subscribeSudoOverlayTarget } from './sudo';
 import { pageKey } from './nav';
 import { useCompact } from './compact';
 import { Dock, useCovered } from './Dock';
@@ -78,6 +79,7 @@ function SudoGate() {
   const sudoMethod = String(shell.args.sudoMethod || '').toLowerCase();
   const sudoTarget = typeof shell.args.sudoTarget === 'string' ? shell.args.sudoTarget : '';
   const [open, setOpen] = useState(hasSudoRequests());
+  const sudoOverlayTarget = useSyncExternalStore(subscribeSudoOverlayTarget, getSudoOverlayTarget, getSudoOverlayTarget);
 
   useEffect(() => {
     const update = () => setOpen(hasSudoRequests());
@@ -103,9 +105,19 @@ function SudoGate() {
   const close = () => { if (!directSudo) cancelSudoRequests(); };
   const complete = completeSudoRequests;
   const embedded = !directSudo || sudoMethod === 'get';
-  return (
-    <div className="desk-sudo-overlay" role="presentation" onPointerDown={(event) => { if (event.target === event.currentTarget) close(); }}>
-      <section className="desk-sudo-dialog" role="dialog" aria-modal="true" aria-labelledby="desk-sudo-title">
+  const inWindow = !!sudoOverlayTarget && !directSudo;
+  const overlay = (
+    <div
+      className={`desk-sudo-overlay${inWindow ? ' desk-sudo-overlay--window' : ''}`}
+      role="presentation"
+      onPointerDown={(event) => { if (!inWindow && event.target === event.currentTarget) close(); }}
+    >
+      <section
+        className={`desk-sudo-dialog${inWindow ? ' desk-sudo-dialog--window' : ''}`}
+        role={inWindow ? 'region' : 'dialog'}
+        aria-modal={inWindow ? undefined : true}
+        aria-labelledby="desk-sudo-title"
+      >
         <header>
           <h2 id="desk-sudo-title">{i18n('Confirm Access')}</h2>
           {!directSudo ? <button type="button" aria-label={i18n('Close')} onClick={close}>×</button> : null}
@@ -114,6 +126,7 @@ function SudoGate() {
       </section>
     </div>
   );
+  return inWindow && sudoOverlayTarget ? createPortal(overlay, sudoOverlayTarget) : overlay;
 }
 
 function useKeyboard(root: { current: HTMLDivElement | null }) {
