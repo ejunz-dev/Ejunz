@@ -7,6 +7,8 @@ import { useDocumentTheme } from './useDocumentTheme';
 import { boxOf, effectsReady, playFx } from './fx';
 import { isSettingsRoute, pageKey } from './nav';
 import { windowForRoute } from '../registry/window';
+import SudoWindow from '../windows/sudo/SudoWindow';
+import { cancelSudoRequests } from './sudo';
 import { DeskWindowNav, FILL_PAGES, pageEntry, useDeskSession, type DeskRect, type DeskWindow } from './session';
 
 type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
@@ -32,6 +34,9 @@ export function WindowFrame({ win }: { win: DeskWindow }) {
   const compact = useCompact();
   const theme = useDocumentTheme();
   const page = pageKey(win.page.name, win.page.template);
+  const isSudoWindow = win.route === 'sudo_auth';
+  const directSudo = isSudoWindow && win.page.args.__sudoDirect === true;
+  const sudoMethod = String(win.page.args.sudoMethod || '').toLowerCase();
   const pageWindow = windowForRoute(page);
   usePageVersion(page);
   usePageVersion(win.page.name);
@@ -40,7 +45,7 @@ export function WindowFrame({ win }: { win: DeskWindow }) {
   const entry = pageEntry(win.page);
   const Page = entry?.Page;
   const Window = pageWindow?.Component;
-  const fill = FILL_PAGES.has(page) || isSettingsRoute(page);
+  const fill = isSudoWindow || FILL_PAGES.has(page) || isSettingsRoute(page);
   const front = session.windows.filter((item) => !item.minimized && !item.closing).sort((a, b) => b.z - a.z)[0];
   const back = compact && !win.minimized && front?.id !== win.id;
   const drawnMax = win.maximized || compact;
@@ -154,7 +159,7 @@ export function WindowFrame({ win }: { win: DeskWindow }) {
               </button>
             </>
           )}
-          <button type="button" className="desk-window__btn desk-window__btn--close" aria-label={i18n('Close')} onClick={() => session.close(win.id)}>
+          <button type="button" className="desk-window__btn desk-window__btn--close" aria-label={i18n('Close')} onClick={() => { if (isSudoWindow) cancelSudoRequests(); session.close(win.id); }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
           </button>
         </div>
@@ -162,16 +167,25 @@ export function WindowFrame({ win }: { win: DeskWindow }) {
       <div className={`desk-window__body uix-shell theme--${theme}`}>
         {win.loading ? <p className="desk-window__status">{i18n('Loading...')}</p> : null}
         {win.error ? <p className="desk-window__status">{win.error}</p> : null}
-        {!win.loading && !win.error && (Page || Window) ? (
+        {!win.loading && !win.error && (Page || Window || isSudoWindow) ? (
           <PageDataProvider key={`${win.id}:${win.page.url}`} initial={win.page}>
             <DeskWindowNav id={win.id}>
               <Suspense fallback={<p className="desk-window__status">{i18n('Loading...')}</p>}>
-                {Window ? (Page ? <Window><Page /></Window> : <Window />) : Page ? <Page /> : null}
+                {isSudoWindow
+                  ? (
+                    <SudoWindow
+                      embedded={!directSudo || sudoMethod === 'get'}
+                      onComplete={() => {
+                        if (!(directSudo && sudoMethod === 'get')) session.close(win.id);
+                      }}
+                    />
+                  )
+                  : Window ? (Page ? <Window><Page /></Window> : <Window />) : Page ? <Page /> : null}
               </Suspense>
             </DeskWindowNav>
           </PageDataProvider>
         ) : null}
-        {!win.loading && !win.error && !Page && !Window ? <p className="desk-window__status">{i18n('Page not found:')} {page}</p> : null}
+        {!win.loading && !win.error && !Page && !Window && !isSudoWindow ? <p className="desk-window__status">{i18n('Page not found:')} {page}</p> : null}
       </div>
     </section>
   );
