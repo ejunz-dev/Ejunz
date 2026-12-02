@@ -338,46 +338,57 @@ function buildNavDropdown(handler: any) {
 }
 
 function buildSettingsNavigation(handler: any) {
-    const nodes = host.Ejunz?.ui?.getNodes?.('DomainManage') || [];
-    const domainItems = handler.user?.hasPerm?.(host.Ejunz?.model?.builtin?.PERM?.USER_PERM_EDIT_DOMAIN)
-        ? nodes.filter((item: any) => item.checker(handler))
-        : [];
-    const domainArgs = domainItems.map((item: any) => ({ item, args: typeof item.args === 'function' ? item.args(handler) : item.args || {} }));
+    const nodes = host.Ejunz?.ui?.getNodes?.('SettingsSection') || [];
+    const entries = nodes
+        .filter((item: any) => typeof item.checker !== 'function' || item.checker(handler))
+        .map((item: any) => ({ item, args: typeof item.args === 'function' ? item.args(handler) : item.args || {} }));
     const systemRows = host.Ejunz?.model?.setting?.SYSTEM_SETTINGS || [];
     const settingsSystemFamilies = [...new Set(systemRows
         .filter((row: any) => !((row.flag || 0) & 1) && row.family !== 'setting_storage')
         .map((row: any) => String(row.family)))];
+    const familiesByName = new Map<string, Record<string, any>>();
+    for (const { args } of entries) {
+        if (typeof args.family !== 'string' || !args.family) continue;
+        const family = args.family;
+        familiesByName.set(family, {
+            name: family,
+            scope: ['personal', 'domain', 'system'].includes(args.scope) ? args.scope : 'domain',
+            ...(typeof args.parent === 'string' ? { parent: args.parent } : {}),
+            displayName: String(args.familyDisplayName || family),
+            order: typeof args.familyOrder === 'number' ? args.familyOrder : undefined,
+        });
+    }
+    const hasUserProfile = Boolean(handler.user?.hasPriv?.(host.Ejunz?.model?.builtin?.PRIV?.USER_PRIV_USER_PROFILE));
+    if (hasUserProfile && !familiesByName.has('domain_profile')) {
+        familiesByName.set('domain_profile', { name: 'domain_profile', scope: 'domain', parent: 'domain', displayName: 'Domain Profile', order: 10 });
+    }
+    if (hasUserProfile || entries.length) {
+        if (!familiesByName.has('domain')) familiesByName.set('domain', { name: 'domain', scope: 'domain', displayName: 'Domain', order: 20 });
+    }
     const families = [
-        ...(handler.user?.hasPriv?.(host.Ejunz?.model?.builtin?.PRIV?.USER_PRIV_USER_PROFILE) ? [
-            { name: 'domain', scope: 'domain', displayName: 'Domain', order: 20 },
-            { name: 'domain_profile', scope: 'domain', parent: 'domain', displayName: 'Domain Profile', order: 10 },
-        ] : []),
-        ...(domainArgs.length && !handler.user?.hasPriv?.(host.Ejunz?.model?.builtin?.PRIV?.USER_PRIV_USER_PROFILE) ? [
-            { name: 'domain', scope: 'domain', displayName: 'Domain', order: 20 },
-        ] : []),
+        ...familiesByName.values(),
         ...(buildNavDropdown(handler).items.some((item: { name: string }) => item.name === 'manage_setting') ? [
             { name: 'system', scope: 'system', displayName: 'System', order: 30 },
             { name: 'system_configuration', scope: 'system', parent: 'system', displayName: 'Server Configuration', order: 10 },
         ] : []),
     ];
-    const domainSection: Record<string, string> = {
-        domain_permission: 'permissions',
-        domain_role: 'roles',
-        domain_user: 'users',
-    };
-    const items = [
-        ...domainArgs.map(({ item, args }) => {
-            const name = String(item.name);
-            return {
-                name,
-                family: 'domain',
-                route: name,
-                section: domainSection[name],
-                displayName: String(item.displayName || args.displayName || name),
-                order: typeof args.order === 'number' ? args.order : undefined,
-            };
-        }),
-    ];
+    const items = entries.map(({ item, args }) => {
+        const name = String(item.name);
+        const params = args.params && typeof args.params === 'object' && !Array.isArray(args.params)
+            ? Object.fromEntries(Object.entries(args.params).filter(([, value]) => typeof value === 'string'))
+            : undefined;
+        return {
+            name,
+            family: String(args.family || 'domain'),
+            route: String(args.route || name),
+            ...(typeof args.section === 'string' ? { section: args.section } : {}),
+            ...(typeof args.page === 'string' ? { page: args.page } : {}),
+            ...(params && Object.keys(params).length ? { params } : {}),
+            displayName: String(item.displayName || args.displayName || name),
+            ...(typeof args.description === 'string' ? { description: args.description } : {}),
+            order: typeof args.order === 'number' ? args.order : undefined,
+        };
+    });
     return { settingsFamilies: families, settingsItems: items, settingsSystemFamilies };
 }
 

@@ -111,6 +111,14 @@ inject('DomainManage', 'domain_user', { icon: 'user' });
 inject('DomainManage', 'domain_permission', { icon: 'user' });
 inject('DomainManage', 'domain_group', { icon: 'user' });
 
+inject('SettingsSection', 'domain_dashboard', { family: 'domain', route: 'domain_dashboard', displayName: 'domain_dashboard' }, PERM.USER_PERM_EDIT_DOMAIN);
+inject('SettingsSection', 'domain_edit', { family: 'domain', route: 'domain_edit', displayName: 'domain_edit' }, PERM.USER_PERM_EDIT_DOMAIN);
+inject('SettingsSection', 'domain_join_applications', { family: 'domain', route: 'domain_join_applications', displayName: 'domain_join_applications' }, PERM.USER_PERM_EDIT_DOMAIN);
+inject('SettingsSection', 'domain_role', { family: 'domain', route: 'domain_role', section: 'roles', displayName: 'domain_role' }, PERM.USER_PERM_EDIT_DOMAIN);
+inject('SettingsSection', 'domain_user', { family: 'domain', route: 'domain_user', section: 'users', displayName: 'domain_user' }, PERM.USER_PERM_EDIT_DOMAIN);
+inject('SettingsSection', 'domain_permission', { family: 'domain', route: 'domain_permission', section: 'permissions', displayName: 'domain_permission' }, PERM.USER_PERM_EDIT_DOMAIN);
+inject('SettingsSection', 'domain_group', { family: 'domain', route: 'domain_group', displayName: 'domain_group' }, PERM.USER_PERM_EDIT_DOMAIN);
+
 global.Ejunz.ui.inject = inject;
 global.Ejunz.ui.nodes = nodes as any;
 global.Ejunz.ui.getNodes = getNodes;
