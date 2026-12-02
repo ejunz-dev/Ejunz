@@ -15,7 +15,7 @@ import { loadPage, PageRedirectError } from '../../desktop/load-page';
 import { pageKey } from '../../desktop/nav';
 import { useDeskReplaceUrl } from '../../desktop/session';
 import { desktopBus } from '../../desktop/bus';
-import { requestSudo } from '../../desktop/sudo';
+import { isSudoResponse, requestSudo } from '../../desktop/sudo';
 import './settings.css';
 
 type Section = {
@@ -473,9 +473,7 @@ export default function ManageSetting() {
         },
         body,
       });
-      const responsePath = new URL(response.url, window.location.href).pathname;
-      const sudoPath = new URL(buildUrl('user_sudo'), window.location.href).pathname;
-      if (response.redirected && (responsePath === sudoPath || response.headers.get('x-ejunz-page') === 'user_sudo')) {
+      if (isSudoResponse(response)) {
         requestSudo(() => {
           void submit().catch(async (error) => {
             await Notification.show({ message: error instanceof Error ? error.message : String(error), type: 'error', duration: 6000 });
@@ -514,9 +512,7 @@ export default function ManageSetting() {
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body,
         });
-        const responsePath = new URL(response.url, window.location.href).pathname;
-        const sudoPath = new URL(buildUrl('user_sudo'), window.location.href).pathname;
-        if ((response.redirected && responsePath === sudoPath) || response.headers.get('x-ejunz-page') === 'user_sudo') {
+        if (isSudoResponse(response)) {
           requestSudo(() => { void save(); });
           return;
         }

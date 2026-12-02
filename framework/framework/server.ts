@@ -465,7 +465,7 @@ export class WebService<C extends CordisContext = CordisContext> extends Service
                         c.set('Access-Control-Allow-Credentials', 'true');
                         c.set('Access-Control-Allow-Origin', c.request.headers.origin);
                         c.set('Access-Control-Allow-Headers', corsAllowHeaders);
-                        c.set('Access-Control-Expose-Headers', 'x-ejunz-page, x-ejunz-template');
+                        c.set('Access-Control-Expose-Headers', 'x-ejunz-page, x-ejunz-template, x-ejunz-redirect');
                         c.set('Vary', 'Origin');
                         c.cors = true;
                     }

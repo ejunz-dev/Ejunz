@@ -1,5 +1,6 @@
 import type { PageData } from '../context/page-data';
 import { endpoints } from '../globals';
+import { isSudoUrl } from './sudo';
 
 const SHELL_KEYS = ['navItems', 'navDropdown', 'groupspaceItems', 'settingsFamilies', 'settingsItems', 'settingsSystemFamilies', 'joinedDomains', 'domain', 'domainId', 'navBrandUrl', 'navBrandLogo', 'desktopColumns', 'desktopPrefs', 'footerPins'];
 
@@ -22,8 +23,19 @@ export async function loadPage(url: string, shell: PageData, options: { followRe
     if (options.followRedirect !== false) window.location.href = response.url;
     throw new PageRedirectError(response.url);
   }
+  const redirect = response.headers.get('x-ejunz-redirect');
+  if (redirect) {
+    const redirectUrl = new URL(redirect, reqUrl).href;
+    if (options.followRedirect !== false) window.location.href = redirectUrl;
+    throw new PageRedirectError(redirectUrl);
+  }
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
   const body = await response.json();
+  if (typeof body?.url === 'string' && isSudoUrl(body.url)) {
+    const redirectUrl = new URL(body.url, reqUrl).href;
+    if (options.followRedirect !== false) window.location.href = redirectUrl;
+    throw new PageRedirectError(redirectUrl);
+  }
   const name = response.headers.get('x-ejunz-page') || '';
   const template = response.headers.get('x-ejunz-template') || '';
   const { UiContext, UserContext, ...pageArgs } = body as Record<string, any>;
