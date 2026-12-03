@@ -194,31 +194,6 @@ function About() {
   );
 }
 
-function Icon({ name }: { name: string }) {
-  const path = /security/.test(name)
-    ? 'M12 3l7 3v6c0 4.2-2.8 7.2-7 9-4.2-1.8-7-4.8-7-9V6z'
-    : /permission/.test(name)
-      ? 'M8 11V8a4 4 0 0 1 8 0v3M6 11h12v8H6z'
-      : /role/.test(name)
-        ? 'M12 4l2.2 4.4L19 9.2l-3.4 3.3.8 4.7L12 15.2 7.6 17.2l.8-4.7L5 9.2l4.8-.8z'
-        : /user/.test(name)
-          ? 'M12 12a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 12 12zM6 19c.8-2.4 3-3.6 6-3.6s5.2 1.2 6 3.6'
-          : /desktop/.test(name)
-            ? 'M4 16l8-8 8 8M6 14v6h12v-6'
-            : /footer/.test(name)
-              ? 'M4 18h16M8 14h2M12 14h2M16 14h2'
-              : /language/.test(name)
-                ? 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18'
-                : /theme/.test(name)
-                  ? 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z'
-                  : /keyboard/.test(name)
-                    ? 'M4 6h16v12H4zM7 9h1M10 9h1M13 9h1M16 9h1M7 12h1M10 12h1M13 12h1M16 12h1M9 15h6'
-                    : /about/.test(name)
-                      ? 'M12 8h.01M11 12h1v4m-8 0h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z'
-                      : 'M12 4v16M4 12h16';
-  return <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden><path d={path} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /></svg>;
-}
-
 async function savePreference(url: string, failure: string) {
   if (!url || url === '#') throw new Error(failure);
   const response = await fetch(url, { credentials: 'same-origin', redirect: 'manual' });
@@ -757,7 +732,6 @@ export default function ManageSetting() {
                 aria-current={activeFamily === family.name ? 'page' : undefined}
                 onClick={() => selectSection(family.name)}
               >
-                <span className="desk-settings__glyph" aria-hidden><Icon name={family.name} /></span>
                 <span>{i18n(family.displayName || family.name)}</span>
                 {hasChanges ? <span className="desk-settings__dot" aria-label={i18n('changed')} /> : null}
               </button>
