@@ -44,46 +44,6 @@ type SessionValue = {
   replaceUrl: (id: string, url: string) => void;
 };
 
-const SESSION_KEY = 'ejunz.desktop.windows';
-
-type SavedWindow = Pick<DeskWindow, 'id' | 'route' | 'x' | 'y' | 'w' | 'h' | 'z' | 'minimized' | 'maximized'> & { url: string };
-
-function readSavedWindows(shell: PageData): SavedWindow[] {
-  if (typeof localStorage === 'undefined') return [];
-  const userId = shell.args.UserContext?._id ?? 'anonymous';
-  try {
-    const value = JSON.parse(localStorage.getItem(`${SESSION_KEY}.${userId}`) || '[]');
-    if (!Array.isArray(value)) return [];
-    return value.flatMap((item): SavedWindow[] => {
-      if (!item || typeof item !== 'object' || typeof item.id !== 'string' || typeof item.route !== 'string' || typeof item.url !== 'string') return [];
-      const rect = [item.x, item.y, item.w, item.h, item.z];
-      if (!rect.every((number) => typeof number === 'number' && Number.isFinite(number))) return [];
-      try {
-        const url = new URL(item.url, window.location.origin);
-        if (url.origin !== window.location.origin) return [];
-        const w = Math.min(Math.max(320, item.w), Math.max(320, window.innerWidth - 40));
-        const h = Math.min(Math.max(240, item.h), Math.max(240, window.innerHeight - 120));
-        return [{
-          id: item.id,
-          route: item.route,
-          url: `${url.pathname}${url.search}${url.hash}`,
-          x: Math.min(Math.max(0, item.x), Math.max(0, window.innerWidth - w)),
-          y: Math.min(Math.max(0, item.y), Math.max(0, window.innerHeight - h - 80)),
-          w,
-          h,
-          z: item.z,
-          minimized: item.minimized === true,
-          maximized: item.maximized === true,
-        }];
-      } catch {
-        return [];
-      }
-    });
-  } catch {
-    return [];
-  }
-}
-
 const SessionContext = createContext<SessionValue | null>(null);
 const WindowNavContext = createContext<((url: string) => void) | null>(null);
 const WindowUrlContext = createContext<((url: string) => void) | null>(null);
@@ -158,15 +118,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
   const workspaceRef = useRef<HTMLDivElement | null>(null);
   const [windows, setWindows] = useState<DeskWindow[]>(() => {
     const page = pageKey(shell.name, shell.template);
-    if (isDesktop(page) || page === 'user_sudo') {
-      return readSavedWindows(shell).map((saved) => ({
-        ...saved,
-        title: saved.route,
-        page: { ...shell, name: saved.route, template: saved.route, url: saved.url },
-        loading: true,
-        error: '',
-      }));
-    }
+    if (isDesktop(page) || page === 'user_sudo') return [];
     return [{
       id: 'w0',
       route: page,
@@ -186,8 +138,6 @@ export function DeskSession({ children }: { children: ReactNode }) {
   const windowUrlsRef = useRef(new Map(windows.map((win) => [win.id, win.page.url] as const)));
   const windowsRef = useRef(windows);
   windowsRef.current = windows;
-  const bootRoute = pageKey(shell.name, shell.template);
-  const restoredIds = useRef(isDesktop(bootRoute) || bootRoute === 'user_sudo' ? windows.map((win) => win.id) : []);
   idRef.current = windows.reduce((max, win) => Math.max(max, Number(win.id.slice(1)) || 0), 0);
   zRef.current = windows.reduce((max, win) => Math.max(max, win.z), 1);
   const initialFocus = [...windows].filter((win) => !win.minimized).sort((a, b) => b.z - a.z)[0]?.id ?? null;
@@ -291,38 +241,6 @@ export function DeskSession({ children }: { children: ReactNode }) {
       setWindows((list) => list.map((win) => (win.id === id ? { ...win, loading: false, error: message } : win)));
     }
   }, []);
-
-  useEffect(() => {
-    const ids = restoredIds.current;
-    restoredIds.current = [];
-    for (const id of ids) {
-      const saved = windowsRef.current.find((win) => win.id === id);
-      if (saved) void navigate(id, windowUrlsRef.current.get(id) || saved.page.url);
-    }
-  }, [navigate]);
-
-  useEffect(() => {
-    if (bootRoute === 'user_sudo' || bootRoute === 'user_sudo_redirect' || typeof localStorage === 'undefined') return undefined;
-    const userId = shell.args.UserContext?._id ?? 'anonymous';
-    const saved = windows
-      .filter((win) => !win.closing && win.route !== 'sudo_auth')
-      .map(({ id, route, x, y, w, h, z, minimized, maximized }) => ({
-        id, route, x, y, w, h, z, minimized, maximized,
-        url: windowUrlsRef.current.get(id) || windowsRef.current.find((item) => item.id === id)?.page.url || '',
-      }))
-      .filter((win) => win.url);
-    const key = `${SESSION_KEY}.${userId}`;
-    const value = JSON.stringify(saved);
-    const save = () => {
-      try { localStorage.setItem(key, value); } catch { /* this tab only */ }
-    };
-    const timer = window.setTimeout(save, 250);
-    window.addEventListener('pagehide', save);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('pagehide', save);
-    };
-  }, [bootRoute, shell.args.UserContext, windows]);
 
   const replaceUrl = useCallback((id: string, url: string) => {
     if (!url || url === '#') return;
