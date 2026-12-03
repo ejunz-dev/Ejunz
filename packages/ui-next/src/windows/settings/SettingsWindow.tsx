@@ -785,18 +785,18 @@ export default function ManageSetting() {
           {!active ? (
             <>
               <header className="desk-settings__section-head desk-settings__section-head--list">
-                <div className="desk-settings__history-layout" role="group" aria-label={i18n('Page history')}>
-                  <button type="button" className="desk-settings__history-button" aria-label={i18n('Forward')} disabled={!canGoForward} onClick={() => movePanelHistory(1)}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-                    <span>{i18n('Forward')}</span>
-                  </button>
+                <div className="desk-settings__history-layout">
+                  <div className="desk-settings__history-controls" role="group" aria-label={i18n('Page history')}>
+                    <button type="button" className="desk-settings__history-button" aria-label={i18n('Back')} disabled={!canGoBack} onClick={() => movePanelHistory(-1)}>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+                    </button>
+                    <button type="button" className="desk-settings__history-button" aria-label={i18n('Forward')} disabled={!canGoForward} onClick={() => movePanelHistory(1)}>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                    </button>
+                  </div>
                   <div className="desk-settings__history-title">
                     <h2>{i18n(activeFamilyEntry?.displayName || activeFamily)}</h2>
                   </div>
-                  <button type="button" className="desk-settings__history-button" aria-label={i18n('Back')} disabled={!canGoBack} onClick={() => movePanelHistory(-1)}>
-                    <span>{i18n('Back')}</span>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-                  </button>
                 </div>
                 <p>{i18n('Choose a setting to open its details.')}</p>
               </header>
@@ -807,19 +807,19 @@ export default function ManageSetting() {
           ) : (
             <>
               <header className="desk-settings__section-head desk-settings__section-head--detail">
-                <div className="desk-settings__history-layout" role="group" aria-label={i18n('Page history')}>
-                  <button type="button" className="desk-settings__history-button" aria-label={i18n('Forward')} disabled={!canGoForward} onClick={() => movePanelHistory(1)}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-                    <span>{i18n('Forward')}</span>
-                  </button>
+                <div className="desk-settings__history-layout">
+                  <div className="desk-settings__history-controls" role="group" aria-label={i18n('Page history')}>
+                    <button type="button" className="desk-settings__history-button" aria-label={i18n('Back')} disabled={!canGoBack} onClick={() => movePanelHistory(-1)}>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+                    </button>
+                    <button type="button" className="desk-settings__history-button" aria-label={i18n('Forward')} disabled={!canGoForward} onClick={() => movePanelHistory(1)}>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                    </button>
+                  </div>
                   <div className="desk-settings__history-title">
                     <h2>{i18n(activeFamilyEntry?.displayName || activeFamily)}</h2>
                     {current?.label && current.label !== activeFamilyEntry?.displayName ? <p>{i18n(current.label)}</p> : null}
                   </div>
-                  <button type="button" className="desk-settings__history-button" aria-label={i18n('Back')} disabled={!canGoBack} onClick={() => movePanelHistory(-1)}>
-                    <span>{i18n('Back')}</span>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-                  </button>
                 </div>
                 {current?.description ? <p>{i18n(current.description)}</p> : null}
               </header>
