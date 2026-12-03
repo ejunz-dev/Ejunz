@@ -345,10 +345,14 @@ function buildNavDropdown(handler: any) {
 }
 
 function buildSettingsNavigation(handler: any) {
-    const nodes = host.Ejunz?.ui?.getNodes?.('SettingsSection') || [];
+    const nodes = host.Ejunz?.ui?.getNodes?.('ContainerSection') || [];
     const entries = nodes
         .filter((item: any) => typeof item.checker !== 'function' || item.checker(handler))
-        .map((item: any) => ({ item, args: typeof item.args === 'function' ? item.args(handler) : item.args || {} }));
+        .map((item: any) => ({ item, args: typeof item.args === 'function' ? item.args(handler) : item.args || {} }))
+        .filter(({ args }: { args: any }) => args.container === 'settings'
+            && typeof args.family === 'string'
+            && args.family
+            && ['personal', 'domain', 'system'].includes(args.scope));
     const systemRows = host.Ejunz?.model?.setting?.SYSTEM_SETTINGS || [];
     const settingsSystemFamilies = [...new Set(systemRows
         .filter((row: any) => !((row.flag || 0) & 1) && row.family !== 'setting_storage')
@@ -357,13 +361,14 @@ function buildSettingsNavigation(handler: any) {
     for (const { args } of entries) {
         if (typeof args.family !== 'string' || !args.family) continue;
         const family = args.family;
-        const scope = ['personal', 'domain', 'system'].includes(args.scope) ? args.scope : 'domain';
+        const scope = args.scope as 'personal' | 'domain' | 'system';
+        const existing = familiesByName.get(family);
         familiesByName.set(family, {
             name: family,
             scope,
             ...(typeof args.parent === 'string' ? { parent: args.parent } : {}),
-            displayName: String(args.familyDisplayName || family),
-            order: typeof args.familyOrder === 'number' ? args.familyOrder : undefined,
+            displayName: String(args.familyDisplayName || existing?.displayName || family),
+            order: typeof args.familyOrder === 'number' ? args.familyOrder : existing?.order,
         });
         if (typeof args.parent === 'string' && !familiesByName.has(args.parent)) {
             familiesByName.set(args.parent, {
@@ -374,20 +379,7 @@ function buildSettingsNavigation(handler: any) {
             });
         }
     }
-    const hasUserProfile = Boolean(handler.user?.hasPriv?.(host.Ejunz?.model?.builtin?.PRIV?.USER_PRIV_USER_PROFILE));
-    if (hasUserProfile && !familiesByName.has('domain_profile')) {
-        familiesByName.set('domain_profile', { name: 'domain_profile', scope: 'domain', parent: 'domain', displayName: 'Domain Profile', order: 10 });
-    }
-    if (hasUserProfile || entries.length) {
-        if (!familiesByName.has('domain')) familiesByName.set('domain', { name: 'domain', scope: 'domain', displayName: 'Domain', order: 20 });
-    }
-    const families = [
-        ...familiesByName.values(),
-        ...(buildNavDropdown(handler).items.some((item: { name: string }) => item.name === 'manage_setting') ? [
-            { name: 'system', scope: 'system', displayName: 'System', order: 30 },
-            { name: 'system_configuration', scope: 'system', parent: 'system', displayName: 'Server Configuration', order: 10 },
-        ] : []),
-    ];
+    const families = [...familiesByName.values()];
     const items = entries.map(({ item, args }) => {
         const name = String(item.name);
         const params = args.params && typeof args.params === 'object' && !Array.isArray(args.params)
@@ -395,7 +387,7 @@ function buildSettingsNavigation(handler: any) {
             : undefined;
         return {
             name,
-            family: String(args.family || 'domain'),
+            family: String(args.family),
             ...(typeof args.route === 'string' ? { route: args.route } : {}),
             ...(typeof args.section === 'string' ? { section: args.section } : {}),
             ...(typeof args.page === 'string' ? { page: args.page } : {}),
@@ -407,6 +399,26 @@ function buildSettingsNavigation(handler: any) {
         };
     });
     return { settingsFamilies: families, settingsItems: items, settingsSystemFamilies };
+}
+
+function buildContainerRoutes(handler: any) {
+    const nodes = host.Ejunz?.ui?.getNodes?.('ContainerSection') || [];
+    return nodes
+        .filter((item: any) => typeof item.checker !== 'function' || item.checker(handler))
+        .map((item: any) => {
+            const args = typeof item.args === 'function' ? item.args(handler) : item.args || {};
+            const params = args.params && typeof args.params === 'object' && !Array.isArray(args.params)
+                ? Object.fromEntries(Object.entries(args.params).filter(([, value]) => typeof value === 'string'))
+                : undefined;
+            return {
+                name: String(item.name),
+                container: String(args.container || ''),
+                page: String(args.page || item.name),
+                ...(typeof args.launchPage === 'string' ? { launchPage: args.launchPage } : {}),
+                ...(params && Object.keys(params).length ? { params } : {}),
+            };
+        })
+        .filter((item: any) => item.container && item.page);
 }
 
 async function buildShellContext(handler: any) {
@@ -496,6 +508,7 @@ export async function apply(ctx: Context) {
                             groupspaceItems: buildGroupspaceItems(context.handler),
                             localeList: buildLocaleList(),
                             ...buildSettingsNavigation(context.handler),
+                            containerRoutes: buildContainerRoutes(context.handler),
                             ...await buildShellContext(context.handler),
                             ...shellStore(),
                         },
@@ -552,6 +565,7 @@ export async function apply(ctx: Context) {
                             groupspaceItems: buildGroupspaceItems(context.handler),
                             localeList: buildLocaleList(),
                             ...buildSettingsNavigation(context.handler),
+                            containerRoutes: buildContainerRoutes(context.handler),
                             ...await buildShellContext(context.handler),
                             ...shellStore(),
                         },

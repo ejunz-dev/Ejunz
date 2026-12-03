@@ -1,6 +1,6 @@
-/* Dark windows use the unkernel surface. Light windows keep the light tokens. */
+/* Dark containers use the unkernel surface. Light containers keep the light tokens. */
 
-.desk-window__body.uix-shell.theme--dark {
+.desk-container__body.uix-shell.theme--dark {
   --web-bg: #0a0a0a;
   --web-fg: #ededed;
   --web-muted-fg: #a1a1a1;
@@ -36,13 +36,13 @@
   font-size: 13px;
 }
 
-.desk-window__body.theme--dark .ea-app,
-.desk-window__body.theme--dark .harness-workspace,
-.desk-window__body.theme--dark .nodes-desktop-main,
-.desk-window__body.theme--dark .uix-domain-manage,
-.desk-window__body.theme--dark .lesson-shell,
-.desk-window__body.theme--dark .lesson-page,
-.desk-window__body.theme--dark .bd-page {
+.desk-container__body.theme--dark .ea-app,
+.desk-container__body.theme--dark .harness-workspace,
+.desk-container__body.theme--dark .nodes-desktop-main,
+.desk-container__body.theme--dark .uix-domain-manage,
+.desk-container__body.theme--dark .lesson-shell,
+.desk-container__body.theme--dark .lesson-page,
+.desk-container__body.theme--dark .bd-page {
   color: #ededed;
   background: #0a0a0a;
   --bd-bg: #0a0a0a;
@@ -70,18 +70,18 @@
   --lp-border: #242424;
 }
 
-.desk-window__body.theme--dark .uix-card,
-.desk-window__body.theme--dark .nodes-desktop-widget,
-.desk-window__body.theme--dark .uix-domain-manage__sidebar,
-.desk-window__body.theme--dark .bd-header,
-.desk-window__body.theme--dark .ea-bootCard {
+.desk-container__body.theme--dark .uix-card,
+.desk-container__body.theme--dark .nodes-desktop-widget,
+.desk-container__body.theme--dark .uix-domain-manage__sidebar,
+.desk-container__body.theme--dark .bd-header,
+.desk-container__body.theme--dark .ea-bootCard {
   background: #111111;
   color: #ededed;
   border-color: #242424;
   box-shadow: none;
 }
 
-.desk-window__body .uix-domain-manage {
+.desk-container__body .uix-domain-manage {
   display: flex;
   align-items: stretch;
   gap: 0;
@@ -91,7 +91,7 @@
   margin: 0;
 }
 
-.desk-window__body .uix-domain-manage__sidebar {
+.desk-container__body .uix-domain-manage__sidebar {
   order: -1;
   position: sticky;
   top: 0;
@@ -103,52 +103,52 @@
   border-radius: 0;
 }
 
-.desk-window__body .uix-domain-manage__content {
+.desk-container__body .uix-domain-manage__content {
   flex: 1 1 auto;
   min-width: 0;
   padding: 16px;
 }
 
-.desk-window__body.theme--dark .uix-domain-manage__link.is-active,
-.desk-window__body.theme--dark .uix-domain-manage__link:hover {
+.desk-container__body.theme--dark .uix-domain-manage__link.is-active,
+.desk-container__body.theme--dark .uix-domain-manage__link:hover {
   background: rgb(255 255 255 / 8%);
   color: #ededed;
 }
 
-.desk-window__body.theme--light .uix-domain-manage__link.is-active,
-.desk-window__body.theme--light .uix-domain-manage__link:hover {
+.desk-container__body.theme--light .uix-domain-manage__link.is-active,
+.desk-container__body.theme--light .uix-domain-manage__link:hover {
   background: #f4f4f5;
   color: #171717;
 }
 
-.desk-window__body.theme--dark input,
-.desk-window__body.theme--dark textarea,
-.desk-window__body.theme--dark select {
+.desk-container__body.theme--dark input,
+.desk-container__body.theme--dark textarea,
+.desk-container__body.theme--dark select {
   background: #0a0a0a;
   color: #ededed;
   border-color: #333333;
 }
 
-.desk-window__body a { color: var(--web-link, #0070f3); }
-:where(.desk-window__body) button { color: inherit; }
+.desk-container__body a { color: var(--web-link, #0070f3); }
+:where(.desk-container__body) button { color: inherit; }
 
-.desk-window__body table {
+.desk-container__body table {
   color: inherit;
   border-color: var(--web-border, #eaeaea);
 }
 
-.desk-window__body.theme--dark h1,
-.desk-window__body.theme--dark h2,
-.desk-window__body.theme--dark h3 {
+.desk-container__body.theme--dark h1,
+.desk-container__body.theme--dark h2,
+.desk-container__body.theme--dark h3 {
   color: #ededed;
 }
 
 @media (max-width: 760px) {
-  .desk-window__body .uix-domain-manage {
+  .desk-container__body .uix-domain-manage {
     display: grid;
   }
 
-  .desk-window__body .uix-domain-manage__sidebar {
+  .desk-container__body .uix-domain-manage__sidebar {
     position: static;
     width: auto;
     border-right: 0;

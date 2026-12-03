@@ -1,4 +1,3 @@
-import { windowForRoute } from '../registry/window';
 
 export interface NavItem {
   name: string;
@@ -8,10 +7,6 @@ export interface NavItem {
   href?: string;
 }
 
-export function settingsShell(page: string): boolean {
-  return page !== 'manage_setting' && windowForRoute(page)?.name === 'settings';
-}
-
 export function isDesktop(page: string): boolean {
   return page === 'desktop';
 }
@@ -19,10 +14,6 @@ export function isDesktop(page: string): boolean {
 /** Resolve the desktop route. */
 export function desktopRoute(routeMap: Record<string, string>): string | undefined {
   return routeMap.desktop ? 'desktop' : undefined;
-}
-
-export function isSettingsRoute(page: string): boolean {
-  return page === 'manage_setting' || settingsShell(page);
 }
 
 export function pageKey(name: string, template: string): string {

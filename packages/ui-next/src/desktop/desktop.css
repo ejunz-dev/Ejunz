@@ -1,4 +1,4 @@
-/* Desktop chrome. Page content keeps its own styles inside the window. */
+/* Desktop chrome. Page content keeps its own styles inside the container. */
 
 .desk {
   --sl: env(safe-area-inset-left, 0px);
@@ -248,14 +248,14 @@ html:has(.desk) body {
 .desk-topbar__btn:active,
 .desk-topbar__link:active { background: rgb(255 255 255 / 18%); }
 
-.desk-sudo-window {
+.desk-sudo-container {
   box-sizing: border-box;
   height: 100%;
   overflow: auto;
   padding: 20px 24px;
 }
 
-.desk-sudo-window .uix-user-sudo__content {
+.desk-sudo-container .uix-user-sudo__content {
   width: min(520px, 100%);
   margin: 0 auto;
 }
@@ -401,7 +401,7 @@ html:has(.desk) body {
   .desk-widgets :is(.uix-card, .nodes-desktop-mcp, .nodes-desktop-widget-error) { background: rgb(8 8 8 / 94%); }
 }
 
-.desk-window {
+.desk-container {
   position: absolute;
   display: flex;
   flex-direction: column;
@@ -415,12 +415,12 @@ html:has(.desk) body {
   transition: background-color .18s;
 }
 
-.desk-window.is-focused {
+.desk-container.is-focused {
   border-color: var(--win-edge-focus);
   box-shadow: 0 22px 64px rgb(0 0 0 / 70%), 0 2px 8px rgb(0 0 0 / 40%);
 }
 
-.desk-window.is-max {
+.desk-container.is-max {
   inset: 0;
   width: auto;
   height: auto;
@@ -431,32 +431,32 @@ html:has(.desk) body {
   box-shadow: none;
 }
 
-.desk-window.is-min,
-.desk-window.is-back { visibility: hidden; pointer-events: none; }
-.desk-window.is-min[data-fx="out"] { visibility: visible; }
-.desk-window[data-fx],
-.desk-window.is-closing { pointer-events: none; }
+.desk-container.is-min,
+.desk-container.is-back { visibility: hidden; pointer-events: none; }
+.desk-container.is-min[data-fx="out"] { visibility: visible; }
+.desk-container[data-fx],
+.desk-container.is-closing { pointer-events: none; }
 
-.desk-window__edge { position: absolute; z-index: 3; touch-action: none; }
-.desk-window.is-max .desk-window__edge { display: none; }
-.desk-window__edge--n,
-.desk-window__edge--s { right: 8px; left: 8px; height: 8px; cursor: ns-resize; }
-.desk-window__edge--e,
-.desk-window__edge--w { top: 8px; bottom: 8px; width: 8px; cursor: ew-resize; }
-.desk-window__edge--n { top: -4px; }
-.desk-window__edge--s { bottom: -4px; }
-.desk-window__edge--e { right: -4px; }
-.desk-window__edge--w { left: -4px; }
-.desk-window__edge--ne,
-.desk-window__edge--nw,
-.desk-window__edge--se,
-.desk-window__edge--sw { width: 12px; height: 12px; }
-.desk-window__edge--ne { top: -4px; right: -4px; cursor: nesw-resize; }
-.desk-window__edge--nw { top: -4px; left: -4px; cursor: nwse-resize; }
-.desk-window__edge--se { right: -4px; bottom: -4px; cursor: nwse-resize; }
-.desk-window__edge--sw { bottom: -4px; left: -4px; cursor: nesw-resize; }
+.desk-container__edge { position: absolute; z-index: 3; touch-action: none; }
+.desk-container.is-max .desk-container__edge { display: none; }
+.desk-container__edge--n,
+.desk-container__edge--s { right: 8px; left: 8px; height: 8px; cursor: ns-resize; }
+.desk-container__edge--e,
+.desk-container__edge--w { top: 8px; bottom: 8px; width: 8px; cursor: ew-resize; }
+.desk-container__edge--n { top: -4px; }
+.desk-container__edge--s { bottom: -4px; }
+.desk-container__edge--e { right: -4px; }
+.desk-container__edge--w { left: -4px; }
+.desk-container__edge--ne,
+.desk-container__edge--nw,
+.desk-container__edge--se,
+.desk-container__edge--sw { width: 12px; height: 12px; }
+.desk-container__edge--ne { top: -4px; right: -4px; cursor: nesw-resize; }
+.desk-container__edge--nw { top: -4px; left: -4px; cursor: nwse-resize; }
+.desk-container__edge--se { right: -4px; bottom: -4px; cursor: nwse-resize; }
+.desk-container__edge--sw { bottom: -4px; left: -4px; cursor: nesw-resize; }
 
-.desk-window__title {
+.desk-container__title {
   display: flex;
   flex: none;
   align-items: center;
@@ -472,12 +472,12 @@ html:has(.desk) body {
   touch-action: none;
 }
 
-.desk-window.is-focused .desk-window__title { background: var(--win-title-focus-bg); color: var(--win-title-focus-fg); }
-.desk-window.is-max .desk-window__title { border-radius: 0; }
+.desk-container.is-focused .desk-container__title { background: var(--win-title-focus-bg); color: var(--win-title-focus-fg); }
+.desk-container.is-max .desk-container__title { border-radius: 0; }
 
-.desk-window__glyph { display: flex; flex: none; color: #7d7d7d; }
+.desk-container__glyph { display: flex; flex: none; color: #7d7d7d; }
 
-.desk-window__title h1 {
+.desk-container__title h1 {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
@@ -489,7 +489,7 @@ html:has(.desk) body {
   white-space: nowrap;
 }
 
-.desk-window__controls {
+.desk-container__controls {
   display: flex;
   flex: none;
   align-items: center;
@@ -498,7 +498,7 @@ html:has(.desk) body {
   padding: 4px 0;
 }
 
-.desk-window__btn {
+.desk-container__btn {
   display: grid;
   width: 30px;
   height: 100%;
@@ -512,10 +512,10 @@ html:has(.desk) body {
   transition: background-color .12s, color .12s;
 }
 
-.desk-window__btn:hover { background: rgb(255 255 255 / 8%); color: #ededed; }
-.desk-window__btn--close:hover { background: rgb(255 97 102 / 20%); color: #ff6166; }
+.desk-container__btn:hover { background: rgb(255 255 255 / 8%); color: #ededed; }
+.desk-container__btn--close:hover { background: rgb(255 97 102 / 20%); color: #ff6166; }
 
-.desk-window__body.uix-shell {
+.desk-container__body.uix-shell {
   flex: 1 1 auto;
   min-height: 0;
   height: auto;
@@ -526,40 +526,40 @@ html:has(.desk) body {
   color: var(--win-body-fg);
 }
 
-.desk-window.is-max .desk-window__body.uix-shell { border-radius: 0; }
+.desk-container.is-max .desk-container__body.uix-shell { border-radius: 0; }
 
-.desk-window__status {
+.desk-container__status {
   margin: 0;
   padding: 18px 16px;
   color: var(--muted);
 }
 
-.desk-window--fill .desk-window__body.uix-shell {
+.desk-container--fill .desk-container__body.uix-shell {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.desk-window--fill .desk-window__body.uix-shell > * {
+.desk-container--fill .desk-container__body.uix-shell > * {
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
 }
 
-.desk-window--fill .harness-workspace,
-.desk-window--fill .ea-app,
-.desk-window--fill .ea-pageShell,
-.desk-window--fill .ea-pageBody,
-.desk-window--fill .ea-mainSurface,
-.desk-window--fill .ea-agentStructure,
-.desk-window--fill .lesson-shell,
-.desk-window--fill .lesson-page {
+.desk-container--fill .harness-workspace,
+.desk-container--fill .ea-app,
+.desk-container--fill .ea-pageShell,
+.desk-container--fill .ea-pageBody,
+.desk-container--fill .ea-mainSurface,
+.desk-container--fill .ea-agentStructure,
+.desk-container--fill .lesson-shell,
+.desk-container--fill .lesson-page {
   min-height: 0;
   height: 100%;
   max-height: 100%;
 }
 
-.desk-window--fill .lesson-aside {
+.desk-container--fill .lesson-aside {
   top: 0;
   height: 100%;
   max-height: 100%;
@@ -567,16 +567,16 @@ html:has(.desk) body {
 
 /* Groupspace follows Unkernel's Terminal glass: the title stays solid, while
    the frame clears and the content body tints and blurs the wallpaper behind it. */
-.desk:not(.is-compact) .desk-window--groupspace:not(.is-max) { background: transparent; }
-.desk:not(.is-compact) .desk-window--groupspace:not(.is-max) > .desk-window__body.uix-shell {
+.desk:not(.is-compact) .desk-container--groupspace:not(.is-max) { background: transparent; }
+.desk:not(.is-compact) .desk-container--groupspace:not(.is-max) > .desk-container__body.uix-shell {
   background: rgb(8 8 8 / 60%);
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
   backdrop-filter: blur(20px) saturate(1.5);
 }
-.desk.theme--light:not(.is-compact) .desk-window--groupspace:not(.is-max) > .desk-window__body.uix-shell { background: rgb(255 255 255 / 72%); }
+.desk.theme--light:not(.is-compact) .desk-container--groupspace:not(.is-max) > .desk-container__body.uix-shell { background: rgb(255 255 255 / 72%); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .desk:not(.is-compact) .desk-window--groupspace:not(.is-max) > .desk-window__body.uix-shell { background: rgb(8 8 8 / 94%); }
-  .desk.theme--light:not(.is-compact) .desk-window--groupspace:not(.is-max) > .desk-window__body.uix-shell { background: rgb(255 255 255 / 94%); }
+  .desk:not(.is-compact) .desk-container--groupspace:not(.is-max) > .desk-container__body.uix-shell { background: rgb(8 8 8 / 94%); }
+  .desk.theme--light:not(.is-compact) .desk-container--groupspace:not(.is-max) > .desk-container__body.uix-shell { background: rgb(255 255 255 / 94%); }
 }
 
 .desk .ea-selectionToolbar {
@@ -914,7 +914,7 @@ html:has(.desk) body {
 .desk.is-kb .desk-topbar,
 .desk.is-kb .desk-nav,
 .desk.is-kb .desk-nav__edge,
-.desk.is-kb .desk-window__title { display: none; }
+.desk.is-kb .desk-container__title { display: none; }
 .desk.is-kb .desk-workspace { top: var(--st); bottom: 0; }
 
 .desk.is-compact {
@@ -923,24 +923,24 @@ html:has(.desk) body {
   --win-inset: 0px;
 }
 
-.desk.is-compact .desk-window.is-max {
+.desk.is-compact .desk-container.is-max {
   border-width: 0;
   border-radius: 0;
   box-shadow: none;
 }
 
-.desk.is-compact .desk-window__title {
+.desk.is-compact .desk-container__title {
   height: 30px;
   background: var(--win-title-bg);
   border-bottom: 1px solid var(--win-title-line);
 }
 
-.desk.is-compact .desk-window__btn { width: 44px; }
+.desk.is-compact .desk-container__btn { width: 44px; }
 
 .desk.is-compact .desk-apps__search input,
-.desk.is-compact .desk-window__body input,
-.desk.is-compact .desk-window__body textarea,
-.desk.is-compact .desk-window__body select { font-size: 16px; }
+.desk.is-compact .desk-container__body input,
+.desk.is-compact .desk-container__body textarea,
+.desk.is-compact .desk-container__body select { font-size: 16px; }
 
 .desk.is-compact .desk-nav { padding: 0 0 var(--sb); }
 
@@ -986,7 +986,7 @@ html:has(.desk) body {
 
 @media (pointer: coarse) {
   .desk { --tb-h: 40px; --win-title: 40px; }
-  .desk.is-compact .desk-window__title { height: 34px; }
+  .desk.is-compact .desk-container__title { height: 34px; }
   .desk-topbar__btn,
   .desk-app { min-width: 34px; }
 }
@@ -1005,8 +1005,8 @@ html:has(.desk) body {
   .desk-topbar,
   .desk-topbar__btn,
   .desk-topbar__link,
-  .desk-window,
-  .desk-window__btn,
+  .desk-container,
+  .desk-container__btn,
   .desk-tile__face,
   .desk-wallpaper__in { transition: none; animation: none; }
 }
@@ -1048,7 +1048,7 @@ html:has(.desk) body {
 .desk.theme--light .desk-app[aria-expanded="true"],
 .desk.theme--light .desk-topbar__link:hover,
 .desk.theme--light .desk-footer__link:hover { background: rgb(0 0 0 / 6%); color: #171717; }
-.desk.theme--light .desk-window__btn:hover { background: rgb(0 0 0 / 6%); color: #171717; }
+.desk.theme--light .desk-container__btn:hover { background: rgb(0 0 0 / 6%); color: #171717; }
 .desk.theme--light .desk-menu__item:hover,
 .desk.theme--light .desk-menu__item.is-active { background: #f4f4f5; }
 .desk.theme--light .desk-apps {

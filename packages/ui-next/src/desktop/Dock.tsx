@@ -7,7 +7,8 @@ import { i18n } from '../i18n';
 import { Apps } from './Apps';
 import { isCompact, useCompact } from './compact';
 import { footerShown, useFooterPins } from './footer';
-import { isActive, isDesktop, isNavigable, isSettingsRoute, pageKey, readNavItems, settingsShell, type NavItem } from './nav';
+import { isActive, isDesktop, isNavigable, pageKey, readNavItems, type NavItem } from './nav';
+import { containerSectionForPage } from '../registry/container';
 import { useDeskSession } from './session';
 
 const COLORS = ['#3b82f6', '#8b5cf6', '#14b8a6', '#f59e0b', '#ef4444', '#ec4899', '#22c55e', '#6366f1'];
@@ -75,7 +76,7 @@ function canMagnify() {
 export function useCovered() {
   const session = useDeskSession();
   const compact = useCompact();
-  return !compact && (session?.windows.some((win) => win.maximized && !win.minimized && !win.closing) ?? false);
+  return !compact && (session?.containers.some((win) => win.maximized && !win.minimized && !win.closing) ?? false);
 }
 
 function useMagnify(pill: RefObject<HTMLElement | null>, strip: RefObject<HTMLElement | null>, epoch: number) {
@@ -304,19 +305,19 @@ export function Dock() {
   useMagnify(pillRef, stripRef, tiles.length);
   useScrollFlag(stripRef, tiles.length);
   useDockLabel(dockRef, pillRef, labelRef, hidden || appsOpen, tiles.length);
-  const focused = session?.windows.find((win) => win.id === session.focusedId && !win.closing);
+  const focused = session?.containers.find((win) => win.id === session.focusedId && !win.closing);
   const focusedRaw = focused ? pageKey(focused.page.name, focused.page.template) : page;
-  const focusedPage = isSettingsRoute(focusedRaw) ? 'manage_setting' : focusedRaw;
+  const focusedPage = containerSectionForPage(focusedRaw, ui)?.launchPage || focusedRaw;
   useEffect(() => {
     setTileLocator((route) => {
       const tiles = [...document.querySelectorAll<HTMLElement>('.desk-tile')];
-      const key = settingsShell(route) ? 'manage_setting' : route;
+      const key = containerSectionForPage(route, ui)?.launchPage || route;
       const tile = tiles.find((el) => el.dataset.route === key);
       const face = tile?.querySelector('.desk-tile__face');
       return face?.getBoundingClientRect() ?? null;
     });
     return () => setTileLocator(null);
-  }, []);
+  }, [ui]);
 
   return (
     <>
@@ -346,10 +347,10 @@ export function Dock() {
           </button>
           <div className="desk-nav__apps" ref={stripRef}>
             {tiles.map((item) => {
-              const open = session?.windows.some((win) => {
+              const open = session?.containers.some((win) => {
                 if (win.closing) return false;
                 const route = pageKey(win.page.name, win.page.template);
-                return isActive(item, route) || (item.name === 'manage_setting' && isSettingsRoute(route));
+                return isActive(item, route) || containerSectionForPage(route, win.page.args.UiContext)?.launchPage === item.name;
               }) ?? false;
               const active = isActive(item, focusedPage);
               const label = i18n(item.displayName || item.name);

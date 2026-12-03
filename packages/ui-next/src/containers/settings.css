@@ -1,4 +1,4 @@
-/* Settings window shares the desktop shell's black-and-white terminal palette. */
+/* Settings container shares the desktop shell's black-and-white terminal palette. */
 .desk-settings {
   position: relative;
   --uk-bg: var(--web-bg, #000);

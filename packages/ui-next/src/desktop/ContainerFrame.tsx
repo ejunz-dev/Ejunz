@@ -6,10 +6,10 @@ import { useCompact } from './compact';
 import { useDocumentTheme } from './useDocumentTheme';
 import { boxOf, effectsReady, playFx } from './fx';
 import { pageKey } from './nav';
-import { windowForRoute } from '../registry/window';
-import SudoWindow from '../windows/sudo/SudoWindow';
+import { containerForPage } from '../registry/container';
+import SudoContainer from '../containers/SudoContainer';
 import { cancelSudoRequests } from './sudo';
-import { DeskWindowNav, pageEntry, useDeskSession, type DeskRect, type DeskWindow } from './session';
+import { DeskContainerNav, pageEntry, useDeskSession, type DeskRect, type DeskContainer } from './session';
 
 type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 
@@ -21,32 +21,32 @@ function usePageVersion(name: string) {
   );
 }
 
-function useWindowVersion(name: string) {
-  const slot = `window:${name}` as `window:${string}`;
+function useContainerVersion(name: string) {
+  const slot = `container:${name}` as `container:${string}`;
   return useSyncExternalStore(
     (cb) => store.subscribe(slot, cb),
     () => store.getVersion(slot),
   );
 }
 
-export function WindowFrame({ win }: { win: DeskWindow }) {
+export function ContainerFrame({ win }: { win: DeskContainer }) {
   const session = useDeskSession();
   const compact = useCompact();
   const theme = useDocumentTheme();
   const page = pageKey(win.page.name, win.page.template);
-  const isSudoWindow = win.route === 'sudo_auth';
-  const directSudo = isSudoWindow && win.page.args.__sudoDirect === true;
+  const isSudoContainer = win.route === 'sudo_auth';
+  const directSudo = isSudoContainer && win.page.args.__sudoDirect === true;
   const sudoMethod = String(win.page.args.sudoMethod || '').toLowerCase();
-  const pageWindow = windowForRoute(page);
+  const pageContainer = containerForPage(page, win.page.args.UiContext);
   usePageVersion(page);
   usePageVersion(win.page.name);
-  useWindowVersion(pageWindow?.name || '');
+  useContainerVersion(pageContainer?.name || '');
   if (!session) return null;
   const entry = pageEntry(win.page);
   const Page = entry?.Page;
-  const Window = pageWindow?.Component;
-  const fill = !!pageWindow;
-  const front = session.windows.filter((item) => !item.minimized && !item.closing).sort((a, b) => b.z - a.z)[0];
+  const Container = pageContainer?.Component;
+  const fill = !!pageContainer;
+  const front = session.containers.filter((item) => !item.minimized && !item.closing).sort((a, b) => b.z - a.z)[0];
   const back = compact && !win.minimized && front?.id !== win.id;
   const drawnMax = win.maximized || compact;
   const focused = session.focusedId === win.id;
@@ -132,60 +132,60 @@ export function WindowFrame({ win }: { win: DeskWindow }) {
   return (
     <section
       ref={frameRef}
-      className={`desk-window${fill ? ' desk-window--fill' : ''}${page === 'groupspace' ? ' desk-window--groupspace' : ''}${drawnMax ? ' is-max' : ''}${focused ? ' is-focused' : ''}${win.minimized ? ' is-min' : ''}${back ? ' is-back' : ''}${win.closing ? ' is-closing' : ''}`}
+      className={`desk-container${fill ? ' desk-container--fill' : ''}${page === 'groupspace' ? ' desk-container--groupspace' : ''}${drawnMax ? ' is-max' : ''}${focused ? ' is-focused' : ''}${win.minimized ? ' is-min' : ''}${back ? ' is-back' : ''}${win.closing ? ' is-closing' : ''}`}
       style={style}
       aria-label={win.title}
       inert={back || win.minimized || undefined}
       onPointerDown={() => { if (!win.closing) session.focus(win.id); }}
     >
       {drawnMax ? null : (['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] as Edge[]).map((edge) => (
-        <span key={edge} className={`desk-window__edge desk-window__edge--${edge}`} onPointerDown={(event) => resize(edge, event)} />
+        <span key={edge} className={`desk-container__edge desk-container__edge--${edge}`} onPointerDown={(event) => resize(edge, event)} />
       ))}
-      <header className="desk-window__title" onPointerDown={drag} onDoubleClick={() => { if (!compact) session.toggleMax(win.id); }}>
-        <span className="desk-window__glyph" aria-hidden>
+      <header className="desk-container__title" onPointerDown={drag} onDoubleClick={() => { if (!compact) session.toggleMax(win.id); }}>
+        <span className="desk-container__glyph" aria-hidden>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="16" height="16" rx="3" /></svg>
         </span>
         <h1>{win.title}</h1>
-        <div className="desk-window__controls" onDoubleClick={(event) => event.stopPropagation()}>
+        <div className="desk-container__controls" onDoubleClick={(event) => event.stopPropagation()}>
           {compact ? null : (
             <>
-              <button type="button" className="desk-window__btn" aria-label={i18n('Minimize')} onClick={() => session.minimize(win.id)}>
+              <button type="button" className="desk-container__btn" aria-label={i18n('Minimize')} onClick={() => session.minimize(win.id)}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 12h12" /></svg>
               </button>
-              <button type="button" className="desk-window__btn" aria-label={win.maximized ? i18n('Restore') : i18n('Maximize')} onClick={() => session.toggleMax(win.id)}>
+              <button type="button" className="desk-container__btn" aria-label={win.maximized ? i18n('Restore') : i18n('Maximize')} onClick={() => session.toggleMax(win.id)}>
                 {win.maximized
                   ? <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="8.5" width="10.5" height="10.5" rx="1.5" /><path d="M8.5 8.5V6.5A1.5 1.5 0 0 1 10 5h7.5A1.5 1.5 0 0 1 19 6.5V14a1.5 1.5 0 0 1-1.5 1.5h-2" /></svg>
                   : <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5" /></svg>}
               </button>
             </>
           )}
-          <button type="button" className="desk-window__btn desk-window__btn--close" aria-label={i18n('Close')} onClick={() => { if (isSudoWindow) cancelSudoRequests(); session.close(win.id); }}>
+          <button type="button" className="desk-container__btn desk-container__btn--close" aria-label={i18n('Close')} onClick={() => { if (isSudoContainer) cancelSudoRequests(); session.close(win.id); }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
           </button>
         </div>
       </header>
-      <div className={`desk-window__body uix-shell theme--${theme}`}>
-        {win.loading ? <p className="desk-window__status">{i18n('Loading...')}</p> : null}
-        {win.error ? <p className="desk-window__status">{win.error}</p> : null}
-        {!win.loading && !win.error && (Page || Window || isSudoWindow) ? (
+      <div className={`desk-container__body uix-shell theme--${theme}`}>
+        {win.loading ? <p className="desk-container__status">{i18n('Loading...')}</p> : null}
+        {win.error ? <p className="desk-container__status">{win.error}</p> : null}
+        {!win.loading && !win.error && (Page || Container || isSudoContainer) ? (
           <PageDataProvider key={`${win.id}:${win.page.url}`} initial={win.page}>
-            <DeskWindowNav id={win.id}>
-              <Suspense fallback={<p className="desk-window__status">{i18n('Loading...')}</p>}>
-                {isSudoWindow
+            <DeskContainerNav id={win.id}>
+              <Suspense fallback={<p className="desk-container__status">{i18n('Loading...')}</p>}>
+                {isSudoContainer
                   ? (
-                    <SudoWindow
+                    <SudoContainer
                       embedded={!directSudo || sudoMethod === 'get'}
                       onComplete={() => {
                         if (!(directSudo && sudoMethod === 'get')) session.close(win.id);
                       }}
                     />
                   )
-                  : Window ? (Page ? <Window><Page /></Window> : <Window />) : Page ? <Page /> : null}
+                  : Container ? (Page ? <Container><Page /></Container> : <Container />) : Page ? <Page /> : null}
               </Suspense>
-            </DeskWindowNav>
+            </DeskContainerNav>
           </PageDataProvider>
         ) : null}
-        {!win.loading && !win.error && !Page && !Window && !isSudoWindow ? <p className="desk-window__status">{i18n('Page not found:')} {page}</p> : null}
+        {!win.loading && !win.error && !Page && !Container && !isSudoContainer ? <p className="desk-container__status">{i18n('Page not found:')} {page}</p> : null}
       </div>
     </section>
   );

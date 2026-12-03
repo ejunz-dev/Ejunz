@@ -1,7 +1,7 @@
 import { Context } from 'cordis';
 
 export interface EventMap {
-  'desktop/settings/select': (name: string) => void;
+  'desktop/container/select': (container: string, page: string) => void;
   'desktop/sudo/queue-change': () => void;
 }
 

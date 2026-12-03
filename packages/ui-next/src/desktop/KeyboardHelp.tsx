@@ -6,7 +6,7 @@ import { i18n } from '../i18n';
 import './keyboard-help.css';
 
 interface PKey { k?: string; s?: string; w?: number; label?: string }
-type Group = 'app' | 'window';
+type Group = 'app' | 'container';
 interface Binding {
     key: string;
     displayKey?: string;
@@ -30,15 +30,15 @@ const APPLE_MODIFIERS = [mod('control', 1.5), mod('option', 1.25), mod('⌘', 1.
 const PC_MODIFIERS = [mod('ctrl', 1.5), mod('super', 1.25), mod('alt', 1.5), { k: ' ', label: '', w: 6.5 }, mod('alt', 1.5), mod('super', 1.25), mod('ctrl', 1.5)];
 
 const BINDINGS: Binding[] = [
-    { key: '↑', group: 'window', label: 'Previous or next Settings section', brief: 'section' },
-    { key: '↓', group: 'window', label: 'Previous or next Settings section', brief: 'section' },
+    { key: '↑', group: 'container', label: 'Previous or next Settings section', brief: 'section' },
+    { key: '↓', group: 'container', label: 'Previous or next Settings section', brief: 'section' },
     { key: '←', group: 'app', label: 'Previous or next Settings section; move through Apps', brief: 'navigate' },
     { key: '→', group: 'app', label: 'Previous or next Settings section; move through Apps', brief: 'navigate' },
     { key: 'Tab', group: 'app', label: 'Move focus; Shift-Tab moves focus back', brief: 'focus' },
     { key: 'Enter', group: 'app', label: 'Open the selected app', brief: 'open' },
     { key: 'Escape', displayKey: 'Esc', width: 1.25, group: 'app', label: 'Close the Apps launcher or an open menu', brief: 'close' },
-    { key: 'Home', width: 1.7, group: 'window', label: 'First Settings section', brief: 'first' },
-    { key: 'End', width: 1.7, group: 'window', label: 'Last Settings section', brief: 'last' },
+    { key: 'Home', width: 1.7, group: 'container', label: 'First Settings section', brief: 'first' },
+    { key: 'End', width: 1.7, group: 'container', label: 'Last Settings section', brief: 'last' },
 ];
 
 function isApplePlatform() {
