@@ -1,4 +1,7 @@
 import { registerWindow } from '../registry/window';
-import './settings';
+import { registerSettingsWindow } from './settings';
 
-registerWindow('sudo', { routes: ['user_sudo', 'sudo_auth'] });
+export function registerEjunzWindows() {
+  registerSettingsWindow();
+  registerWindow('sudo', { routes: ['user_sudo', 'sudo_auth'] });
+}

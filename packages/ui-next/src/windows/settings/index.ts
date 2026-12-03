@@ -1,6 +1,7 @@
 import { registerWindow } from '../../registry/window';
 
-registerWindow('settings', {
+export function registerSettingsWindow() {
+  registerWindow('settings', {
   displayName: 'Settings',
   routes: ['manage_setting', 'domain_permission', 'domain_role', 'domain_user'],
   component: () => import('./SettingsWindow'),
@@ -61,4 +62,5 @@ registerWindow('settings', {
       displayName: 'Domain Profile',
     },
   ],
-});
+  });
+}

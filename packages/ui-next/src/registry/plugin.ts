@@ -2,6 +2,8 @@ import { after, before, intercept, patch, replace, wrap } from './interceptors';
 import { registerLayout } from './layout';
 import { registerPage } from './page';
 import { registerWindow } from './window';
+import { registerEjunzPages } from '../pages';
+import { registerEjunzWindows } from '../windows';
 
 export interface PluginAPI {
   intercept: typeof intercept;
@@ -12,6 +14,8 @@ export interface PluginAPI {
   wrap: typeof wrap;
   registerPage: typeof registerPage;
   registerWindow: typeof registerWindow;
+  registerEjunzPages: typeof registerEjunzPages;
+  registerEjunzWindows: typeof registerEjunzWindows;
   registerLayout: typeof registerLayout;
 }
 
@@ -19,6 +23,7 @@ export function createPluginAPI(): PluginAPI {
   return {
     intercept, before, after, patch, replace, wrap,
     registerPage, registerWindow, registerLayout,
+    registerEjunzPages, registerEjunzWindows,
   };
 }
 
