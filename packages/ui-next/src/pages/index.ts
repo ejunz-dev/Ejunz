@@ -1,6 +1,6 @@
 import { registerPage } from '../registry/page';
 
-registerPage('desktop', () => import('./desktop'));
+registerPage('desktop', () => import('./desktop'), { layout: 'default' });
 registerPage('desktop_domain', () => import('./desktop_domain'));
 registerPage('domain_dashboard', () => import('./domain_dashboard'));
 registerPage('domain_edit', () => import('./domain_edit'));

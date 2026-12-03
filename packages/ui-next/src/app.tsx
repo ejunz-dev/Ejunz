@@ -70,7 +70,11 @@ const App = defineSlot('app:root', () => {
     );
   }
 
-  const layout = entry?.layout ?? 'default';
+  const layout = registeredWindow || name === 'desktop'
+    ? 'default'
+    : entry?.layout === 'default'
+      ? 'plain'
+      : (entry?.layout ?? 'plain');
   const Layout = store.getDefault(`layout:${layout}`) ?? DefaultLayout;
   const Page = entry?.Page;
   const Window = registeredWindow?.Component;

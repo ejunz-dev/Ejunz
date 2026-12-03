@@ -10,6 +10,7 @@ import { loadPage, PageRedirectError } from './load-page';
 import { requestSudo } from './sudo';
 import { desktopBus } from './bus';
 import { desktopRoute, isActive, isDesktop, isSettingsRoute, pageKey, readNavItems, settingsShell, type NavItem } from './nav';
+import { windowForRoute } from '../registry/window';
 
 export const FILL_PAGES = new Set(['agent', 'agent_workspace', 'groupspace', 'lesson', 'learn_lesson', 'manage_setting', 'desktop_settings', 'desktop_security', 'domain_permission', 'domain_role', 'domain_user']);
 
@@ -268,12 +269,11 @@ export function DeskSession({ children }: { children: ReactNode }) {
     setWindows((list) => list.map((win) => (win.id === id ? { ...win, loading: true, error: '' } : win)));
     try {
       const page = await loadPage(url, shellRef.current, { followRedirect: false });
-      const entry = pageEntry(page);
-      if (entry && entry.layout !== 'default') {
+      const route = pageKey(page.name, page.template);
+      if (!windowForRoute(route)) {
         window.location.assign(url);
         return;
       }
-      const route = pageKey(page.name, page.template);
       const title = titleFor(page, itemsRef.current);
       windowUrlsRef.current.set(id, url);
       setWindows((list) => list.map((win) => (win.id === id ? { ...win, page, route, title, loading: false, error: '' } : win)));
@@ -340,6 +340,10 @@ export function DeskSession({ children }: { children: ReactNode }) {
       const href = item.href || buildUrl(item.name, item.args);
       seenUrl.current = href;
       if (window.location.pathname + window.location.search !== href) history.pushState({ url: href }, '', href);
+      return;
+    }
+    if (!windowForRoute(item.name)) {
+      window.location.assign(item.href || buildUrl(item.name, item.args));
       return;
     }
     const existing = windowsRef.current.find((win) => !win.closing && matches(win, item));
