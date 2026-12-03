@@ -798,7 +798,6 @@ export default function ManageSetting() {
                     <h2>{i18n(activeFamilyEntry?.displayName || activeFamily)}</h2>
                   </div>
                 </div>
-                <p>{i18n('Choose a setting to open its details.')}</p>
               </header>
               <div className="desk-settings__section-items">
                 {sectionItems.length ? sectionItems.map(renderSettingItem) : <p className="desk-settings__status">{i18n('No settings are available in this section.')}</p>}
@@ -856,7 +855,7 @@ export default function ManageSetting() {
               ) : null}
             </>
           )}
-          {loadingSection === active ? <p className="desk-settings__status" role="status">{i18n('Loading...')}</p> : null}
+          {loadingSection && loadingSection === active ? <p className="desk-settings__status" role="status">{i18n('Loading...')}</p> : null}
           {loadError ? <p className="desk-settings__error" role="alert">{loadError}</p> : null}
         </section>
       </div>

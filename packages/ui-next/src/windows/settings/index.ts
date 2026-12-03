@@ -49,8 +49,7 @@ registerWindow('settings', {
       page: 'domain_edit',
       id: 'domain_edit',
       family: 'domain',
-      displayName: 'Domain Settings',
-      description: 'Edit domain settings',
+      displayName: 'domain_edit',
       order: 15,
     },
     {
