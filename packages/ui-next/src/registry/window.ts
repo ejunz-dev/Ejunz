@@ -3,25 +3,19 @@ import { store } from './store';
 import type { RegisterWindowOptions, WindowEntry, WindowPageEntry, WindowSlotName } from './types';
 
 export function registerWindow(name: string, options: RegisterWindowOptions = {}) {
-  const previous = windowEntry(name);
   const { component, families: familyOptions, pages: pageOptions, items: itemOptions, routes: routeOptions, ...windowOptions } = options;
-  const routes = new Set(previous?.routes || []);
-  for (const route of routeOptions || []) routes.add(route);
-  const families = new Map((previous?.families || []).map((family) => [family.name, family] as const));
-  for (const family of familyOptions || []) families.set(family.name, family);
-  const pages = new Map((previous?.pages || []).map((page) => [page.id, page] as const));
+  const families = new Map((familyOptions || []).map((family) => [family.name, family] as const));
+  const pages = new Map<string, WindowPageEntry>();
   for (const page of pageOptions || []) {
     const id = page.id || page.page;
     pages.set(id, { ...page, id, route: page.route || page.page });
   }
-  const items = new Map((previous?.items || []).map((item) => [item.name, item] as const));
-  for (const item of itemOptions || []) items.set(item.name, item);
+  const items = new Map((itemOptions || []).map((item) => [item.name, item] as const));
   const entry: WindowEntry = {
-    ...previous,
     ...windowOptions,
     name,
     ...(component ? { Component: lazy(component) } : {}),
-    ...(routes.size ? { routes: [...routes] } : {}),
+    ...(routeOptions?.length ? { routes: [...new Set(routeOptions)] } : {}),
     ...(families.size ? { families: [...families.values()] } : {}),
     ...(pages.size ? { pages: [...pages.values()] } : {}),
     ...(items.size ? { items: [...items.values()] } : {}),
