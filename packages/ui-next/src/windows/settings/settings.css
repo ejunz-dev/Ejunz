@@ -60,8 +60,8 @@
   font-size: 13px;
   cursor: pointer;
 }
-.desk-settings--wide .desk-settings__tab { gap: 0; width: 100%; border-radius: 6px; padding: 0 10px; text-align: left; }
-.desk-settings:not(.desk-settings--wide) .desk-settings__tab { gap: 0; border: 1px solid var(--uk-line); border-radius: 999px; padding: 0 12px; }
+.desk-settings--wide .desk-settings__tab { gap: 10px; width: 100%; border-radius: 6px; padding: 0 10px; text-align: left; }
+.desk-settings:not(.desk-settings--wide) .desk-settings__tab { gap: 8px; border: 1px solid var(--uk-line); border-radius: 999px; padding: 0 12px; }
 .desk-settings__tab:hover { color: var(--uk-fg); background: var(--uk-hover); }
 .desk-settings--wide .desk-settings__tab[aria-current="page"] { background: var(--uk-hover); color: var(--uk-fg); }
 .desk-settings:not(.desk-settings--wide) .desk-settings__tab[aria-current="page"] { border-color: var(--uk-fg); background: var(--uk-fg); color: var(--uk-bg); }
@@ -83,6 +83,8 @@
 }
 .desk-settings__item:hover,
 .desk-settings__item.is-active { background: var(--uk-hover); color: var(--uk-fg); }
+.desk-settings__icon { display: block; width: 16px; height: 16px; flex: none; color: currentColor; opacity: .82; }
+.desk-settings__item-leading { display: flex; min-width: 0; flex: 1; align-items: center; gap: 10px; }
 .desk-settings__section-items { display: flex; flex-direction: column; padding: 10px 24px 24px; }
 .desk-settings__section-items > .desk-settings__status { padding: 12px 0; }
 .desk-settings__section-items .desk-settings__item {
