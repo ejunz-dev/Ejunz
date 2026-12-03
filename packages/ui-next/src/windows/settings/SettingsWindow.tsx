@@ -596,7 +596,9 @@ export default function ManageSetting() {
         reload = true;
       }
       if (language !== String(user.viewLang || 'zh')) {
-        window.location.href = buildUrl('switch_language', { lang: language });
+        const url = buildUrl('switch_language', { lang: language });
+        if (!url || url === '#') throw new Error(i18n('Could not switch the language.'));
+        window.location.assign(url);
         return;
       }
       if (reload) { window.location.reload(); return; }
@@ -634,7 +636,8 @@ export default function ManageSetting() {
   } : undefined) : undefined;
   const embeddedData = loadedPages[active];
   const Embedded = current?.route ? pageComponent(current.page || current.route) : null;
-  const languages = Object.entries(getLocaleList());
+  const localeList = ui.localeList && typeof ui.localeList === 'object' ? ui.localeList : getLocaleList();
+  const languages = Object.entries(localeList) as [string, { name: string; flag?: string }][];
   const languageDirty = language !== String(user.viewLang || 'zh');
   const themeDirty = theme !== (user.theme === 'dark' ? 'dark' : 'light');
   const dirtyIds = new Set([
