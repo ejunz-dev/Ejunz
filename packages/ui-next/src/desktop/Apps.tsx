@@ -3,7 +3,8 @@ import { useUiContext } from '../context/page-data';
 import { useRouteMap } from '../hooks/use-route-map';
 import { i18n } from '../i18n';
 import { colorFor, Glyph } from './Dock';
-import { isActive, isDesktop, isNavigable, isSettingsRoute, pageKey, readNavItems } from './nav';
+import { isActive, isDesktop, isNavigable, pageKey, readNavItems } from './nav';
+import { containerSectionForPage } from '../registry/container';
 import { useDeskSession } from './session';
 
 export function Apps({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -83,8 +84,14 @@ export function Apps({ open, onClose }: { open: boolean; onClose: () => void }) 
         <div className="desk-apps__grid" role="listbox" aria-label={query.trim() ? i18n('Search results') : i18n('Apps')} data-backdrop="1">
           {shown.map((item, index) => {
             const label = i18n(item.displayName || item.name);
-            const route = isSettingsRoute(item.name) ? 'manage_setting' : item.name;
-            const running = session?.windows.some((win) => !win.closing && (isActive(item, pageKey(win.page.name, win.page.template)) || (item.name === 'manage_setting' && isSettingsRoute(pageKey(win.page.name, win.page.template))))) ?? false;
+            const section = containerSectionForPage(item.name, ui);
+            const route = section?.launchPage || item.name;
+            const running = session?.containers.some((win) => {
+              if (win.closing) return false;
+              const page = pageKey(win.page.name, win.page.template);
+              const pageSection = containerSectionForPage(page, win.page.args.UiContext);
+              return isActive(item, page) || Boolean(section?.launchPage && pageSection?.launchPage === section.launchPage);
+            }) ?? false;
             return (
               <button
                 key={`${item.name}:${item.href || ''}`}

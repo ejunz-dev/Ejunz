@@ -5,7 +5,8 @@ import { usePageData, useUiContext, useUserContext } from '../context/page-data'
 import { useBuildUrl } from '../hooks/use-build-url';
 import { useRouteMap } from '../hooks/use-route-map';
 import { i18n } from '../i18n';
-import { desktopRoute, isActive, isNavigable, isSettingsRoute, pageKey, readNavItems, type NavItem } from './nav';
+import { desktopRoute, isActive, isNavigable, pageKey, readNavItems, type NavItem } from './nav';
+import { containerSectionForPage } from '../registry/container';
 import { useDeskSession } from './session';
 
 interface DomainItem {
@@ -109,11 +110,13 @@ export function TopBar() {
   };
   useMenuCloser(domainOpen || userOpen || adminOpen || appOpen, closeMenus);
 
-  const alive = session?.windows.filter((win) => !win.closing) ?? [];
+  const alive = session?.containers.filter((win) => !win.closing) ?? [];
   const front = alive.find((win) => win.id === session?.focusedId && !win.minimized)
     ?? alive.filter((win) => !win.minimized).sort((a, b) => b.z - a.z)[0];
   const frontRoute = front ? pageKey(front.page.name, front.page.template) : '';
-  const frontItem = navItems.find((item) => isActive(item, isSettingsRoute(frontRoute) ? 'manage_setting' : frontRoute));
+  const frontContext = front?.page.args.UiContext || ui;
+  const frontSection = containerSectionForPage(frontRoute, frontContext);
+  const frontItem = navItems.find((item) => isActive(item, frontSection?.launchPage || frontRoute));
   const appName = front ? i18n(frontItem?.displayName || front.title) : i18n('Desktop');
   const appDetail = front && front.title !== appName ? front.title : '';
 
@@ -156,7 +159,7 @@ export function TopBar() {
                 <div className="desk-menu__label">{appName}</div>
                 <button type="button" className="desk-menu__item" role="menuitem" onClick={() => { session?.minimize(front.id); closeMenus(); }}>{i18n('Minimize')}</button>
                 <button type="button" className="desk-menu__item" role="menuitem" onClick={() => { session?.toggleMax(front.id); closeMenus(); }}>{front.maximized ? i18n('Restore Size') : i18n('Maximize')}</button>
-                <button type="button" className="desk-menu__item" role="menuitem" onClick={() => { session?.close(front.id); closeMenus(); }}>{i18n('Close Window')}</button>
+                <button type="button" className="desk-menu__item" role="menuitem" onClick={() => { session?.close(front.id); closeMenus(); }}>{i18n('Close Container')}</button>
               </div>
             ) : null}
           </div>
@@ -172,7 +175,7 @@ export function TopBar() {
         )}
           <div className="desk-topbar__items" aria-label={i18n('Menus')}>
             {navItems.map((item) => {
-              const itemPage = isSettingsRoute(frontRoute) ? 'manage_setting' : frontRoute || page;
+              const itemPage = frontSection?.launchPage || frontRoute || page;
               const active = isActive(item, itemPage);
               const label = i18n(item.displayName || item.name);
               const href = item.href || buildUrl(item.name, item.args);

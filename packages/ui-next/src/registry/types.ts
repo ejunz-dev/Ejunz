@@ -10,56 +10,51 @@ export interface PageModule<P = any> {
   default: React.ComponentType<P>;
 }
 export type PageLoader<P = any> = () => Promise<PageModule<P>>;
-export interface WindowPageRegistration {
+export interface ContainerPageRegistration {
   page: string;
   id?: string;
   family: string;
   section?: string;
-  route?: string;
   params?: Record<string, string>;
   displayName: string;
   description?: string;
   order?: number;
 }
-export interface WindowPageEntry extends WindowPageRegistration {
+export interface ContainerPageEntry extends ContainerPageRegistration {
   id: string;
-  route: string;
 }
-export interface WindowItemRegistration {
+export interface ContainerItemRegistration {
   name: string;
   family: string;
   section?: string;
-  route?: string;
   page?: string;
   params?: Record<string, string>;
   displayName: string;
   description?: string;
   order?: number;
 }
-export type WindowLoader = () => Promise<{ default: React.ComponentType<React.PropsWithChildren> }>;
-export interface WindowFamily {
+export type ContainerLoader = () => Promise<{ default: React.ComponentType<React.PropsWithChildren> }>;
+export interface ContainerFamily {
   name: string;
   scope?: 'personal' | 'domain' | 'system';
   parent?: string;
   displayName?: string;
   order?: number;
 }
-export interface WindowEntry {
+export interface ContainerEntry {
   name: string;
   displayName?: string;
-  routes?: string[];
   Component?: React.LazyExoticComponent<React.ComponentType<any>>;
-  families?: WindowFamily[];
-  pages?: WindowPageEntry[];
-  items?: WindowItemRegistration[];
+  families?: ContainerFamily[];
+  pages?: ContainerPageEntry[];
+  items?: ContainerItemRegistration[];
 }
-export interface RegisterWindowOptions {
+export interface RegisterContainerOptions {
   displayName?: string;
-  routes?: string[];
-  component?: WindowLoader;
-  families?: WindowFamily[];
-  pages?: WindowPageRegistration[];
-  items?: WindowItemRegistration[];
+  component?: ContainerLoader;
+  families?: ContainerFamily[];
+  pages?: ContainerPageRegistration[];
+  items?: ContainerItemRegistration[];
 }
 export interface PageEntry<P = any> {
   Page: React.LazyExoticComponent<React.ComponentType<P>>;
@@ -72,13 +67,13 @@ export interface RegisterPageOptions {
 
 export type AppSlotName = `${AppScope}:${string}`;
 export type PageSlotName = `${PageScope}:${string}`;
-export type WindowSlotName = `window:${string}`;
+export type ContainerSlotName = `container:${string}`;
 export type LayoutSlotName = `${LayoutScope}:${string}`;
 export type ComponentSlotName = `${ComponentScope}:${string}`;
 export type SlotName = `${Scope}:${string}`;
 export type SlotValue<N extends SlotName> =
   N extends PageSlotName ? PageEntry
-    : N extends WindowSlotName ? WindowEntry
+    : N extends ContainerSlotName ? ContainerEntry
       : N extends LayoutSlotName ? LayoutComponent
         : N extends ComponentSlotName ? React.FC<any>
           : React.FC<any>;

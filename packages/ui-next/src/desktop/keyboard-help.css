@@ -85,7 +85,7 @@
 .kbd-other-label { margin-right: 4px; color: var(--color-faint); font-size: var(--kl); }
 
 :is(.kbd, .hud-list) [data-group="term"] { --g: var(--color-ok); }
-:is(.kbd, .hud-list) [data-group="window"] { --g: var(--color-accent); }
+:is(.kbd, .hud-list) [data-group="container"] { --g: var(--color-accent); }
 :is(.kbd, .hud-list) [data-group="app"] { --g: rgb(255 255 255 / 50%); }
 :is(.kbd, .hud-list) [data-group="machine"] { --g: var(--color-warn); }
 

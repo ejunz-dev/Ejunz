@@ -1,22 +1,22 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Notification } from '../../components/notification';
-import { BackIcon, ForwardIcon, SettingsIcon } from '../../components/icons';
-import { PageDataProvider, usePageData, useUserContext, type PageData } from '../../context/page-data';
-import { useBuildUrl } from '../../hooks/use-build-url';
-import { useRouteMap } from '../../hooks/use-route-map';
-import { getLocaleList, i18n } from '../../i18n';
-import { pageComponent } from '../../registry/page';
-import { windowEntry, windowPages } from '../../registry/window';
-import { DesktopSettings } from '../../desktop/DesktopSettings';
-import { FooterSettings } from '../../desktop/FooterSettings';
-import { useFooterChanged, saveFooter } from '../../desktop/footer';
-import { useDesktopChanged, saveDesktop } from '../../desktop/wallpaper';
-import { KeyboardHelp } from '../../desktop/KeyboardHelp';
-import { loadPage, PageRedirectError } from '../../desktop/load-page';
-import { pageKey } from '../../desktop/nav';
-import { useDeskReplaceUrl } from '../../desktop/session';
-import { desktopBus } from '../../desktop/bus';
-import { isSudoResponse, requestSudo } from '../../desktop/sudo';
+import { Notification } from '../components/notification';
+import { BackIcon, ForwardIcon, SettingsIcon } from '../components/icons';
+import { PageDataProvider, usePageData, useUserContext, type PageData } from '../context/page-data';
+import { useBuildUrl } from '../hooks/use-build-url';
+import { useRouteMap } from '../hooks/use-route-map';
+import { getLocaleList, i18n } from '../i18n';
+import { pageComponent } from '../registry/page';
+import { containerSectionForPage } from '../registry/container';
+import { DesktopSettings } from '../desktop/DesktopSettings';
+import { FooterSettings } from '../desktop/FooterSettings';
+import { useFooterChanged, saveFooter } from '../desktop/footer';
+import { useDesktopChanged, saveDesktop } from '../desktop/wallpaper';
+import { KeyboardHelp } from '../desktop/KeyboardHelp';
+import { loadPage, PageRedirectError } from '../desktop/load-page';
+import { pageKey } from '../desktop/nav';
+import { useDeskReplaceUrl } from '../desktop/session';
+import { desktopBus } from '../desktop/bus';
+import { isSudoResponse, requestSudo } from '../desktop/sudo';
 import './settings.css';
 
 type Section = {
@@ -212,14 +212,12 @@ function sectionError(error: unknown) {
 function sectionForPage(data: PageData): string {
   const route = pageKey(data.name, data.template);
   if (route === 'manage_setting') return 'system';
-  const registered = windowPages('settings').find((item) => (
-    item.route === route
-    && Object.entries(item.params || {}).every(([key, value]) => String(data.args[key] ?? (key === 'category' ? 'preference' : '')) === value)
-  ));
-  if (registered) return registered.section || registered.id;
   const settingsItems = data.args.UiContext?.settingsItems;
   const hostItem = Array.isArray(settingsItems)
-    ? settingsItems.find((item: SettingsItem) => item.route === route)
+    ? settingsItems.find((item: SettingsItem) => (
+      item.route === route
+      && Object.entries(item.params || {}).every(([key, value]) => String(data.args[key] ?? (key === 'category' ? 'preference' : '')) === value)
+    ))
     : undefined;
   return hostItem?.section || hostItem?.name || 'desktop';
 }
@@ -240,15 +238,20 @@ function rootFamily(family: string, families: SettingsFamily[]): string {
 
 function initialPanelHistory(data: PageData): SettingsPanelHistory {
   const route = pageKey(data.name, data.template);
-  if (route === 'manage_setting') return { entries: [{ family: 'system', itemId: null }], index: 0 };
-  const itemId = sectionForPage(data);
   const hostItems = Array.isArray(data.args.UiContext?.settingsItems) ? data.args.UiContext.settingsItems as SettingsItem[] : [];
+  const families = Array.isArray(data.args.UiContext?.settingsFamilies)
+    ? data.args.UiContext.settingsFamilies as SettingsFamily[]
+    : [];
+  if (route === 'manage_setting') {
+    const systemItem = hostItems.find((item) => item.route === route && families.some((family) => family.name === item.family && family.scope === 'system'));
+    const fallbackFamily = families.find((family) => family.scope === 'system')?.name || '';
+    const family = rootFamily(systemItem?.family || fallbackFamily, families);
+    return { entries: [{ family, itemId: null }], index: 0 };
+  }
+  const itemId = sectionForPage(data);
   const hostItem = hostItems.find((item) => item.section === itemId || item.name === itemId || item.route === route);
-  const page = windowPages('settings').find((item) => item.section === itemId || item.id === itemId || item.route === route);
-  const family = rootFamily(hostItem?.family || page?.family || 'personal', [
-    ...(Array.isArray(data.args.UiContext?.settingsFamilies) ? data.args.UiContext.settingsFamilies as SettingsFamily[] : []),
-    ...(windowEntry('settings')?.families || []),
-  ]);
+  const fallbackFamily = families.find((family) => family.scope === 'personal')?.name || families[0]?.name || '';
+  const family = rootFamily(hostItem?.family || fallbackFamily, families);
   const items = [{ family, itemId: null }, { family, itemId }];
   return { entries: items, index: 1 };
 }
@@ -257,16 +260,14 @@ export default function ManageSetting() {
   const data = usePageData();
   const user = useUserContext();
   const ui = data.args.UiContext || {};
-  const settingsWindow = windowEntry('settings');
-  const registeredPages = windowPages('settings');
   const routeMap = useRouteMap();
   const buildUrl = useBuildUrl();
-  const replaceWindowUrl = useDeskReplaceUrl();
+  const replaceContainerUrl = useDeskReplaceUrl();
   const desktopChanged = useDesktopChanged();
   const footerChanged = useFooterChanged();
   const initialSystemData = pageKey(data.name, data.template) === 'manage_setting' && Array.isArray(data.args.settings) ? data : null;
   const [panelHistory, setPanelHistory] = useState(() => initialPanelHistory(data));
-  const panelLocation = panelHistory.entries[panelHistory.index] || { family: 'personal', itemId: null };
+  const panelLocation = panelHistory.entries[panelHistory.index] || { family: '', itemId: null };
   const active = panelLocation.itemId || '';
   const activeFamily = panelLocation.family;
   const [language, setLanguage] = useState(String(user.viewLang || 'zh'));
@@ -307,95 +308,44 @@ export default function ManageSetting() {
   }, [systemData]);
 
   const sections = useMemo(() => {
-    const pagesById = new Map<string, Section>();
-    for (const item of registeredPages.filter((page) => Boolean(routeMap[page.route || page.page]))) {
-      pagesById.set(item.section || item.id || item.page, {
-        id: item.section || item.id || item.page,
-        label: item.displayName,
-        description: item.description || '',
-        route: item.route || item.page,
-        page: item.page,
-        params: item.params,
-        family: item.family,
-      });
-    }
     const hostItems = Array.isArray(ui.settingsItems) ? ui.settingsItems as SettingsItem[] : [];
-    for (const item of hostItems) {
-      if (!item.section || !item.route || !routeMap[item.route]) continue;
-      pagesById.set(item.section, {
-        id: item.section,
+    const pages = hostItems
+      .filter((item) => item.section && item.route && routeMap[item.route])
+      .map((item) => ({
+        id: item.section!,
         label: item.displayName || item.name,
         description: item.description || '',
         route: item.route,
         page: item.page || item.route,
         params: item.params,
         family: item.family,
-      });
-    }
-    const pages = [...pagesById.values()];
+      }));
     const security = pages.filter((section) => section.id === 'security');
     const otherPages = pages.filter((section) => section.id !== 'security');
     const hasSystemAccess = Boolean(systemData) || (Array.isArray(ui.navDropdown?.items) && ui.navDropdown.items.some((item: { name?: string }) => item.name === 'manage_setting'));
-    const localSectionsById = new Map<string, Section>();
-    for (const item of (settingsWindow?.items || []).filter((item) => Boolean(item.section && !item.route))) {
-      if (item.section === 'system' && !hasSystemAccess) continue;
-      localSectionsById.set(item.section!, {
+    const localSections = hostItems
+      .filter((item) => item.section && !item.route && (item.section !== 'system' || hasSystemAccess))
+      .map((item) => ({
         id: item.section!,
-        label: item.displayName,
-        description: item.description || '',
-        family: item.family,
-        order: item.order,
-      });
-    }
-    for (const item of hostItems) {
-      if (!item.section || item.route || (item.section === 'system' && !hasSystemAccess)) continue;
-      localSectionsById.set(item.section, {
-        id: item.section,
         label: item.displayName || item.name,
         description: item.description || '',
         family: item.family,
         order: item.order,
-      });
-    }
-    const localSections = [...localSectionsById.values()]
+      }))
       .sort((left, right) => (left.order || 0) - (right.order || 0));
-    const result = [...security, ...localSections, ...otherPages];
-    return result;
-  }, [registeredPages, routeMap, settingsWindow, systemData, ui.navDropdown, ui.settingsItems]);
+    return [...security, ...localSections, ...otherPages];
+  }, [routeMap, systemData, ui.navDropdown, ui.settingsItems]);
 
-  const settingsFamilies = useMemo(() => {
-    const byName = new Map<string, SettingsFamily>();
-    for (const family of [
-      ...(Array.isArray(ui.settingsFamilies) ? ui.settingsFamilies as SettingsFamily[] : []),
-      ...(settingsWindow?.families || []),
-    ]) {
-      if (typeof family.name === 'string' && ['personal', 'domain', 'system'].includes(family.scope || '')) byName.set(family.name, family);
-    }
-    return [...byName.values()].sort((left, right) => (left.order || 0) - (right.order || 0));
-  }, [settingsWindow, ui.settingsFamilies]);
-  const settingsItems = useMemo(() => {
-    const byName = new Map<string, SettingsItem>();
-    for (const item of [
-      ...(Array.isArray(ui.settingsItems) ? ui.settingsItems as SettingsItem[] : []),
-      ...(settingsWindow?.items || []),
-      ...registeredPages.map((page) => ({
-        name: page.id || page.page,
-        family: page.family,
-        section: page.section,
-        route: page.route || page.page,
-        page: page.page,
-        params: page.params,
-        displayName: page.displayName,
-        description: page.description,
-        order: page.order,
-      })),
-    ]) {
-      if (typeof item.name === 'string' && typeof item.family === 'string') byName.set(item.name, item);
-    }
-    return [...byName.values()]
-      .filter((item) => item.section ? sections.some((section) => section.id === item.section) : Boolean(item.route && routeMap[item.route]))
-      .sort((left, right) => (left.order || 0) - (right.order || 0));
-  }, [registeredPages, routeMap, sections, settingsWindow, ui.settingsItems]);
+  const settingsFamilies = useMemo(() => (Array.isArray(ui.settingsFamilies)
+    ? (ui.settingsFamilies as SettingsFamily[])
+      .filter((family) => typeof family.name === 'string' && ['personal', 'domain', 'system'].includes(family.scope || ''))
+      .sort((left, right) => (left.order || 0) - (right.order || 0))
+    : []), [ui.settingsFamilies]);
+  const settingsItems = useMemo(() => (Array.isArray(ui.settingsItems) ? ui.settingsItems as SettingsItem[] : [])
+    .filter((item) => typeof item.name === 'string'
+      && typeof item.family === 'string'
+      && (item.section ? sections.some((section) => section.id === item.section) : Boolean(item.route && routeMap[item.route])))
+    .sort((left, right) => (left.order || 0) - (right.order || 0)), [routeMap, sections, ui.settingsItems]);
 
   function pushPanelLocation(location: SettingsPanelLocation) {
     setPanelHistory((current) => {
@@ -412,13 +362,13 @@ export default function ManageSetting() {
     const currentRoute = pageKey(data.name, data.template);
     const route = section?.route || settingItem?.route || (id === 'system' || currentRoute === 'manage_setting' ? 'manage_setting' : 'desktop_settings');
     const params = section?.params || settingItem?.params || (route === 'desktop_settings' ? { category: 'preference' } : {});
-    replaceWindowUrl?.(buildUrl(route, params));
+    replaceContainerUrl?.(buildUrl(route, params));
   }
 
   function syncSectionListUrl(family: string) {
     const route = family === 'system' ? 'manage_setting' : 'desktop_settings';
     const params = route === 'desktop_settings' ? { category: family === 'domain' ? 'domain' : 'preference' } : undefined;
-    replaceWindowUrl?.(buildUrl(route, params));
+    replaceContainerUrl?.(buildUrl(route, params));
   }
 
   async function select(id: string, recordHistory = true) {
@@ -491,7 +441,13 @@ export default function ManageSetting() {
     if (id) void select(id);
   };
 
-  useEffect(() => desktopBus.on('desktop/settings/select', (name) => selectSectionRef.current(name)), []);
+  useEffect(() => {
+    const container = containerSectionForPage(pageKey(data.name, data.template), data.args.UiContext)?.container;
+    if (typeof container !== 'string') return undefined;
+    return desktopBus.on('desktop/container/select', (target, page) => {
+      if (target === container) selectSectionRef.current(page);
+    });
+  }, [data]);
 
   useEffect(() => {
     if (active !== 'system') {

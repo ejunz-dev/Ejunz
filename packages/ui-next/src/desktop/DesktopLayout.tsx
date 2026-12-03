@@ -10,7 +10,7 @@ import { useCompact } from './compact';
 import { Dock, useCovered } from './Dock';
 import { TopBar } from './TopBar';
 import { WallpaperLayer } from './DesktopSettings';
-import { WindowFrame } from './WindowFrame';
+import { ContainerFrame } from './ContainerFrame';
 import { useDeskSession, DeskSession } from './session';
 import { useDocumentTheme } from './useDocumentTheme';
 import './desktop.css';
@@ -78,7 +78,7 @@ function SudoGate() {
   const sudoMethod = String(shell.args.sudoMethod || '').toLowerCase();
   const sudoTarget = typeof shell.args.sudoTarget === 'string' ? shell.args.sudoTarget : '';
   const [open, setOpen] = useState(hasSudoRequests());
-  const openSudoWindow = session?.openSudoWindow;
+  const openSudoContainer = session?.openSudoContainer;
 
   useEffect(() => {
     const update = () => setOpen(hasSudoRequests());
@@ -88,8 +88,8 @@ function SudoGate() {
   }, []);
 
   useEffect(() => {
-    if (open) openSudoWindow?.();
-  }, [open, openSudoWindow]);
+    if (open) openSudoContainer?.();
+  }, [open, openSudoContainer]);
 
   useEffect(() => {
     if (!directSudo) return;
@@ -152,7 +152,7 @@ function Chrome() {
       <TopBar />
       <div className="desk-workspace" ref={session?.workspaceRef}>
         <DesktopWidgets />
-        {session?.windows.map((win) => <WindowFrame key={win.id} win={win} />)}
+        {session?.containers.map((win) => <ContainerFrame key={win.id} win={win} />)}
       </div>
       <Dock />
       <SudoGate />

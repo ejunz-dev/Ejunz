@@ -9,12 +9,12 @@ import type { PageEntry } from '../registry/types';
 import { loadPage, PageRedirectError } from './load-page';
 import { requestSudo } from './sudo';
 import { desktopBus } from './bus';
-import { desktopRoute, isActive, isDesktop, isSettingsRoute, pageKey, readNavItems, settingsShell, type NavItem } from './nav';
-import { windowForRoute } from '../registry/window';
+import { desktopRoute, isActive, isDesktop, pageKey, readNavItems, type NavItem } from './nav';
+import { containerForPage, containerSectionForPage } from '../registry/container';
 
 export type DeskRect = { x: number; y: number; w: number; h: number };
 
-export type DeskWindow = DeskRect & {
+export type DeskContainer = DeskRect & {
   id: string;
   route: string;
   title: string;
@@ -28,11 +28,11 @@ export type DeskWindow = DeskRect & {
 };
 
 type SessionValue = {
-  windows: DeskWindow[];
+  containers: DeskContainer[];
   focusedId: string | null;
   workspaceRef: RefObject<HTMLDivElement | null>;
   openItem: (item: NavItem) => void;
-  openSudoWindow: () => void;
+  openSudoContainer: () => void;
   focus: (id: string) => void;
   close: (id: string) => void;
   forget: (id: string) => void;
@@ -45,29 +45,29 @@ type SessionValue = {
 };
 
 const SessionContext = createContext<SessionValue | null>(null);
-const WindowNavContext = createContext<((url: string) => void) | null>(null);
-const WindowUrlContext = createContext<((url: string) => void) | null>(null);
+const ContainerNavContext = createContext<((url: string) => void) | null>(null);
+const ContainerUrlContext = createContext<((url: string) => void) | null>(null);
 
 export function useDeskSession(): SessionValue | null {
   return useContext(SessionContext);
 }
 
 export function useDeskNavigate(): ((url: string) => void) | null {
-  return useContext(WindowNavContext);
+  return useContext(ContainerNavContext);
 }
 
 export function useDeskReplaceUrl(): ((url: string) => void) | null {
-  return useContext(WindowUrlContext);
+  return useContext(ContainerUrlContext);
 }
 
-export function DeskWindowNav({ id, children }: { id: string; children: ReactNode }) {
+export function DeskContainerNav({ id, children }: { id: string; children: ReactNode }) {
   const session = useDeskSession();
   const navigate = useCallback((url: string) => session?.navigate(id, url), [id, session]);
   const replaceUrl = useCallback((url: string) => session?.replaceUrl(id, url), [id, session]);
   return (
-    <WindowNavContext.Provider value={navigate}>
-      <WindowUrlContext.Provider value={replaceUrl}>{children}</WindowUrlContext.Provider>
-    </WindowNavContext.Provider>
+    <ContainerNavContext.Provider value={navigate}>
+      <ContainerUrlContext.Provider value={replaceUrl}>{children}</ContainerUrlContext.Provider>
+    </ContainerNavContext.Provider>
   );
 }
 
@@ -83,17 +83,18 @@ export function pageEntry(data: PageData): PageEntry | undefined {
 
 function titleFor(data: PageData, items: NavItem[]): string {
   const page = pageKey(data.name, data.template);
-  if (isSettingsRoute(page)) {
-    const settings = items.find((item) => item.name === 'manage_setting');
-    return i18n(settings?.displayName || 'Settings');
-  }
+  const section = containerSectionForPage(page, data.args.UiContext);
+  const launcher = section?.launchPage ? items.find((item) => item.name === section.launchPage) : undefined;
   const match = items.find((item) => isActive(item, page));
-  return i18n(match?.displayName || match?.name || page || data.name || 'Ejunz');
+  return i18n(launcher?.displayName || match?.displayName || match?.name || section?.container || page || data.name || 'Ejunz');
 }
 
-function matches(win: DeskWindow, item: NavItem): boolean {
+function matches(win: DeskContainer, item: NavItem): boolean {
   const route = pageKey(win.page.name, win.page.template);
-  if (isSettingsRoute(item.name) && (isSettingsRoute(route) || isSettingsRoute(win.route))) return true;
+  const context = win.page.args.UiContext;
+  const currentSection = containerSectionForPage(route, context);
+  const targetSection = containerSectionForPage(item.name, context);
+  if (currentSection?.container && targetSection?.container === currentSection.container) return true;
   return win.route === item.name || isActive(item, route);
 }
 
@@ -116,11 +117,11 @@ export function DeskSession({ children }: { children: ReactNode }) {
   const idRef = useRef(0);
   const zRef = useRef(1);
   const workspaceRef = useRef<HTMLDivElement | null>(null);
-  const [windows, setWindows] = useState<DeskWindow[]>(() => {
+  const [containers, setContainers] = useState<DeskContainer[]>(() => {
     const page = pageKey(shell.name, shell.template);
     if (isDesktop(page) || page === 'user_sudo') return [];
     return [{
-      id: 'w0',
+      id: 'c0',
       route: page,
       title: titleFor(shell, items),
       page: shell,
@@ -135,12 +136,12 @@ export function DeskSession({ children }: { children: ReactNode }) {
       error: '',
     }];
   });
-  const windowUrlsRef = useRef(new Map(windows.map((win) => [win.id, win.page.url] as const)));
-  const windowsRef = useRef(windows);
-  windowsRef.current = windows;
-  idRef.current = windows.reduce((max, win) => Math.max(max, Number(win.id.slice(1)) || 0), 0);
-  zRef.current = windows.reduce((max, win) => Math.max(max, win.z), 1);
-  const initialFocus = [...windows].filter((win) => !win.minimized).sort((a, b) => b.z - a.z)[0]?.id ?? null;
+  const containerUrlsRef = useRef(new Map(containers.map((win) => [win.id, win.page.url] as const)));
+  const containersRef = useRef(containers);
+  containersRef.current = containers;
+  idRef.current = containers.reduce((max, win) => Math.max(max, Number(win.id.slice(1)) || 0), 0);
+  zRef.current = containers.reduce((max, win) => Math.max(max, win.z), 1);
+  const initialFocus = [...containers].filter((win) => !win.minimized).sort((a, b) => b.z - a.z)[0]?.id ?? null;
   const focusedIdRef = useRef<string | null>(initialFocus);
   const [focusedId, setFocusedId] = useState<string | null>(initialFocus);
   focusedIdRef.current = focusedId;
@@ -161,11 +162,11 @@ export function DeskSession({ children }: { children: ReactNode }) {
 
   const focus = useCallback((id: string) => {
     const z = ++zRef.current;
-    setWindows((list) => list.map((win) => (win.id === id ? { ...win, z, minimized: false } : win)));
+    setContainers((list) => list.map((win) => (win.id === id ? { ...win, z, minimized: false } : win)));
     setFocusedId(id);
-    const win = windowsRef.current.find((item) => item.id === id);
+    const win = containersRef.current.find((item) => item.id === id);
     if (!win) return;
-    const next = windowUrlsRef.current.get(id) || win.page.url;
+    const next = containerUrlsRef.current.get(id) || win.page.url;
     const current = window.location.pathname + window.location.search;
     if (next && next !== current) {
       seenUrl.current = next;
@@ -173,8 +174,8 @@ export function DeskSession({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const openSudoWindow = useCallback(() => {
-    const existing = windowsRef.current.find((win) => win.route === 'sudo_auth' && !win.closing);
+  const openSudoContainer = useCallback(() => {
+    const existing = containersRef.current.find((win) => win.route === 'sudo_auth' && !win.closing);
     if (existing) {
       focus(existing.id);
       return;
@@ -184,10 +185,10 @@ export function DeskSession({ children }: { children: ReactNode }) {
     const box = bounds();
     const width = Math.min(480, Math.max(320, box.w - 48));
     const height = Math.min(560, Math.max(320, box.h - 48));
-    const currentWindow = windowsRef.current.find((win) => win.id === focusedIdRef.current && !win.closing);
-    const returnUrl = (currentWindow && (windowUrlsRef.current.get(currentWindow.id) || currentWindow.page.url)) || shell.url;
-    const id = `w${++idRef.current}`;
-    const sudoWindow: DeskWindow = {
+    const currentContainer = containersRef.current.find((win) => win.id === focusedIdRef.current && !win.closing);
+    const returnUrl = (currentContainer && (containerUrlsRef.current.get(currentContainer.id) || currentContainer.page.url)) || shell.url;
+    const id = `c${++idRef.current}`;
+    const sudoContainer: DeskContainer = {
       id,
       route: 'sudo_auth',
       title: i18n('Confirm Access'),
@@ -208,29 +209,29 @@ export function DeskSession({ children }: { children: ReactNode }) {
       loading: false,
       error: '',
     };
-    windowUrlsRef.current.set(id, returnUrl);
-    setWindows((list) => [...list.map((win) => ({ ...win, maximized: false })), sudoWindow]);
+    containerUrlsRef.current.set(id, returnUrl);
+    setContainers((list) => [...list.map((win) => ({ ...win, maximized: false })), sudoContainer]);
     setFocusedId(id);
   }, [bounds, focus]);
 
   const navigate = useCallback(async (id: string, url: string) => {
-    setWindows((list) => list.map((win) => (win.id === id ? { ...win, loading: true, error: '' } : win)));
+    setContainers((list) => list.map((win) => (win.id === id ? { ...win, loading: true, error: '' } : win)));
     try {
       const page = await loadPage(url, shellRef.current, { followRedirect: false });
       const route = pageKey(page.name, page.template);
-      if (!windowForRoute(route)) {
+      if (!containerForPage(route, page.args.UiContext)) {
         window.location.assign(url);
         return;
       }
       const title = titleFor(page, itemsRef.current);
-      windowUrlsRef.current.set(id, url);
-      setWindows((list) => list.map((win) => (win.id === id ? { ...win, page, route, title, loading: false, error: '' } : win)));
+      containerUrlsRef.current.set(id, url);
+      setContainers((list) => list.map((win) => (win.id === id ? { ...win, page, route, title, loading: false, error: '' } : win)));
       seenUrl.current = url;
       if (window.location.pathname + window.location.search !== url) history.pushState({ url }, '', url);
     } catch (error) {
       if (error instanceof PageRedirectError) {
         if (isSudoUrl(error.url)) {
-          setWindows((list) => list.map((win) => (win.id === id ? { ...win, loading: false, error: '' } : win)));
+          setContainers((list) => list.map((win) => (win.id === id ? { ...win, loading: false, error: '' } : win)));
           requestSudo(() => void navigate(id, url));
           return;
         }
@@ -238,57 +239,62 @@ export function DeskSession({ children }: { children: ReactNode }) {
         return;
       }
       const message = error instanceof Error ? error.message : String(error);
-      setWindows((list) => list.map((win) => (win.id === id ? { ...win, loading: false, error: message } : win)));
+      setContainers((list) => list.map((win) => (win.id === id ? { ...win, loading: false, error: message } : win)));
     }
   }, []);
 
   const replaceUrl = useCallback((id: string, url: string) => {
     if (!url || url === '#') return;
-    windowUrlsRef.current.set(id, url);
+    containerUrlsRef.current.set(id, url);
     seenUrl.current = url;
     history.replaceState({ url }, '', url);
   }, []);
 
   const openItem = useCallback((item: NavItem) => {
     if (isDesktop(item.name)) {
-      setWindows((list) => list.map((win) => ({ ...win, minimized: true })));
+      setContainers((list) => list.map((win) => ({ ...win, minimized: true })));
       setFocusedId(null);
       const href = item.href || buildUrl(item.name, item.args);
       seenUrl.current = href;
       if (window.location.pathname + window.location.search !== href) history.pushState({ url: href }, '', href);
       return;
     }
-    if (!windowForRoute(item.name)) {
+    const context = shellRef.current.args.UiContext;
+    const targetSection = containerSectionForPage(item.name, context);
+    if (!containerForPage(item.name, context)) {
       window.location.assign(item.href || buildUrl(item.name, item.args));
       return;
     }
-    const existing = windowsRef.current.find((win) => !win.closing && matches(win, item));
-    if (existing && settingsShell(item.name)) {
-      if (existing.minimized || existing.id !== focusedIdRef.current) focus(existing.id);
-      desktopBus.emit('desktop/settings/select', item.name);
-      return;
-    }
+    const existing = containersRef.current.find((win) => !win.closing && matches(win, item));
     if (existing) {
       const route = pageKey(existing.page.name, existing.page.template);
+      const currentSection = containerSectionForPage(route, existing.page.args.UiContext);
       const same = existing.route === item.name || isActive(item, route);
-      const settingsToggle = item.name === 'manage_setting' && isSettingsRoute(route);
-      if ((same || settingsToggle) && !existing.minimized && existing.id === focusedIdRef.current) {
-        setWindows((list) => list.map((win) => (win.id === existing.id ? { ...win, minimized: true } : win)));
+      const sameContainer = Boolean(targetSection?.container && targetSection.container === currentSection?.container);
+      const launcherToggle = sameContainer && targetSection?.launchPage === item.name && route !== item.name;
+      if ((same || launcherToggle) && !existing.minimized && existing.id === focusedIdRef.current) {
+        setContainers((list) => list.map((win) => (win.id === existing.id ? { ...win, minimized: true } : win)));
         return;
       }
       focus(existing.id);
-      if (!same && !settingsToggle) void navigate(existing.id, item.href || buildUrl(item.name, item.args));
+      if (sameContainer && !same && typeof targetSection?.container === 'string') {
+        desktopBus.emit('desktop/container/select', targetSection.container, item.name);
+      } else if (!same && !launcherToggle) {
+        void navigate(existing.id, item.href || buildUrl(item.name, item.args));
+      }
       return;
     }
     const href = item.href || buildUrl(item.name, item.args);
     const box = bounds();
-    const top = [...windowsRef.current].sort((a, b) => b.z - a.z)[0];
-    const id = `w${++idRef.current}`;
+    const top = [...containersRef.current].sort((a, b) => b.z - a.z)[0];
+    const id = `c${++idRef.current}`;
     const z = ++zRef.current;
-    const win: DeskWindow = {
+    const pageSection = containerSectionForPage(item.name, context);
+    const launcher = pageSection?.launchPage ? itemsRef.current.find((entry) => entry.name === pageSection.launchPage) : undefined;
+    const win: DeskContainer = {
       id,
       route: item.name,
-      title: isSettingsRoute(item.name) ? i18n('Settings') : i18n(item.displayName || item.name),
+      title: i18n(launcher?.displayName || item.displayName || pageSection?.container || item.name),
       page: { ...shellRef.current, name: item.name, template: item.name, url: href },
       x: Math.min(box.w - 380, (top?.x ?? 24) + 28),
       y: Math.min(box.h - 280, (top?.y ?? 24) + 28),
@@ -300,8 +306,8 @@ export function DeskSession({ children }: { children: ReactNode }) {
       loading: true,
       error: '',
     };
-    windowUrlsRef.current.set(id, href);
-    setWindows((list) => [...list.map((item) => ({ ...item, maximized: false })), win]);
+    containerUrlsRef.current.set(id, href);
+    setContainers((list) => [...list.map((item) => ({ ...item, maximized: false })), win]);
     setFocusedId(id);
     void navigate(id, href);
   }, [bounds, buildUrl, focus, navigate]);
@@ -310,14 +316,14 @@ export function DeskSession({ children }: { children: ReactNode }) {
     if (shell.url === shellUrl.current) return;
     shellUrl.current = shell.url;
     seenUrl.current = shell.url;
-    setWindows((list) => {
+    setContainers((list) => {
       const route = pageKey(shell.name, shell.template);
       if (isDesktop(route)) return list;
       const title = titleFor(shell, itemsRef.current);
       const current = list.find((win) => win.id === focusedIdRef.current && !win.closing);
       if (!current) {
-        const id = `w${++idRef.current}`;
-        windowUrlsRef.current.set(id, shell.url);
+        const id = `c${++idRef.current}`;
+        containerUrlsRef.current.set(id, shell.url);
         setFocusedId(id);
         return [...list, {
           id,
@@ -335,42 +341,42 @@ export function DeskSession({ children }: { children: ReactNode }) {
           error: '',
         }];
       }
-      windowUrlsRef.current.set(current.id, shell.url);
+      containerUrlsRef.current.set(current.id, shell.url);
       return list.map((win) => (win.id === current.id ? { ...win, page: shell, route, title, loading: false, error: '' } : win));
     });
   }, [shell]);
 
   const value = useMemo<SessionValue>(() => ({
-    windows,
+    containers,
     focusedId,
     workspaceRef,
     openItem,
-    openSudoWindow,
+    openSudoContainer,
     focus,
     close: (id) => {
-      const next = windowsRef.current.filter((win) => win.id !== id && !win.closing && !win.minimized);
+      const next = containersRef.current.filter((win) => win.id !== id && !win.closing && !win.minimized);
       const top = [...next].sort((a, b) => b.z - a.z)[0];
-      setWindows((list) => list.map((win) => (win.id === id ? { ...win, closing: true } : win)));
+      setContainers((list) => list.map((win) => (win.id === id ? { ...win, closing: true } : win)));
       setFocusedId(top?.id ?? null);
-      showUrl((top && windowUrlsRef.current.get(top.id)) || buildUrl('desktop'));
+      showUrl((top && containerUrlsRef.current.get(top.id)) || buildUrl('desktop'));
     },
     forget: (id) => {
-      windowUrlsRef.current.delete(id);
-      setWindows((list) => list.filter((win) => win.id !== id));
+      containerUrlsRef.current.delete(id);
+      setContainers((list) => list.filter((win) => win.id !== id));
     },
     minimize: (id) => {
-      const rest = windowsRef.current.filter((win) => win.id !== id && !win.closing && !win.minimized);
+      const rest = containersRef.current.filter((win) => win.id !== id && !win.closing && !win.minimized);
       const next = rest.find((win) => win.id === focusedIdRef.current) ?? [...rest].sort((a, b) => b.z - a.z)[0];
-      setWindows((list) => list.map((win) => (win.id === id ? { ...win, minimized: true } : win)));
+      setContainers((list) => list.map((win) => (win.id === id ? { ...win, minimized: true } : win)));
       setFocusedId(next?.id ?? null);
-      showUrl((next && windowUrlsRef.current.get(next.id)) || buildUrl('desktop'));
+      showUrl((next && containerUrlsRef.current.get(next.id)) || buildUrl('desktop'));
     },
-    toggleMax: (id) => setWindows((list) => list.map((win) => (win.id === id ? { ...win, maximized: !win.maximized, minimized: false } : win))),
-    move: (id, x, y) => setWindows((list) => list.map((win) => (win.id === id ? { ...win, x, y, maximized: false } : win))),
-    resize: (id, rect) => setWindows((list) => list.map((win) => (win.id === id ? { ...win, ...rect, maximized: false } : win))),
+    toggleMax: (id) => setContainers((list) => list.map((win) => (win.id === id ? { ...win, maximized: !win.maximized, minimized: false } : win))),
+    move: (id, x, y) => setContainers((list) => list.map((win) => (win.id === id ? { ...win, x, y, maximized: false } : win))),
+    resize: (id, rect) => setContainers((list) => list.map((win) => (win.id === id ? { ...win, ...rect, maximized: false } : win))),
     navigate,
     replaceUrl,
-  }), [buildUrl, focus, focusedId, navigate, openItem, openSudoWindow, replaceUrl, windows]);
+  }), [buildUrl, focus, focusedId, navigate, openItem, openSudoContainer, replaceUrl, containers]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
