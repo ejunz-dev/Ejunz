@@ -5,11 +5,11 @@ import { store } from '../registry/store';
 import { useCompact } from './compact';
 import { useDocumentTheme } from './useDocumentTheme';
 import { boxOf, effectsReady, playFx } from './fx';
-import { isSettingsRoute, pageKey } from './nav';
+import { pageKey } from './nav';
 import { windowForRoute } from '../registry/window';
 import SudoWindow from '../windows/sudo/SudoWindow';
 import { cancelSudoRequests } from './sudo';
-import { DeskWindowNav, FILL_PAGES, pageEntry, useDeskSession, type DeskRect, type DeskWindow } from './session';
+import { DeskWindowNav, pageEntry, useDeskSession, type DeskRect, type DeskWindow } from './session';
 
 type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 
@@ -45,7 +45,7 @@ export function WindowFrame({ win }: { win: DeskWindow }) {
   const entry = pageEntry(win.page);
   const Page = entry?.Page;
   const Window = pageWindow?.Component;
-  const fill = isSudoWindow || FILL_PAGES.has(page) || isSettingsRoute(page);
+  const fill = !!pageWindow;
   const front = session.windows.filter((item) => !item.minimized && !item.closing).sort((a, b) => b.z - a.z)[0];
   const back = compact && !win.minimized && front?.id !== win.id;
   const drawnMax = win.maximized || compact;

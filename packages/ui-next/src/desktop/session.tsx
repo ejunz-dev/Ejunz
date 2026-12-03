@@ -12,8 +12,6 @@ import { desktopBus } from './bus';
 import { desktopRoute, isActive, isDesktop, isSettingsRoute, pageKey, readNavItems, settingsShell, type NavItem } from './nav';
 import { windowForRoute } from '../registry/window';
 
-export const FILL_PAGES = new Set(['agent', 'agent_workspace', 'groupspace', 'lesson', 'learn_lesson', 'manage_setting', 'desktop_settings', 'desktop_security', 'domain_permission', 'domain_role', 'domain_user']);
-
 export type DeskRect = { x: number; y: number; w: number; h: number };
 
 export type DeskWindow = DeskRect & {
