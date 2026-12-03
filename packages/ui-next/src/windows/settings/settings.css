@@ -104,8 +104,18 @@
 .desk-settings__section-head h2 { margin: 0; color: var(--uk-fg); font: 600 17px/1.3 "Geist", "Geist Variable", system-ui, sans-serif; letter-spacing: -.02em; }
 .desk-settings__section-head p { margin: 4px 0 0; color: var(--uk-faint); font: 12.5px/1.5 "Geist", "Geist Variable", system-ui, sans-serif; }
 .desk-settings__section-head--list,
-.desk-settings__section-head--detail { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.desk-settings__history { display: flex; flex: none; align-items: center; gap: 4px; }
+.desk-settings__section-head--detail { display: block; }
+.desk-settings__history-layout {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr) minmax(100px, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.desk-settings__history-title { min-width: 0; text-align: center; }
+.desk-settings__history-title h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-settings__history-title p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-settings__history-button:first-child { justify-self: start; }
+.desk-settings__history-button:last-child { justify-self: end; }
 .desk-settings__history-button {
   display: inline-flex;
   min-height: 30px;
@@ -218,10 +228,11 @@
 
 @media (max-width: 600px) {
   .desk-settings__section-head { padding: 16px 16px 0; }
-  .desk-settings__section-head--list,
-  .desk-settings__section-head--detail { align-items: flex-start; flex-direction: column; }
-  .desk-settings__history { width: 100%; }
-  .desk-settings__history-button { flex: 1; justify-content: center; }
+  .desk-settings__history-layout { grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 6px; }
+  .desk-settings__history-button { width: 34px; justify-content: center; padding: 0; }
+  .desk-settings__history-button span { display: none; }
+  .desk-settings__history-title h2 { font-size: 16px; }
+  .desk-settings__section-head--list > p { text-align: center; }
   .desk-settings__section-items { padding: 8px 16px 20px; }
   .desk-settings__panes > .uk-desk { padding: 10px 16px 20px; }
   .desk-settings__system { padding: 16px; }
