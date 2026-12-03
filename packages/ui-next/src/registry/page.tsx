@@ -13,6 +13,6 @@ export function registerPage<P = any>(
   options: RegisterPageOptions = {},
 ) {
   const Page = lazy(loader);
-  const entry: PageEntry<P> = { Page, layout: options.layout ?? 'default' };
+  const entry: PageEntry<P> = { Page, layout: options.layout ?? 'plain' };
   store.setDefault(`page:${name}` as PageSlotName, entry);
 }
