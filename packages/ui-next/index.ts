@@ -131,24 +131,31 @@ function addFile(name: string, content: string) {
     hashes[name] = sha1(content).substring(0, 8);
 }
 
-async function buildI18n() {
+function buildLocaleList() {
     const localeList: Record<string, { name: string, flag: string }> = {};
+    for (const lang in host.Ejunz.locales) {
+        const locale = host.Ejunz.locales[lang];
+        if (!/^[a-zA-Z_]+$/.test(lang) || !locale.__interface || !locale.__id) continue;
+        localeList[locale.__id] = { name: locale.__langname, flag: locale.__flag || '' };
+    }
+    if (!Object.keys(localeList).length) {
+        Object.assign(localeList, { zh: { name: '简体中文', flag: '' }, zh_TW: { name: '繁體中文', flag: '' }, en: { name: 'English', flag: '' }, ko: { name: '한국어', flag: '' } });
+    }
+    return localeList;
+}
+
+async function buildI18n() {
     let loadedInterfaceLocale = false;
     for (const lang in host.Ejunz.locales) {
         if (!/^[a-zA-Z_]+$/.test(lang)) continue;
         if (!host.Ejunz.locales[lang].__interface) continue;
         addFile(`lang-${lang}.js`, `window.EjunzLocale=${JSON.stringify(host.Ejunz.locales[lang][Symbol.for('iterate')])};`);
-        const id = host.Ejunz.locales[lang].__id;
-        if (id) localeList[id] = { name: host.Ejunz.locales[lang].__langname, flag: host.Ejunz.locales[lang].__flag };
         loadedInterfaceLocale = true;
     }
     if (!loadedInterfaceLocale) {
-        for (const [lang, name] of Object.entries({ zh: '简体中文', zh_TW: '繁體中文', en: 'English', ko: '한국어' })) {
-            addFile(`lang-${lang}.js`, 'window.EjunzLocale={};');
-            localeList[lang] = { name, flag: '' };
-        }
+        for (const lang of ['zh', 'zh_TW', 'en', 'ko']) addFile(`lang-${lang}.js`, 'window.EjunzLocale={};');
     }
-    addFile('locale-list.js', `window.EjunzLocaleList=${JSON.stringify(localeList)};`);
+    addFile('locale-list.js', `window.EjunzLocaleList=${JSON.stringify(buildLocaleList())};`);
 }
 
 async function buildCodeLangs() {
@@ -487,6 +494,7 @@ export async function apply(ctx: Context) {
                             navItems: buildNavItems(context.handler),
                             navDropdown: buildNavDropdown(context.handler),
                             groupspaceItems: buildGroupspaceItems(context.handler),
+                            localeList: buildLocaleList(),
                             ...buildSettingsNavigation(context.handler),
                             ...await buildShellContext(context.handler),
                             ...shellStore(),
@@ -542,6 +550,7 @@ export async function apply(ctx: Context) {
                             navItems: buildNavItems(context.handler),
                             navDropdown: buildNavDropdown(context.handler),
                             groupspaceItems: buildGroupspaceItems(context.handler),
+                            localeList: buildLocaleList(),
                             ...buildSettingsNavigation(context.handler),
                             ...await buildShellContext(context.handler),
                             ...shellStore(),
