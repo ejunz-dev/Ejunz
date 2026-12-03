@@ -395,6 +395,7 @@ function buildSettingsNavigation(handler: any) {
             ...(params && Object.keys(params).length ? { params } : {}),
             displayName: String(item.displayName || args.displayName || name),
             ...(typeof args.description === 'string' ? { description: args.description } : {}),
+            ...(typeof args.icon === 'string' ? { icon: args.icon } : {}),
             order: typeof args.order === 'number' ? args.order : undefined,
         };
     });

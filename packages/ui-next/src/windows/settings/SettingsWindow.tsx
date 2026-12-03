@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Notification } from '../../components/notification';
+import { BackIcon, ForwardIcon, SettingsIcon } from '../../components/icons';
 import { PageDataProvider, usePageData, useUserContext, type PageData } from '../../context/page-data';
 import { useBuildUrl } from '../../hooks/use-build-url';
 import { useRouteMap } from '../../hooks/use-route-map';
@@ -34,6 +35,7 @@ type SettingsFamily = {
   scope?: 'personal' | 'domain' | 'system';
   parent?: string;
   displayName?: string;
+  icon?: string;
   order?: number;
 };
 
@@ -46,6 +48,7 @@ type SettingsItem = {
   params?: Record<string, string>;
   displayName?: string;
   description?: string;
+  icon?: string;
   order?: number;
 };
 
@@ -692,7 +695,8 @@ export default function ManageSetting() {
             openSettingItem(item);
           }}
         >
-          <span>{i18n(family)}</span>{rows.length ? <span className="desk-settings__family-count">{rows.length}</span> : null}
+          <span className="desk-settings__item-leading"><SettingsIcon name={family} /><span>{i18n(family)}</span></span>
+          {rows.length ? <span className="desk-settings__family-count">{rows.length}</span> : null}
         </button>
       );
     });
@@ -705,9 +709,12 @@ export default function ManageSetting() {
         aria-current={selected ? 'page' : undefined}
         onClick={() => openSettingItem(item)}
       >
-        <span className="desk-settings__item-copy">
-          <span>{i18n(item.displayName || item.name)}</span>
-          {item.description ? <small>{i18n(item.description)}</small> : null}
+        <span className="desk-settings__item-leading">
+          <SettingsIcon name={item.icon || item.name} />
+          <span className="desk-settings__item-copy">
+            <span>{i18n(item.displayName || item.name)}</span>
+            {item.description ? <small>{i18n(item.description)}</small> : null}
+          </span>
         </span>
         <span className="desk-settings__item-trailing">
           {item.section && dirtyIds.has(item.section)
@@ -732,6 +739,7 @@ export default function ManageSetting() {
                 aria-current={activeFamily === family.name ? 'page' : undefined}
                 onClick={() => selectSection(family.name)}
               >
+                <SettingsIcon name={family.icon || family.name} />
                 <span>{i18n(family.displayName || family.name)}</span>
                 {hasChanges ? <span className="desk-settings__dot" aria-label={i18n('changed')} /> : null}
               </button>
@@ -762,10 +770,10 @@ export default function ManageSetting() {
                 <div className="desk-settings__history-layout">
                   <div className="desk-settings__history-controls" role="group" aria-label={i18n('Page history')}>
                     <button type="button" className="desk-settings__history-button" aria-label={i18n('Back')} disabled={!canGoBack} onClick={() => movePanelHistory(-1)}>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+                      <BackIcon />
                     </button>
                     <button type="button" className="desk-settings__history-button" aria-label={i18n('Forward')} disabled={!canGoForward} onClick={() => movePanelHistory(1)}>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                      <ForwardIcon />
                     </button>
                   </div>
                   <div className="desk-settings__history-title">
@@ -783,10 +791,10 @@ export default function ManageSetting() {
                 <div className="desk-settings__history-layout">
                   <div className="desk-settings__history-controls" role="group" aria-label={i18n('Page history')}>
                     <button type="button" className="desk-settings__history-button" aria-label={i18n('Back')} disabled={!canGoBack} onClick={() => movePanelHistory(-1)}>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+                      <BackIcon />
                     </button>
                     <button type="button" className="desk-settings__history-button" aria-label={i18n('Forward')} disabled={!canGoForward} onClick={() => movePanelHistory(1)}>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                      <ForwardIcon />
                     </button>
                   </div>
                   <div className="desk-settings__history-title">
