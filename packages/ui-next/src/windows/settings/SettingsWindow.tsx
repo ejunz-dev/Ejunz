@@ -817,8 +817,7 @@ export default function ManageSetting() {
                     </button>
                   </div>
                   <div className="desk-settings__history-title">
-                    <h2>{i18n(activeFamilyEntry?.displayName || activeFamily)}</h2>
-                    {current?.label && current.label !== activeFamilyEntry?.displayName ? <p>{i18n(current.label)}</p> : null}
+                    <h2>{i18n(current?.label || 'Settings')}</h2>
                   </div>
                 </div>
                 {current?.description ? <p>{i18n(current.description)}</p> : null}
