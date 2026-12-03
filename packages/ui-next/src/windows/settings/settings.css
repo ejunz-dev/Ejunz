@@ -60,8 +60,8 @@
   font-size: 13px;
   cursor: pointer;
 }
-.desk-settings--wide .desk-settings__tab { gap: 10px; width: 100%; border-radius: 6px; padding: 0 10px; text-align: left; }
-.desk-settings:not(.desk-settings--wide) .desk-settings__tab { gap: 8px; border: 1px solid var(--uk-line); border-radius: 999px; padding: 0 12px; }
+.desk-settings--wide .desk-settings__tab { gap: 0; width: 100%; border-radius: 6px; padding: 0 10px; text-align: left; }
+.desk-settings:not(.desk-settings--wide) .desk-settings__tab { gap: 0; border: 1px solid var(--uk-line); border-radius: 999px; padding: 0 12px; }
 .desk-settings__tab:hover { color: var(--uk-fg); background: var(--uk-hover); }
 .desk-settings--wide .desk-settings__tab[aria-current="page"] { background: var(--uk-hover); color: var(--uk-fg); }
 .desk-settings:not(.desk-settings--wide) .desk-settings__tab[aria-current="page"] { border-color: var(--uk-fg); background: var(--uk-fg); color: var(--uk-bg); }
@@ -96,7 +96,6 @@
 .desk-settings__item-copy small { color: var(--uk-faint); font: 12px/1.4 "Geist", "Geist Variable", system-ui, sans-serif; }
 .desk-settings__item-trailing { display: flex; align-items: center; color: var(--uk-faint); }
 .desk-settings__section-items .desk-settings__dot { margin-left: 0; }
-.desk-settings__glyph { display: grid; width: 18px; flex: none; place-items: center; opacity: .8; }
 .desk-settings__dot { width: 6px; height: 6px; flex: none; margin-left: auto; border-radius: 50%; background: #f5a524; }
 .desk-settings:not(.desk-settings--wide) .desk-settings__dot { margin-left: 2px; }
 .desk-settings__panes { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
