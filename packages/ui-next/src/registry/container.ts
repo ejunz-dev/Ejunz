@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { store } from './store';
-import type { RegisterContainerOptions, ContainerEntry, ContainerPageEntry, ContainerSlotName } from './types';
+import type { RegisterContainerOptions, ContainerEntry, ContainerPageEntry, ContainerSlotName, PageSlotName } from './types';
 
 export function registerContainer(name: string, options: RegisterContainerOptions = {}) {
   const { component, families: familyOptions, pages: pageOptions, items: itemOptions, ...containerOptions } = options;
@@ -35,6 +35,12 @@ export function containerSectionForPage(page: string, context?: ContainerContext
 }
 
 export function containerForPage(page: string, context?: ContainerContext): ContainerEntry | undefined {
+  const pageEntry = store.getDefault(`page:${page}` as PageSlotName) as { container?: string } | undefined;
+  if (pageEntry?.container) {
+    const registeredContainer = containerEntry(pageEntry.container);
+    if (registeredContainer) return registeredContainer;
+  }
+
   const section = containerSectionForPage(page, context);
   if (typeof section?.container === 'string') {
     const injectedContainer = containerEntry(section.container);
