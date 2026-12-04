@@ -28,7 +28,7 @@ const App = defineSlot('app:root', () => {
     }
     const templateName = typeof template === 'string' ? template.replace(/\.html$/, '') : null;
     const route = templateName || name;
-    const registeredContainer = containerForPage(route, args.UiContext);
+    const registeredContainer = containerForPage(route);
     if (registeredContainer) {
       const slot = `container:${registeredContainer.name}` as const;
       const templateEntry = templateName
