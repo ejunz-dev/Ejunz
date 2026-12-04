@@ -14,8 +14,6 @@ import { PageDataProvider } from './context/page-data';
 import { RouterProvider } from './context/router';
 import { initialPage, pluginsUrl } from './globals';
 import { installPlugin } from './registry';
-import { registerEjunzPages } from './pages';
-import { registerEjunzContainers } from './containers';
 
 declare global {
   interface Window {
@@ -25,9 +23,6 @@ declare global {
 }
 
 window.__ejunzExports = api;
-
-registerEjunzPages();
-registerEjunzContainers();
 
 async function loadPlugins() {
   let plugins: api.PluginDefinition[] = [];
