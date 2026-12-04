@@ -1,7 +1,7 @@
 import { registerPage } from '../registry/page';
 
 export function registerEjunzPages() {
-  registerPage('desktop', () => import('./desktop'), { layout: 'default' });
+  registerPage('desktop', () => import('./desktop'), { layout: 'desktop' });
   registerPage('desktop_domain', () => import('./desktop_domain'));
   registerPage('domain_dashboard', () => import('./domain_dashboard'), { container: 'settings' });
   registerPage('domain_edit', () => import('./domain_edit'), { container: 'settings' });
