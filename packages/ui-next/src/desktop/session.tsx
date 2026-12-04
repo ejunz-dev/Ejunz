@@ -219,7 +219,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
     try {
       const page = await loadPage(url, shellRef.current, { followRedirect: false });
       const route = pageKey(page.name, page.template);
-      if (!containerForPage(route, page.args.UiContext)) {
+      if (!containerForPage(route)) {
         window.location.assign(url);
         return;
       }
@@ -261,7 +261,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
     }
     const context = shellRef.current.args.UiContext;
     const targetSection = containerSectionForPage(item.name, context);
-    if (!containerForPage(item.name, context)) {
+    if (!containerForPage(item.name)) {
       window.location.assign(item.href || buildUrl(item.name, item.args));
       return;
     }

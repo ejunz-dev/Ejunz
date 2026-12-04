@@ -37,7 +37,7 @@ export function ContainerFrame({ win }: { win: DeskContainer }) {
   const isSudoContainer = win.route === 'sudo_auth';
   const directSudo = isSudoContainer && win.page.args.__sudoDirect === true;
   const sudoMethod = String(win.page.args.sudoMethod || '').toLowerCase();
-  const pageContainer = containerForPage(page, win.page.args.UiContext);
+  const pageContainer = containerForPage(page);
   usePageVersion(page);
   usePageVersion(win.page.name);
   useContainerVersion(pageContainer?.name || '');

@@ -34,21 +34,9 @@ export function containerSectionForPage(page: string, context?: ContainerContext
   return context?.containerRoutes?.find((section) => section.page === page);
 }
 
-export function containerForPage(page: string, context?: ContainerContext): ContainerEntry | undefined {
+export function containerForPage(page: string): ContainerEntry | undefined {
   const pageEntry = store.getDefault(`page:${page}` as PageSlotName) as { container?: string } | undefined;
-  if (pageEntry?.container) {
-    const registeredContainer = containerEntry(pageEntry.container);
-    if (registeredContainer) return registeredContainer;
-  }
-
-  const section = containerSectionForPage(page, context);
-  if (typeof section?.container === 'string') {
-    const injectedContainer = containerEntry(section.container);
-    if (injectedContainer) return injectedContainer;
-  }
-  return store.getDefaults('container:')
-    .map(([, value]) => value as ContainerEntry)
-    .find((entry) => entry.pages?.some((item) => item.page === page || item.id === page));
+  return pageEntry?.container ? containerEntry(pageEntry.container) : undefined;
 }
 
 export function containerPages(name: string): ContainerPageEntry[] {
