@@ -15,16 +15,28 @@ const withoutTypes = (data) => ({
 
 /** @type {import('typescript/lib/typescript').CompilerOptions} */
 const compilerOptionsBase = {
-    target: 'es2020',
-    module: 'commonjs',
-    esModuleInterop: true,
-    moduleResolution: 'node',
-    jsx: 'react',
+    ...require('../tsconfig.base.json').compilerOptions,
+    target: 'es2024',
+    lib: ['esnext', 'DOM', 'DOM.Iterable'],
+    types: ['node'],
+    module: 'esnext',
+    moduleResolution: 'bundler',
+    jsx: 'react-jsx',
     sourceMap: false,
+    declarationMap: false,
     composite: true,
+    strict: false,
     strictBindCallApply: true,
+    noUncheckedIndexedAccess: false,
+    exactOptionalPropertyTypes: false,
+    noImplicitOverride: false,
+    noUnusedLocals: false,
+    noUnusedParameters: false,
+    esModuleInterop: true,
     resolveJsonModule: true,
     experimentalDecorators: true,
+    skipLibCheck: true,
+    ignoreDeprecations: '6.0',
     // emitDecoratorMetadata: true,
     incremental: true,
 };
@@ -32,7 +44,6 @@ const baseOutDir = path.resolve(__dirname, '../.cache/ts-out');
 const config = {
     compilerOptions: compilerOptionsBase,
     references: [
-        { path: 'tsconfig.ui.json' },
         { path: 'tsconfig.ui-next.json' },
         { path: 'plugins/tsconfig.json' },
     ],
@@ -52,12 +63,9 @@ const configFlat = (name) => ({
     compilerOptions: {
         ...compilerOptionsBase,
         outDir: path.join(baseOutDir, name),
+        declarationDir: path.join(baseOutDir, name),
         rootDir: '.',
-        paths: {
-            'vj/*': [
-                '../../packages/ui-default/*',
-            ],
-        },
+
     },
     include: ['**/*.ts'],
     exclude,
@@ -76,39 +84,8 @@ const modules = [
     ...['packages', 'framework'].flatMap((i) => fs.readdirSync(path.resolve(process.cwd(), i)).map((j) => `${i}/${j}`)),
 ].filter((i) => !i.includes('/.') && !i.includes('ui-default') && !i.includes('ui-next')).filter((i) => fs.statSync(path.resolve(process.cwd(), i)).isDirectory());
 
-const UIConfig = {
-    exclude: [
-        'packages/ui-default/public',
-        '**/node_modules',
-    ],
-    include: ['ts', 'tsx', 'vue', 'json']
-        .flatMap((ext) => ['plugins']
-            .flatMap((name) => [`${name}/**/public/**/*.${ext}`, `${name}/**/frontend/**/*.${ext}`])
-            .concat(`packages/ui-default/**/*.${ext}`)),
-    compilerOptions: {
-        ...compilerOptionsBase,
-        module: 'ESNext',
-        skipLibCheck: true,
-        allowSyntheticDefaultImports: true,
-        baseUrl: '.',
-        outDir: path.join(baseOutDir, 'ui'),
-        paths: {
-            'vj/*': [
-                './packages/ui-default/*',
-            ],
-        },
-    },
-};
-
 const nm = path.resolve(__dirname, '../node_modules');
 fs.ensureDirSync(path.join(nm, '@ejunz'));
-try {
-    fs.symlinkSync(
-        path.join(process.cwd(), 'packages/ui-default'),
-        path.join(nm, '@ejunz/ui-default'),
-        'dir',
-    );
-} catch (e) { }
 
 const pluginsConfig = {
     include: [
@@ -117,14 +94,9 @@ const pluginsConfig = {
     exclude,
     compilerOptions: {
         ...compilerOptionsBase,
-        rootDir: '.',
-        baseUrl: '.',
+        rootDir: '..',
         outDir: path.join(baseOutDir, 'plugins'),
-        paths: {
-            'vj/*': [
-                '../packages/ui-default/*',
-            ],
-        },
+        declarationDir: path.join(baseOutDir, 'plugins'),
     },
 };
 const UINextConfig = {
@@ -150,6 +122,7 @@ const UINextConfig = {
         allowSyntheticDefaultImports: true,
         baseUrl: '.',
         outDir: path.join(baseOutDir, 'ui-next'),
+        declarationDir: path.join(baseOutDir, 'ui-next'),
         paths: {
             '@/*': [
                 './packages/ui-next/src/*',
@@ -185,6 +158,5 @@ for (const package of modules) {
         }
     }
 }
-fs.writeFileSync(path.resolve(process.cwd(), 'tsconfig.ui.json'), JSON.stringify(UIConfig));
 fs.writeFileSync(path.resolve(process.cwd(), 'tsconfig.ui-next.json'), JSON.stringify(UINextConfig));
 fs.writeFileSync(path.resolve(process.cwd(), 'tsconfig.json'), JSON.stringify(config));
