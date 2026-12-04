@@ -70,15 +70,11 @@ const App = defineSlot('app:root', () => {
     );
   }
 
-  const layout = registeredContainer || name === 'desktop'
-    ? 'default'
-    : entry?.layout === 'default'
-      ? 'plain'
-      : (entry?.layout ?? 'plain');
-  const Layout = store.getDefault(`layout:${layout}`) ?? DefaultLayout;
+  const layout = entry?.layout ?? 'plain';
+  const Layout = store.getDefault(`layout:${layout}`) ?? store.getDefault('layout:plain') ?? DefaultLayout;
   const Page = entry?.Page;
   const Container = registeredContainer?.Component;
-  const shellOwnsPage = layout === 'default';
+  const shellOwnsPage = layout === 'desktop';
 
   return (
     <SlotErrorBoundary slotName={slotName} label="renderer">

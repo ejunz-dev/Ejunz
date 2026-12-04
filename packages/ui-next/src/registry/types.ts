@@ -62,7 +62,7 @@ export interface PageEntry<P = any> {
   container?: string;
 }
 export interface RegisterPageOptions {
-  /** Layout key registered via `registerLayout`. Defaults to `default`. */
+  /** Layout key registered via `registerLayout`. Defaults to `plain`. */
   layout?: string;
   /** Container key registered via `registerContainer`. */
   container?: string;

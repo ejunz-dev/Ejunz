@@ -1,8 +1,7 @@
-import { defineSlot, registerLayout } from '../registry';
+import { registerLayout } from '../registry';
 import { DesktopLayout, PlainLayout } from '../desktop/DesktopLayout';
 
 registerLayout('plain', PlainLayout);
+registerLayout('desktop', DesktopLayout);
 
-const Layout = defineSlot('layout:default', DesktopLayout);
-
-export default Layout;
+export default DesktopLayout;
