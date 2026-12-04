@@ -59,10 +59,13 @@ export interface RegisterContainerOptions {
 export interface PageEntry<P = any> {
   Page: React.LazyExoticComponent<React.ComponentType<P>>;
   layout: string;
+  container?: string;
 }
 export interface RegisterPageOptions {
   /** Layout key registered via `registerLayout`. Defaults to `default`. */
   layout?: string;
+  /** Container key registered via `registerContainer`. */
+  container?: string;
 }
 
 export type AppSlotName = `${AppScope}:${string}`;
