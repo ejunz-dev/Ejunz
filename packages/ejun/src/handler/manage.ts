@@ -127,38 +127,6 @@ class SystemSettingHandler extends SystemHandler {
     }
 }
 
-class DesktopSettingsApiHandler extends Handler {
-    async post(args: { key?: unknown; value?: unknown }) {
-        this.checkPriv(PRIV.USER_PRIV_USER_PROFILE);
-        const key = String(args.key || '');
-        const value = args.value;
-        if (key === 'desktop.prefs') {
-            if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ValidationError(key);
-            const prefs = value as Record<string, any>;
-            const wallpaper = prefs.wallpaper;
-            if (!wallpaper || typeof wallpaper !== 'object' || !['random', 'default', 'preset', 'photo'].includes(wallpaper.kind)) throw new ValidationError(key);
-            if (typeof prefs.dim !== 'number' || !Number.isFinite(prefs.dim) || prefs.dim < 0 || prefs.dim > 0.7 || typeof prefs.blur !== 'boolean') throw new ValidationError(key);
-            await system.set(key, value);
-        } else if (key === 'footer.pins') {
-            if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ValidationError(key);
-            const prefs = value as { pins?: unknown; domainId?: unknown };
-            const pins = prefs.pins;
-            const domainId = typeof prefs.domainId === 'string' ? prefs.domainId : String(this.args.domainId || 'system');
-            if (!domainId || domainId.length > 100) throw new ValidationError('domainId');
-            if (pins !== null && (!Array.isArray(pins) || pins.length > 200 || pins.some((item) => typeof item !== 'string'))) throw new ValidationError(key);
-            if (domainId !== 'system') {
-                if (!await domain.get(domainId)) throw new ValidationError('domainId');
-                const dudoc = await domain.getDomainUser(domainId, { _id: this.user._id, priv: this.user.priv }) as { join?: boolean };
-                if (!dudoc.join && !this.user.hasPriv(PRIV.USER_PRIV_VIEW_ALL_DOMAIN)) throw new PermissionError();
-            }
-            await domain.setUserInDomain(domainId, this.user._id, { desktopDockPins: pins });
-        } else {
-            throw new ValidationError(key);
-        }
-        this.response.body = { ok: true };
-    }
-}
-
 class SystemConfigHandler extends SystemHandler {
     @requireSudo
     async get() {
@@ -341,7 +309,6 @@ export async function apply(ctx) {
     ctx.Route('manage_dashboard', '/manage/dashboard', SystemDashboardHandler);
     // ctx.Route('manage_script', '/manage/script', SystemScriptHandler);
     ctx.Route('manage_setting', '/manage/setting', SystemSettingHandler);
-    ctx.Route('desktop_settings_api', '/api/desktop/settings', DesktopSettingsApiHandler);
     ctx.Route('manage_config', '/manage/config', SystemConfigHandler);
     ctx.Route('manage_user_import', '/manage/userimport', SystemUserImportHandler);
     ctx.Route('manage_user_priv', '/manage/userpriv', SystemUserPrivHandler);
