@@ -12,6 +12,7 @@ export function registerEjunzPages() {
   registerPage('domain_group', () => import('./domain_group'), { container: 'settings' });
   registerPage('desktop_settings', () => import('./desktop_settings'), { container: 'settings' });
   registerPage('desktop_security', () => import('./desktop_security'), { container: 'settings' });
+  registerPage('manage_setting', () => import('./manage_setting'), { container: 'settings' });
   registerPage('base_domain', () => import('./basedomain'));
   registerPage('user_login', () => import('./login'), { layout: 'plain' });
   registerPage('user_sudo', () => import('./user_sudo'), { container: 'sudo' });
