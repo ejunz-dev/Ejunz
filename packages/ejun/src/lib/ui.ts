@@ -56,6 +56,114 @@ export async function buildShellContext(handler: any) {
     for (const builder of shellContextBuilders.values()) Object.assign(context, await builder(handler));
     return context;
 }
+
+inject('ContainerSection', 'domain_dashboard', {
+    container: 'settings', page: 'domain_dashboard', launchPage: 'manage_setting',
+    family: 'domain', scope: 'domain', familyDisplayName: 'Domain', familyOrder: 20,
+    route: 'domain_dashboard', displayName: 'domain_dashboard',
+}, PERM.USER_PERM_EDIT_DOMAIN);
+inject('ContainerSection', 'domain_edit', {
+    container: 'settings', page: 'domain_edit', launchPage: 'manage_setting',
+    family: 'domain', scope: 'domain', route: 'domain_edit', section: 'domain_edit', displayName: 'domain_edit',
+}, PERM.USER_PERM_EDIT_DOMAIN);
+inject('ContainerSection', 'domain_join_applications', {
+    container: 'settings', page: 'domain_join_applications', launchPage: 'manage_setting',
+    family: 'domain', scope: 'domain', route: 'domain_join_applications', displayName: 'domain_join_applications',
+}, PERM.USER_PERM_EDIT_DOMAIN);
+inject('ContainerSection', 'domain_role', {
+    container: 'settings', page: 'domain_role', launchPage: 'manage_setting',
+    family: 'domain', scope: 'domain', route: 'domain_role', section: 'roles', displayName: 'domain_role',
+}, PERM.USER_PERM_EDIT_DOMAIN);
+inject('ContainerSection', 'domain_user', {
+    container: 'settings', page: 'domain_user', launchPage: 'manage_setting',
+    family: 'domain', scope: 'domain', route: 'domain_user', section: 'users', displayName: 'domain_user',
+}, PERM.USER_PERM_EDIT_DOMAIN);
+inject('ContainerSection', 'domain_permission', {
+    container: 'settings', page: 'domain_permission', launchPage: 'manage_setting',
+    family: 'domain', scope: 'domain', route: 'domain_permission', section: 'permissions', displayName: 'domain_permission',
+}, PERM.USER_PERM_EDIT_DOMAIN);
+inject('ContainerSection', 'domain_group', {
+    container: 'settings', page: 'domain_group', launchPage: 'manage_setting',
+    family: 'domain', scope: 'domain', route: 'domain_group', displayName: 'domain_group',
+}, PERM.USER_PERM_EDIT_DOMAIN);
+inject('ContainerSection', 'domain_profile', {
+    container: 'settings', page: 'desktop_settings', launchPage: 'manage_setting',
+    family: 'domain_profile', scope: 'domain', parent: 'domain',
+    familyDisplayName: 'Domain Profile', familyOrder: 10,
+    route: 'desktop_settings', section: 'domain_profile', params: { category: 'domain' },
+    displayName: 'Domain Profile', order: 20,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('ContainerSection', 'desktop', {
+    container: 'settings', page: 'desktop_settings', launchPage: 'manage_setting',
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'desktop', displayName: 'Desktop', order: 10,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('ContainerSection', 'footer', {
+    container: 'settings', page: 'desktop_settings', launchPage: 'manage_setting',
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'footer', displayName: 'Dock', order: 20,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('ContainerSection', 'language', {
+    container: 'settings', page: 'desktop_settings', launchPage: 'manage_setting',
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'language', displayName: 'Language', order: 30,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('ContainerSection', 'theme', {
+    container: 'settings', page: 'desktop_settings', launchPage: 'manage_setting',
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'theme', displayName: 'Theme', order: 40,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('ContainerSection', 'keyboard', {
+    container: 'settings', page: 'desktop_settings', launchPage: 'manage_setting',
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'keyboard', displayName: 'Keyboard Shortcuts', order: 50,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('ContainerSection', 'about', {
+    container: 'settings', page: 'desktop_settings', launchPage: 'manage_setting',
+    family: 'personal_desktop', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Desktop', familyOrder: 10,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'about', displayName: 'About', order: 60,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('ContainerSection', 'account', {
+    container: 'settings', page: 'desktop_settings', launchPage: 'manage_setting',
+    family: 'personal_account', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Account', familyOrder: 20,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'account', displayName: 'Account', order: 10,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('ContainerSection', 'preferences', {
+    container: 'settings', page: 'desktop_settings', launchPage: 'manage_setting',
+    family: 'personal_account', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Account', familyOrder: 20,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    section: 'preferences', params: { category: 'preference' },
+    displayName: 'Preferences', order: 20,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('ContainerSection', 'security', {
+    container: 'settings', page: 'desktop_security', launchPage: 'manage_setting',
+    family: 'personal_account', scope: 'personal', parent: 'personal',
+    familyDisplayName: 'Account', familyOrder: 20,
+    familyParentDisplayName: 'Personal', familyParentOrder: 10,
+    route: 'desktop_security', section: 'security', displayName: 'Security', order: 30,
+}, PRIV.USER_PRIV_USER_PROFILE);
+inject('ContainerSection', 'system_settings', {
+    container: 'settings', page: 'manage_setting', launchPage: 'manage_setting',
+    family: 'system_configuration', scope: 'system', parent: 'system',
+    familyDisplayName: 'Server Configuration', familyOrder: 10,
+    familyParentDisplayName: 'System', familyParentOrder: 30,
+    route: 'manage_setting', section: 'system', displayName: 'Server Configuration', order: 25,
+}, PRIV.USER_PRIV_EDIT_SYSTEM);
 /** @deprecated */
 export const Nav = (name, args, prefix, ...permPrivChecker) => {
     inject('Nav', name, { ...args, prefix }, ...permPrivChecker);
