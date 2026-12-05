@@ -10,8 +10,8 @@ import { useCompact } from './compact';
 import { Dock, useCovered } from './Dock';
 import { TopBar } from './TopBar';
 import { WallpaperLayer } from './DesktopSettings';
-import { ContainerFrame } from './ContainerFrame';
-import { useDeskSession, DeskSession } from './session';
+import { ContainerFrame } from '../containers/UnitContainerFrame';
+import { useContainerSession, ContainerSession } from '../containers/session';
 import { useDocumentTheme } from './useDocumentTheme';
 import './desktop.css';
 import './interior.css';
@@ -73,7 +73,7 @@ function DesktopWidgets() {
 
 function SudoGate() {
   const shell = usePageData();
-  const session = useDeskSession();
+  const session = useContainerSession();
   const directSudo = pageKey(shell.name, shell.template) === 'user_sudo';
   const sudoMethod = String(shell.args.sudoMethod || '').toLowerCase();
   const sudoTarget = typeof shell.args.sudoTarget === 'string' ? shell.args.sudoTarget : '';
@@ -140,7 +140,7 @@ function useKeyboard(root: { current: HTMLDivElement | null }) {
 
 function Chrome() {
   const theme = useDocumentTheme();
-  const session = useDeskSession();
+  const session = useContainerSession();
   const covered = useCovered();
   const compact = useCompact();
   const root = useRef<HTMLDivElement>(null);
@@ -162,8 +162,8 @@ function Chrome() {
 
 export function DesktopLayout(_props: PropsWithChildren) {
   return (
-    <DeskSession>
+    <ContainerSession>
       <Chrome />
-    </DeskSession>
+    </ContainerSession>
   );
 }

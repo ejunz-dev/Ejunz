@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import { useNavigate } from '../context/router';
-import { useDeskNavigate } from '../desktop/session';
+import { useContainerNavigate } from '../containers/session';
 import { type UrlParams, useBuildUrl } from '../hooks/use-build-url';
 
 export interface LinkProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
@@ -24,7 +24,7 @@ export const Link: React.FC<React.PropsWithChildren<LinkProps>> = ({
 }) => {
   const buildUrl = useBuildUrl();
   const navigate = useNavigate();
-  const deskNavigate = useDeskNavigate();
+  const deskNavigate = useContainerNavigate();
 
   const resolvedHref = useMemo(() => (to ? buildUrl(to, params) : (href ?? '#')), [buildUrl, href, to, params]);
 

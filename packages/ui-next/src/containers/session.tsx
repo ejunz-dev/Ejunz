@@ -6,15 +6,15 @@ import { useRouteMap } from '../hooks/use-route-map';
 import { i18n } from '../i18n';
 import { store } from '../registry/store';
 import type { PageEntry } from '../registry/types';
-import { loadPage, PageRedirectError } from './load-page';
-import { requestSudo } from './sudo';
-import { desktopBus } from './bus';
-import { desktopRoute, isActive, isDesktop, pageKey, readNavItems, type NavItem } from './nav';
-import { containerForPage, containerSectionForPage } from '../registry/container';
+import { loadPage, PageRedirectError } from '../desktop/load-page';
+import { requestSudo } from '../desktop/sudo';
+import { desktopBus } from '../desktop/bus';
+import { desktopRoute, isActive, pageKey, readNavItems, type NavItem } from '../desktop/nav';
+import { containerSectionForPage } from '../registry/container';
 
-export type DeskRect = { x: number; y: number; w: number; h: number };
+export type ContainerRect = { x: number; y: number; w: number; h: number };
 
-export type DeskContainer = DeskRect & {
+export type ContainerWindow = ContainerRect & {
   id: string;
   route: string;
   title: string;
@@ -28,7 +28,7 @@ export type DeskContainer = DeskRect & {
 };
 
 type SessionValue = {
-  containers: DeskContainer[];
+  containers: ContainerWindow[];
   focusedId: string | null;
   workspaceRef: RefObject<HTMLDivElement | null>;
   openItem: (item: NavItem) => void;
@@ -39,7 +39,7 @@ type SessionValue = {
   minimize: (id: string) => void;
   toggleMax: (id: string) => void;
   move: (id: string, x: number, y: number) => void;
-  resize: (id: string, rect: DeskRect) => void;
+  resize: (id: string, rect: ContainerRect) => void;
   navigate: (id: string, url: string) => void;
   replaceUrl: (id: string, url: string) => void;
 };
@@ -48,20 +48,20 @@ const SessionContext = createContext<SessionValue | null>(null);
 const ContainerNavContext = createContext<((url: string) => void) | null>(null);
 const ContainerUrlContext = createContext<((url: string) => void) | null>(null);
 
-export function useDeskSession(): SessionValue | null {
+export function useContainerSession(): SessionValue | null {
   return useContext(SessionContext);
 }
 
-export function useDeskNavigate(): ((url: string) => void) | null {
+export function useContainerNavigate(): ((url: string) => void) | null {
   return useContext(ContainerNavContext);
 }
 
-export function useDeskReplaceUrl(): ((url: string) => void) | null {
+export function useContainerReplaceUrl(): ((url: string) => void) | null {
   return useContext(ContainerUrlContext);
 }
 
-export function DeskContainerNav({ id, children }: { id: string; children: ReactNode }) {
-  const session = useDeskSession();
+export function ContainerPageNavigation({ id, children }: { id: string; children: ReactNode }) {
+  const session = useContainerSession();
   const navigate = useCallback((url: string) => session?.navigate(id, url), [id, session]);
   const replaceUrl = useCallback((url: string) => session?.replaceUrl(id, url), [id, session]);
   return (
@@ -89,7 +89,7 @@ function titleFor(data: PageData, items: NavItem[]): string {
   return i18n(launcher?.displayName || match?.displayName || match?.name || section?.container || page || data.name || 'Ejunz');
 }
 
-function matches(win: DeskContainer, item: NavItem): boolean {
+function matches(win: ContainerWindow, item: NavItem): boolean {
   const route = pageKey(win.page.name, win.page.template);
   const context = win.page.args.UiContext;
   const currentSection = containerSectionForPage(route, context);
@@ -106,7 +106,7 @@ function isSudoUrl(value: string): boolean {
   }
 }
 
-export function DeskSession({ children }: { children: ReactNode }) {
+export function ContainerSession({ children }: { children: ReactNode }) {
   const shell = usePageData();
   const buildUrl = useBuildUrl();
   const shellRef = useRef(shell);
@@ -117,9 +117,9 @@ export function DeskSession({ children }: { children: ReactNode }) {
   const idRef = useRef(0);
   const zRef = useRef(1);
   const workspaceRef = useRef<HTMLDivElement | null>(null);
-  const [containers, setContainers] = useState<DeskContainer[]>(() => {
+  const [containers, setContainers] = useState<ContainerWindow[]>(() => {
     const page = pageKey(shell.name, shell.template);
-    if (isDesktop(page) || page === 'user_sudo') return [];
+    if (page === 'desktop' || page === 'user_sudo') return [];
     return [{
       id: 'c0',
       route: page,
@@ -188,7 +188,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
     const currentContainer = containersRef.current.find((win) => win.id === focusedIdRef.current && !win.closing);
     const returnUrl = (currentContainer && (containerUrlsRef.current.get(currentContainer.id) || currentContainer.page.url)) || shell.url;
     const id = `c${++idRef.current}`;
-    const sudoContainer: DeskContainer = {
+    const sudoContainer: ContainerWindow = {
       id,
       route: 'sudo_auth',
       title: i18n('Confirm Access'),
@@ -219,7 +219,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
     try {
       const page = await loadPage(url, shellRef.current, { followRedirect: false });
       const route = pageKey(page.name, page.template);
-      if (!containerForPage(route)) {
+      if (pageEntry(page)?.layout !== 'desktop') {
         window.location.assign(url);
         return;
       }
@@ -251,20 +251,21 @@ export function DeskSession({ children }: { children: ReactNode }) {
   }, []);
 
   const openItem = useCallback((item: NavItem) => {
-    if (isDesktop(item.name)) {
+    const entry = store.getDefault(`page:${item.name}` as `page:${string}`) as PageEntry | undefined;
+    const href = item.href || buildUrl(item.name, item.args);
+    if (item.name === 'desktop') {
       setContainers((list) => list.map((win) => ({ ...win, minimized: true })));
       setFocusedId(null);
-      const href = item.href || buildUrl(item.name, item.args);
       seenUrl.current = href;
       if (window.location.pathname + window.location.search !== href) history.pushState({ url: href }, '', href);
       return;
     }
-    const context = shellRef.current.args.UiContext;
-    const targetSection = containerSectionForPage(item.name, context);
-    if (!containerForPage(item.name)) {
-      window.location.assign(item.href || buildUrl(item.name, item.args));
+    if (entry?.layout !== 'desktop') {
+      window.location.assign(href);
       return;
     }
+    const context = shellRef.current.args.UiContext;
+    const targetSection = containerSectionForPage(item.name, context);
     const existing = containersRef.current.find((win) => !win.closing && matches(win, item));
     if (existing) {
       const route = pageKey(existing.page.name, existing.page.template);
@@ -280,18 +281,17 @@ export function DeskSession({ children }: { children: ReactNode }) {
       if (sameContainer && !same && typeof targetSection?.container === 'string') {
         desktopBus.emit('desktop/container/select', targetSection.container, item.name);
       } else if (!same && !launcherToggle) {
-        void navigate(existing.id, item.href || buildUrl(item.name, item.args));
+        void navigate(existing.id, href);
       }
       return;
     }
-    const href = item.href || buildUrl(item.name, item.args);
     const box = bounds();
     const top = [...containersRef.current].sort((a, b) => b.z - a.z)[0];
     const id = `c${++idRef.current}`;
     const z = ++zRef.current;
     const pageSection = containerSectionForPage(item.name, context);
     const launcher = pageSection?.launchPage ? itemsRef.current.find((entry) => entry.name === pageSection.launchPage) : undefined;
-    const win: DeskContainer = {
+    const win: ContainerWindow = {
       id,
       route: item.name,
       title: i18n(launcher?.displayName || item.displayName || pageSection?.container || item.name),
@@ -307,7 +307,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
       error: '',
     };
     containerUrlsRef.current.set(id, href);
-    setContainers((list) => [...list.map((item) => ({ ...item, maximized: false })), win]);
+    setContainers((list) => [...list.map((win) => ({ ...win, maximized: false })), win]);
     setFocusedId(id);
     void navigate(id, href);
   }, [bounds, buildUrl, focus, navigate]);
@@ -318,7 +318,7 @@ export function DeskSession({ children }: { children: ReactNode }) {
     seenUrl.current = shell.url;
     setContainers((list) => {
       const route = pageKey(shell.name, shell.template);
-      if (isDesktop(route)) return list;
+      if (route === 'desktop') return list;
       const title = titleFor(shell, itemsRef.current);
       const current = list.find((win) => win.id === focusedIdRef.current && !win.closing);
       if (!current) {

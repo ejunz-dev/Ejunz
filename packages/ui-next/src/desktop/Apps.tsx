@@ -5,12 +5,12 @@ import { i18n } from '../i18n';
 import { colorFor, Glyph } from './Dock';
 import { isActive, isDesktop, isNavigable, pageKey, readNavItems } from './nav';
 import { containerSectionForPage } from '../registry/container';
-import { useDeskSession } from './session';
+import { useContainerSession } from '../containers/session';
 
 export function Apps({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ui = useUiContext();
   const routeMap = useRouteMap();
-  const session = useDeskSession();
+  const session = useContainerSession();
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(0);

@@ -7,7 +7,7 @@ import { useRouteMap } from '../hooks/use-route-map';
 import { i18n } from '../i18n';
 import { desktopRoute, isActive, isNavigable, pageKey, readNavItems, type NavItem } from './nav';
 import { containerSectionForPage } from '../registry/container';
-import { useDeskSession } from './session';
+import { useContainerSession } from '../containers/session';
 
 interface DomainItem {
   _id?: string;
@@ -87,7 +87,7 @@ export function TopBar() {
   const clock = useClock();
   const page = pageKey(name, template);
   const guest = isGuest(user);
-  const session = useDeskSession();
+  const session = useContainerSession();
   const navItems = readNavItems(ui.navItems).filter((item) => isNavigable(item, routeMap));
   const brandUrl = ui.navBrandUrl || '/';
   const navDropdown = ui.navDropdown && typeof ui.navDropdown === 'object' ? ui.navDropdown as NavDropdownData : {};
