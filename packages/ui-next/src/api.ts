@@ -36,7 +36,7 @@ export { FooterSettings } from './desktop/FooterSettings';
 export { KeyboardHelp } from './desktop/KeyboardHelp';
 export { saveFooter, useFooterChanged } from './desktop/footer';
 export { saveDesktop, useDesktopChanged } from './desktop/wallpaper';
-export { useDeskNavigate } from './desktop/session';
+export { useContainerNavigate as useDeskNavigate } from './containers/session';
 export * from './components/base-detail';
 export {
   UploadProgressDialog, useUploadFiles, compressImage, defaultUploadFilename, isUploadableImage, uploadFiles,

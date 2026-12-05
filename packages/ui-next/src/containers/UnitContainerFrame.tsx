@@ -2,14 +2,15 @@ import { Suspense, useLayoutEffect, useRef, useSyncExternalStore, type PointerEv
 import { PageDataProvider } from '../context/page-data';
 import { i18n } from '../i18n';
 import { store } from '../registry/store';
-import { useCompact } from './compact';
-import { useDocumentTheme } from './useDocumentTheme';
-import { boxOf, effectsReady, playFx } from './fx';
-import { pageKey } from './nav';
 import { containerForPage } from '../registry/container';
-import SudoContainer from '../containers/SudoContainer';
-import { cancelSudoRequests } from './sudo';
-import { DeskContainerNav, pageEntry, useDeskSession, type DeskRect, type DeskContainer } from './session';
+import SudoContainer from './SudoContainer';
+import { useCompact } from '../desktop/compact';
+import { useDocumentTheme } from '../desktop/useDocumentTheme';
+import { boxOf, effectsReady, playFx } from '../desktop/fx';
+import { pageKey } from '../desktop/nav';
+import { cancelSudoRequests } from '../desktop/sudo';
+import { ContainerPageNavigation, pageEntry, useContainerSession, type ContainerRect, type ContainerWindow } from './session';
+import './container.css';
 
 type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 
@@ -29,8 +30,8 @@ function useContainerVersion(name: string) {
   );
 }
 
-export function ContainerFrame({ win }: { win: DeskContainer }) {
-  const session = useDeskSession();
+export function ContainerFrame({ win }: { win: ContainerWindow }) {
+  const session = useContainerSession();
   const compact = useCompact();
   const theme = useDocumentTheme();
   const page = pageKey(win.page.name, win.page.template);
@@ -102,7 +103,7 @@ export function ContainerFrame({ win }: { win: DeskContainer }) {
     const move = (ev: PointerEvent) => {
       const dx = ev.clientX - origin.x;
       const dy = ev.clientY - origin.y;
-      const next: DeskRect = { x: origin.left, y: origin.top, w: origin.w, h: origin.h };
+      const next: ContainerRect = { x: origin.left, y: origin.top, w: origin.w, h: origin.h };
       if (edge.includes('e')) next.w = origin.w + dx;
       if (edge.includes('s')) next.h = origin.h + dy;
       if (edge.includes('w')) {
@@ -169,7 +170,7 @@ export function ContainerFrame({ win }: { win: DeskContainer }) {
         {win.error ? <p className="desk-container__status">{win.error}</p> : null}
         {!win.loading && !win.error && (Page || Container || isSudoContainer) ? (
           <PageDataProvider key={`${win.id}:${win.page.url}`} initial={win.page}>
-            <DeskContainerNav id={win.id}>
+            <ContainerPageNavigation id={win.id}>
               <Suspense fallback={<p className="desk-container__status">{i18n('Loading...')}</p>}>
                 {isSudoContainer
                   ? (
@@ -182,7 +183,7 @@ export function ContainerFrame({ win }: { win: DeskContainer }) {
                   )
                   : Container ? (Page ? <Container><Page /></Container> : <Container />) : Page ? <Page /> : null}
               </Suspense>
-            </DeskContainerNav>
+            </ContainerPageNavigation>
           </PageDataProvider>
         ) : null}
         {!win.loading && !win.error && !Page && !Container && !isSudoContainer ? <p className="desk-container__status">{i18n('Page not found:')} {page}</p> : null}

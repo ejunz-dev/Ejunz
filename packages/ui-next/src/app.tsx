@@ -6,6 +6,7 @@ import { containerForPage } from './registry/container';
 import { SlotErrorBoundary } from './registry/error-boundary';
 import { i18n } from './i18n';
 import { store } from './registry/store';
+import { ContainerHost } from './containers/ContainerHost';
 import './components/loading.css';
 
 function Loading() {
@@ -80,7 +81,9 @@ const App = defineSlot('app:root', () => {
     <SlotErrorBoundary slotName={slotName} label="renderer">
       <Suspense fallback={null}>
         <Layout>
-          {shellOwnsPage || !Page ? null : (
+          {shellOwnsPage || !Page ? null : Container && layout === 'plain' ? (
+            <ContainerHost />
+          ) : (
             <Suspense fallback={<Loading />}>
               {Container ? <Container><Page /></Container> : <Page />}
             </Suspense>

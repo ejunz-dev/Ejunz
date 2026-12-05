@@ -14,7 +14,7 @@ import { useDesktopChanged, saveDesktop } from '../desktop/wallpaper';
 import { KeyboardHelp } from '../desktop/KeyboardHelp';
 import { loadPage, PageRedirectError } from '../desktop/load-page';
 import { pageKey } from '../desktop/nav';
-import { useDeskReplaceUrl } from '../desktop/session';
+import { useContainerReplaceUrl } from './session';
 import { desktopBus } from '../desktop/bus';
 import { isSudoResponse, requestSudo } from '../desktop/sudo';
 import './settings.css';
@@ -262,7 +262,7 @@ export default function ManageSetting() {
   const ui = data.args.UiContext || {};
   const routeMap = useRouteMap();
   const buildUrl = useBuildUrl();
-  const replaceContainerUrl = useDeskReplaceUrl();
+  const replaceContainerUrl = useContainerReplaceUrl();
   const desktopChanged = useDesktopChanged();
   const footerChanged = useFooterChanged();
   const initialSystemData = pageKey(data.name, data.template) === 'manage_setting' && Array.isArray(data.args.settings) ? data : null;

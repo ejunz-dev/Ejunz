@@ -9,7 +9,7 @@ import { isCompact, useCompact } from './compact';
 import { footerShown, useFooterPins } from './footer';
 import { isActive, isDesktop, isNavigable, pageKey, readNavItems, type NavItem } from './nav';
 import { containerSectionForPage } from '../registry/container';
-import { useDeskSession } from './session';
+import { useContainerSession } from '../containers/session';
 
 const COLORS = ['#3b82f6', '#8b5cf6', '#14b8a6', '#f59e0b', '#ef4444', '#ec4899', '#22c55e', '#6366f1'];
 
@@ -74,7 +74,7 @@ function canMagnify() {
 }
 
 export function useCovered() {
-  const session = useDeskSession();
+  const session = useContainerSession();
   const compact = useCompact();
   return !compact && (session?.containers.some((win) => win.maximized && !win.minimized && !win.closing) ?? false);
 }
@@ -290,7 +290,7 @@ export function Dock() {
   const ui = useUiContext();
   const routeMap = useRouteMap();
   const buildUrl = useBuildUrl();
-  const session = useDeskSession();
+  const session = useContainerSession();
   const covered = useCovered();
   const dockRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
