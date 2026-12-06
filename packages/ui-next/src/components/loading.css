@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  background: var(--web-bg);
+  background: transparent;
   color: var(--web-muted-fg);
   font-size: 1rem;
 }
