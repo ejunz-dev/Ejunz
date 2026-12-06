@@ -1,0 +1,21 @@
+.uix-backdrop-layout {
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+}
+
+.uix-backdrop-layout__image {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.uix-backdrop-layout__content {
+  position: relative;
+  min-height: 100vh;
+}
