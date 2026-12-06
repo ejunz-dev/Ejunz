@@ -4,6 +4,7 @@ export function registerEjunzPages() {
   registerPage('desktop', () => import('./desktop'), { layout: 'desktop' });
   registerPage('desktop_domain', () => import('./desktop_domain'), { layout: 'desktop' });
   registerPage('desktop_security', () => import('./desktop_security'), { layout: 'desktop', container: 'settings' });
+  registerPage('desktop_settings', () => import('./desktop_settings'), { layout: 'desktop', container: 'settings' });
   registerPage('domain_dashboard', () => import('./domain_dashboard'), { layout: 'desktop', container: 'settings' });
   registerPage('domain_edit', () => import('./domain_edit'), { layout: 'desktop', container: 'settings' });
   registerPage('domain_group', () => import('./domain_group'), { layout: 'desktop', container: 'settings' });
