@@ -315,16 +315,26 @@ const injectedScripts = (resolve: (name: string) => string, viewLang: string) =>
     'versions.js',
 ].map((name) => `<script src="${resolve(name)}"></script>`);
 
+function iconSource(value: unknown): { src: string } | { text: string } | undefined {
+    if (!value || typeof value !== 'object') return undefined;
+    const icon = value as { src?: unknown; text?: unknown };
+    if (typeof icon.src === 'string' && icon.src.trim()) return { src: icon.src.trim() };
+    if (typeof icon.text === 'string' && icon.text.trim()) return { text: icon.text.trim() };
+    return undefined;
+}
+
 function buildNavItems(handler: any) {
     const nodes = host.Ejunz?.ui?.getNodes?.('Nav') || [];
     return nodes.filter((item: any) => item.checker(handler)).map((item: any) => {
         const rawArgs = typeof item.args === 'function' ? item.args(handler) : item.args || {};
-        const args = Object.fromEntries(Object.entries(rawArgs).filter(([key, value]) => key !== 'prefix' && key !== 'displayName' && ['string', 'number', 'boolean'].includes(typeof value)));
+        const args = Object.fromEntries(Object.entries(rawArgs).filter(([key, value]) => key !== 'prefix' && key !== 'displayName' && key !== 'icon' && ['string', 'number', 'boolean'].includes(typeof value)));
+        const icon = iconSource(item.icon ?? rawArgs.icon);
         return {
             name: String(item.name),
             ...((item.displayName || rawArgs.displayName) ? { displayName: String(item.displayName || rawArgs.displayName) } : {}),
             args,
             ...(rawArgs.prefix ? { prefix: String(rawArgs.prefix) } : {}),
+            ...(icon ? { icon } : {}),
         };
     });
 }
@@ -363,11 +373,14 @@ function buildSettingsNavigation(handler: any) {
         const family = args.family;
         const scope = args.scope as 'personal' | 'domain' | 'system';
         const existing = familiesByName.get(family);
+        const familyIcon = iconSource(args.familyIcon) || existing?.icon;
+        const parentIcon = iconSource(args.familyParentIcon);
         familiesByName.set(family, {
             name: family,
             scope,
             ...(typeof args.parent === 'string' ? { parent: args.parent } : {}),
             displayName: String(args.familyDisplayName || existing?.displayName || family),
+            ...(familyIcon ? { icon: familyIcon } : {}),
             order: typeof args.familyOrder === 'number' ? args.familyOrder : existing?.order,
         });
         if (typeof args.parent === 'string' && !familiesByName.has(args.parent)) {
@@ -375,6 +388,7 @@ function buildSettingsNavigation(handler: any) {
                 name: args.parent,
                 scope,
                 displayName: String(args.familyParentDisplayName || args.parent),
+                ...(parentIcon ? { icon: parentIcon } : {}),
                 order: typeof args.familyParentOrder === 'number' ? args.familyParentOrder : undefined,
             });
         }
@@ -382,6 +396,7 @@ function buildSettingsNavigation(handler: any) {
     const families = [...familiesByName.values()];
     const items = entries.map(({ item, args }) => {
         const name = String(item.name);
+        const icon = iconSource(args.icon);
         const params = args.params && typeof args.params === 'object' && !Array.isArray(args.params)
             ? Object.fromEntries(Object.entries(args.params).filter(([, value]) => typeof value === 'string'))
             : undefined;
@@ -394,7 +409,7 @@ function buildSettingsNavigation(handler: any) {
             ...(params && Object.keys(params).length ? { params } : {}),
             displayName: String(item.displayName || args.displayName || name),
             ...(typeof args.description === 'string' ? { description: args.description } : {}),
-            ...(typeof args.icon === 'string' ? { icon: args.icon } : {}),
+            ...(icon ? { icon } : {}),
             order: typeof args.order === 'number' ? args.order : undefined,
         };
     });

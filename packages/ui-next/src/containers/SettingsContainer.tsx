@@ -1,23 +1,28 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Notification } from '../components/notification';
-import { BackIcon, ForwardIcon, SettingsIcon } from '../components/icons';
+import { BackIcon, ForwardIcon, MetaIcon, type IconSource } from '../components/icons';
 import { PageDataProvider, usePageData, useUserContext, type PageData } from '../context/page-data';
 import { useBuildUrl } from '../hooks/use-build-url';
 import { useRouteMap } from '../hooks/use-route-map';
-import { getLocaleList, i18n } from '../i18n';
+import { getLocaleList, i18n } from '../service/i18n';
 import { pageComponent } from '../registry/page';
 import { containerSectionForPage } from '../registry/container';
-import { DesktopSettings } from '../desktop/DesktopSettings';
-import { FooterSettings } from '../desktop/FooterSettings';
-import { useFooterChanged, saveFooter } from '../desktop/footer';
-import { useDesktopChanged, saveDesktop } from '../desktop/wallpaper';
-import { KeyboardHelp } from '../desktop/KeyboardHelp';
+import { DockSettings } from '../components/Dock/DockSettings';
+import { WallpaperSetting } from '../components/wallpaper/WallpaperSetting';
+import { useFooterChanged, saveFooter } from '../components/Dock/footer';
+import { useDesktopChanged, saveDesktop } from '../components/wallpaper/wallpaper';
+import { KeyboardHelp } from '../components/KeyboardHelp';
 import { loadPage, PageRedirectError } from '../desktop/load-page';
-import { pageKey } from '../desktop/nav';
 import { useContainerReplaceUrl } from './session';
 import { desktopBus } from '../desktop/bus';
-import { isSudoResponse, requestSudo } from '../desktop/sudo';
+import { isSudoResponse, requestSudo } from '../components/sudo/sudo';
 import './settings.css';
+
+function pageKey(name: string, template: string): string {
+  if (name === 'desktop') return name;
+  const fromTemplate = typeof template === 'string' ? template.replace(/\.html$/, '') : '';
+  return fromTemplate || name;
+}
 
 type Section = {
   id: string;
@@ -35,7 +40,7 @@ type SettingsFamily = {
   scope?: 'personal' | 'domain' | 'system';
   parent?: string;
   displayName?: string;
-  icon?: string;
+  icon?: IconSource;
   order?: number;
 };
 
@@ -48,7 +53,7 @@ type SettingsItem = {
   params?: Record<string, string>;
   displayName?: string;
   description?: string;
-  icon?: string;
+  icon?: IconSource;
   order?: number;
 };
 
@@ -309,7 +314,7 @@ export default function ManageSetting() {
 
   const sections = useMemo(() => {
     const hostItems = Array.isArray(ui.settingsItems) ? ui.settingsItems as SettingsItem[] : [];
-    const pages = hostItems
+    const pages: Section[] = hostItems
       .filter((item) => item.section && item.route && routeMap[item.route])
       .map((item) => ({
         id: item.section!,
@@ -323,7 +328,7 @@ export default function ManageSetting() {
     const security = pages.filter((section) => section.id === 'security');
     const otherPages = pages.filter((section) => section.id !== 'security');
     const hasSystemAccess = Boolean(systemData) || (Array.isArray(ui.navDropdown?.items) && ui.navDropdown.items.some((item: { name?: string }) => item.name === 'manage_setting'));
-    const localSections = hostItems
+    const localSections: Section[] = hostItems
       .filter((item) => item.section && !item.route && (item.section !== 'system' || hasSystemAccess))
       .map((item) => ({
         id: item.section!,
@@ -359,16 +364,13 @@ export default function ManageSetting() {
   function syncSectionUrl(id: string) {
     const section = sections.find((item) => item.id === id);
     const settingItem = settingsItems.find((item) => item.name === id || item.section === id);
-    const currentRoute = pageKey(data.name, data.template);
-    const route = section?.route || settingItem?.route || (id === 'system' || currentRoute === 'manage_setting' ? 'manage_setting' : 'desktop_settings');
-    const params = section?.params || settingItem?.params || (route === 'desktop_settings' ? { category: 'preference' } : {});
+    const route = section?.route || settingItem?.route || 'manage_setting';
+    const params = section?.params || settingItem?.params;
     replaceContainerUrl?.(buildUrl(route, params));
   }
 
-  function syncSectionListUrl(family: string) {
-    const route = family === 'system' ? 'manage_setting' : 'desktop_settings';
-    const params = route === 'desktop_settings' ? { category: family === 'domain' ? 'domain' : 'preference' } : undefined;
-    replaceContainerUrl?.(buildUrl(route, params));
+  function syncSectionListUrl() {
+    replaceContainerUrl?.(buildUrl('manage_setting'));
   }
 
   async function select(id: string, recordHistory = true) {
@@ -416,7 +418,7 @@ export default function ManageSetting() {
     setEmbeddedDirty(false);
     setLoadError('');
     if (!location.itemId) {
-      syncSectionListUrl(location.family);
+      syncSectionListUrl();
       return;
     }
     const item = settingsItems.find((entry) => entry.name === location.itemId || entry.section === location.itemId);
@@ -431,7 +433,7 @@ export default function ManageSetting() {
     pushPanelLocation({ family, itemId: null });
     setEmbeddedDirty(false);
     setLoadError('');
-    syncSectionListUrl(family);
+    syncSectionListUrl();
   }
 
   selectSectionRef.current = (name) => {
@@ -654,7 +656,7 @@ export default function ManageSetting() {
             openSettingItem(item);
           }}
         >
-          <span className="desk-settings__item-leading"><SettingsIcon name={family} /><span>{i18n(family)}</span></span>
+          <span className="desk-settings__item-leading"><MetaIcon title={i18n(family)} size={18} /><span>{i18n(family)}</span></span>
           {rows.length ? <span className="desk-settings__family-count">{rows.length}</span> : null}
         </button>
       );
@@ -669,7 +671,7 @@ export default function ManageSetting() {
         onClick={() => openSettingItem(item)}
       >
         <span className="desk-settings__item-leading">
-          <SettingsIcon name={item.icon || item.name} />
+          <MetaIcon icon={item.icon} title={i18n(item.displayName || item.name)} size={18} />
           <span className="desk-settings__item-copy">
             <span>{i18n(item.displayName || item.name)}</span>
             {item.description ? <small>{i18n(item.description)}</small> : null}
@@ -698,7 +700,7 @@ export default function ManageSetting() {
                 aria-current={activeFamily === family.name ? 'page' : undefined}
                 onClick={() => selectSection(family.name)}
               >
-                <SettingsIcon name={family.icon || family.name} />
+                <MetaIcon icon={family.icon} title={i18n(family.displayName || family.name)} size={18} />
                 <span>{i18n(family.displayName || family.name)}</span>
                 {hasChanges ? <span className="desk-settings__dot" aria-label={i18n('changed')} /> : null}
               </button>
@@ -762,8 +764,8 @@ export default function ManageSetting() {
                 </div>
                 {current?.description ? <p>{i18n(current.description)}</p> : null}
               </header>
-              {active === 'desktop' ? <DesktopSettings /> : null}
-              {active === 'footer' ? <FooterSettings /> : null}
+              {active === 'desktop' ? <WallpaperSetting /> : null}
+              {active === 'footer' ? <DockSettings /> : null}
               {active === 'language' ? (
                 <label className="desk-settings__choice">
                   <span className="desk-settings__choice-name">{i18n('Language')}</span>

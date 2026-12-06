@@ -1,11 +1,43 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUiContext } from '../context/page-data';
 import { useRouteMap } from '../hooks/use-route-map';
-import { i18n } from '../i18n';
-import { colorFor, Glyph } from './Dock';
-import { isActive, isDesktop, isNavigable, pageKey, readNavItems } from './nav';
+import { i18n } from '../service/i18n';
+import { MetaIcon, type IconSource } from '../components/icons';
 import { containerSectionForPage } from '../registry/container';
 import { useContainerSession } from '../containers/session';
+
+interface NavItem {
+  name: string;
+  displayName?: string;
+  args?: Record<string, string>;
+  prefix?: string;
+  href?: string;
+  icon?: IconSource;
+}
+
+function pageKey(name: string, template: string): string {
+  if (name === 'desktop') return name;
+  const fromTemplate = typeof template === 'string' ? template.replace(/\.html$/, '') : '';
+  return fromTemplate || name;
+}
+
+function isDesktop(page: string): boolean {
+  return page === 'desktop';
+}
+
+function isActive(item: NavItem, page: string): boolean {
+  if (item.prefix) return page === item.name || page.startsWith(item.prefix);
+  return page === item.name;
+}
+
+function isNavigable(item: NavItem, routeMap: Record<string, string>): boolean {
+  return Boolean(item.href || routeMap[item.name]);
+}
+
+function readNavItems(value: unknown): NavItem[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is NavItem => !!item && typeof item === 'object' && typeof item.name === 'string');
+}
 
 export function Apps({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ui = useUiContext();
@@ -103,8 +135,8 @@ export function Apps({ open, onClose }: { open: boolean; onClose: () => void }) 
                 onMouseEnter={() => setSelected(index)}
                 onClick={() => openItem(index)}
               >
-                <span className="desk-apps__icon" style={{ background: colorFor(item.name) }}>
-                  <Glyph name={route} />
+                <span className="desk-apps__icon">
+                  <MetaIcon icon={item.icon} title={label} size={38} />
                 </span>
                 <span className="desk-apps__name">{label}</span>
                 <span className={`desk-apps__dot${running ? ' is-on' : ''}`} />

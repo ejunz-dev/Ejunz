@@ -1,0 +1,59 @@
+.lg-tooltip-anchor {
+  display: contents;
+}
+
+.lg-tooltip-anchor[data-text-only] {
+  display: inline;
+}
+
+.lg-tooltip-anchor-indicated[data-text-only]:hover,
+.lg-tooltip-anchor-indicated[data-text-only]:focus-visible,
+.lg-tooltip-anchor-indicated:not([data-text-only]):hover > *,
+.lg-tooltip-anchor-indicated:not([data-text-only]):focus-within > * {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--lg-muted);
+  text-underline-offset: 0.2em;
+}
+
+.lg-tooltip-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lg-tooltip {
+  position: fixed;
+  z-index: 10000;
+  max-width: min(20rem, calc(100vw - 1rem));
+  pointer-events: auto;
+  animation: lg-tooltip-enter 120ms var(--lg-ease, ease-out) both;
+}
+
+.lg-tooltip-surface {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--lg-surface-edge, rgb(0 0 0 / 0.08));
+  border-radius: 0.65rem;
+  background: var(--lg-surface, rgb(250 250 252 / 0.92));
+  color: var(--lg-foreground, rgb(0 0 0 / 0.88));
+  box-shadow: 0 5px 18px var(--lg-shadow, rgb(25 25 35 / 0.12));
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+  font: 500 0.8125rem/1.35 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+@keyframes lg-tooltip-enter {
+  from { opacity: 0; transform: translateY(2px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-tooltip { animation: none; }
+}

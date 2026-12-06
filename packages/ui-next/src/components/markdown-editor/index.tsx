@@ -3,7 +3,7 @@ import type { ExposeParam, UploadImgEvent } from 'md-editor-rt';
 import 'md-editor-rt/lib/style.css';
 import { useUserContext } from '../../context/page-data';
 import { useBuildUrl } from '../../hooks/use-build-url';
-import { i18n } from '../../i18n';
+import { i18n } from '../../service/i18n';
 import { useUploadFiles } from '../upload';
 import './markdown-editor.css';
 

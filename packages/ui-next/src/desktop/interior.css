@@ -39,7 +39,6 @@
 .desk-container__body.theme--dark .ea-app,
 .desk-container__body.theme--dark .harness-workspace,
 .desk-container__body.theme--dark .nodes-desktop-main,
-.desk-container__body.theme--dark .uix-domain-manage,
 .desk-container__body.theme--dark .lesson-shell,
 .desk-container__body.theme--dark .lesson-page,
 .desk-container__body.theme--dark .bd-page {
@@ -70,55 +69,13 @@
   --lp-border: #242424;
 }
 
-.desk-container__body.theme--dark .uix-card,
 .desk-container__body.theme--dark .nodes-desktop-widget,
-.desk-container__body.theme--dark .uix-domain-manage__sidebar,
 .desk-container__body.theme--dark .bd-header,
 .desk-container__body.theme--dark .ea-bootCard {
   background: #111111;
   color: #ededed;
   border-color: #242424;
   box-shadow: none;
-}
-
-.desk-container__body .uix-domain-manage {
-  display: flex;
-  align-items: stretch;
-  gap: 0;
-  width: auto;
-  max-width: none;
-  min-height: 100%;
-  margin: 0;
-}
-
-.desk-container__body .uix-domain-manage__sidebar {
-  order: -1;
-  position: sticky;
-  top: 0;
-  align-self: stretch;
-  width: 196px;
-  flex: none;
-  border: 0;
-  border-right: 1px solid var(--web-border, #eaeaea);
-  border-radius: 0;
-}
-
-.desk-container__body .uix-domain-manage__content {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 16px;
-}
-
-.desk-container__body.theme--dark .uix-domain-manage__link.is-active,
-.desk-container__body.theme--dark .uix-domain-manage__link:hover {
-  background: rgb(255 255 255 / 8%);
-  color: #ededed;
-}
-
-.desk-container__body.theme--light .uix-domain-manage__link.is-active,
-.desk-container__body.theme--light .uix-domain-manage__link:hover {
-  background: #f4f4f5;
-  color: #171717;
 }
 
 .desk-container__body.theme--dark input,
@@ -141,17 +98,4 @@
 .desk-container__body.theme--dark h2,
 .desk-container__body.theme--dark h3 {
   color: #ededed;
-}
-
-@media (max-width: 760px) {
-  .desk-container__body .uix-domain-manage {
-    display: grid;
-  }
-
-  .desk-container__body .uix-domain-manage__sidebar {
-    position: static;
-    width: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--web-border, #eaeaea);
-  }
 }

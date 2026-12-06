@@ -1,6 +1,6 @@
 import type { PageData } from '../context/page-data';
 import { endpoints } from '../globals';
-import { isSudoUrl } from './sudo';
+import { isSudoUrl } from '../components/sudo/sudo';
 
 const SHELL_KEYS = ['navItems', 'navDropdown', 'groupspaceItems', 'localeList', 'settingsFamilies', 'settingsItems', 'settingsSystemFamilies', 'containerRoutes', 'joinedDomains', 'domain', 'domainId', 'navBrandUrl', 'navBrandLogo', 'desktopColumns', 'desktopPrefs', 'footerPins'];
 

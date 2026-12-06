@@ -1,43 +1,46 @@
 // Components
-export { Link, type LinkProps } from './components/link';
-export { Card, type CardProps } from './components/card';
-export { List, ListItem, type ListItemProps, type ListProps } from './components/list';
-export { Button, type ButtonProps, type ButtonVariant } from './components/button';
-export { Tag, type TagProps } from './components/tag';
-export { Callout, type CalloutProps, type CalloutType } from './components/callout';
-export { Field, type FieldProps } from './components/field';
+export { Button } from './components/button';
+export { Checkbox } from './components/checkbox';
+export { Combobox } from './components/combobox';
+export { ContextMenu } from './components/context-menu';
+export { Dialog } from './components/dialog';
+export { Glass } from './components/glass';
+export { Input } from './components/input';
+export { Menu } from './components/menu';
+export { Modal, ModalAction, ModalBody, ModalClose, ModalFooter, ModalHeader, ModalTitle } from './components/modal';
+export { Progress } from './components/progress';
+export { RadioGroup } from './components/radio-group';
+export { ScrollArea } from './components/scroll-area';
+export { SearchField } from './components/search-field';
+export { SegmentedControl } from './components/segmented-control';
+export { Select } from './components/select';
+export { Sheet } from './components/sheet';
+export {
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
+  SidebarHeader, SidebarInset, SidebarGroupAction, SidebarMenu, SidebarMenuAction, SidebarMenuBadge,
+  SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem,
+  SidebarProvider, SidebarTrigger, useSidebar,
+} from './components/sidebar';
+export { Slider } from './components/slider';
+export { Spinner } from './components/spinner';
+export { Stepper } from './components/stepper';
+export { Switch } from './components/switch';
+export { TabBar } from './components/tab-bar';
+export { Toolbar, ToolbarTitle } from './components/toolbar';
+export { Tooltip } from './components/tooltip';
+export { BackIcon, ForwardIcon, GridIcon, MetaIcon, type IconSource } from './components/icons';
 export { AutoComplete, type AutoCompleteItem, type AutoCompleteProps } from './components/autocomplete';
 export { Notification } from './components/notification';
-export { Navigation } from './components/navigation';
-export { DisclosureRow } from './pages/agent/components/primitives/DisclosureRow';
-export { StateDot, type StateDotState } from './pages/agent/components/primitives/StateDot';
-export { MarkdownText } from './pages/agent/components/primitives/markdown/MarkdownText';
-export { SessionDrawer } from './pages/agent/components/structure/SessionDrawer';
-export { AgentSettingsPanel } from './pages/agent/components/structure/AgentSettingsPanel';
-export { ActionDialog } from './pages/agent/components/primitives/ActionDialog';
-export { default as ActionDialogStyles } from './pages/agent/components/primitives/ActionDialog.module.css';
-export { ConversationRoot } from './pages/agent/components/conversation/skeleton/ConversationRoot';
-export { InputBar } from './pages/agent/components/conversation/skeleton/InputBar';
-export { DetailsPanel } from './pages/agent/components/conversation/skeleton/DetailsPanel';
-export { ChatView } from './pages/agent/components/conversation/chat/ChatView';
-export { TrajectoryView } from './pages/agent/components/conversation/trajectory/TrajectoryView';
-export { ApprovalPanel } from './pages/agent/components/interaction/ApprovalPanel';
-export { SettingsRoot } from './pages/agent/components/settings/SettingsRoot';
-export { ModelsSection } from './pages/agent/components/settings/ModelsSection';
-export { eventsToMessages, latestHistoryError } from './pages/agent/runtime/conversation';
-export { ToolViewCard } from './pages/agent/components/tool/toolviews/ToolViewCard';
-export { i18n } from './i18n';
-export { CatalogPreview } from './catalog-preview';
-export { Footer } from './components/footer';
-export { DesktopSettings } from './desktop/DesktopSettings';
-export { default as DesktopPage } from './pages/desktop';
-export { McpRequestsWidget, McpSessionsWidget } from './components/desktop';
-export { FooterSettings } from './desktop/FooterSettings';
-export { KeyboardHelp } from './desktop/KeyboardHelp';
-export { saveFooter, useFooterChanged } from './desktop/footer';
-export { saveDesktop, useDesktopChanged } from './desktop/wallpaper';
+export { TopBar, type TopBarProps } from './components/TopBar';
+export { Dock, type DockProps } from './components/Dock';
+export { MarkdownEditor } from './components/markdown-editor';
+export { i18n } from './service/i18n';
+export { WallpaperSetting } from './components/wallpaper/WallpaperSetting';
+export { DockSettings } from './components/Dock/DockSettings';
+export { KeyboardHelp } from './components/KeyboardHelp';
+export { saveFooter, useFooterChanged } from './components/Dock/footer';
+export { saveDesktop, useDesktopChanged } from './components/wallpaper/wallpaper';
 export { useContainerNavigate as useDeskNavigate } from './containers/session';
-export * from './components/base-detail';
 export {
   UploadProgressDialog, useUploadFiles, compressImage, defaultUploadFilename, isUploadableImage, uploadFiles,
   type UploadDialogState, type UploadProgressDialogProps, type UploadedFile, type UploadOptions, type UploadPhase,

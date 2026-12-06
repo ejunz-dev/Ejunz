@@ -1,0 +1,143 @@
+.wallpaper-setting__h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 12px;
+  font-family: "Geist", "Geist Variable", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #7d7d7d;
+}
+
+.wallpaper-setting__h3:first-child { margin-top: 4px; }
+.wallpaper-setting__h3::after { content: ""; flex: 1; border-top: 1px solid #242424; }
+
+.wallpaper-setting__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+}
+
+.wallpaper-setting__tile,
+.wallpaper-setting__more {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid #242424;
+  border-radius: 6px;
+  background: #0a0a0a;
+  padding: 0;
+  cursor: pointer;
+}
+
+.wallpaper-setting__tile > span,
+.wallpaper-setting__tile > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wallpaper-setting__tile:hover,
+.wallpaper-setting__more:hover { border-color: #555; }
+.wallpaper-setting__tile[aria-pressed="true"] { border-color: #ededed; box-shadow: 0 0 0 2px rgb(237 237 237 / 70%); }
+
+.wallpaper-setting__random { background: linear-gradient(135deg, #1d2c52, #432150 50%, #1a382f); }
+.wallpaper-setting__default {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='7.5' stroke-opacity='.12'/%3E%3Cpath d='M9 11l5.5 5L9 21M16.5 21.5H23' stroke-width='2.4' stroke-opacity='.18'/%3E%3C/svg%3E") center / 22px no-repeat,
+    radial-gradient(130% 90% at 50% -10%, #171717 0%, #070707 55%, #000 100%);
+}
+.wallpaper-setting__mark {
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 25%);
+  color: #fff;
+  font-size: 18px;
+}
+
+.wallpaper-setting__spin {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 45%);
+}
+.wallpaper-setting__spin::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  border: 2px solid rgb(255 255 255 / 25%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: wallpaper-setting-spin .7s linear infinite;
+}
+@keyframes wallpaper-setting-spin { to { transform: rotate(360deg); } }
+
+.wallpaper-setting__more {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  border-color: #333;
+  color: #a1a1a1;
+  font-size: 16px;
+}
+.wallpaper-setting__more:disabled { cursor: progress; }
+
+.wallpaper-setting__actions { display: flex; gap: 8px; margin-top: 12px; }
+.wallpaper-setting__btn {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 9%);
+  color: #ededed;
+  font: 500 12.5px "Geist", system-ui, sans-serif;
+  cursor: pointer;
+}
+.wallpaper-setting__btn:hover { background: rgb(255 255 255 / 14%); }
+.wallpaper-setting__btn:disabled { opacity: .5; cursor: default; }
+
+.wallpaper-setting__note {
+  margin: 10px 0 0;
+  font-family: "Geist", system-ui, sans-serif;
+  font-size: 12px;
+  color: #7d7d7d;
+}
+.wallpaper-setting__note a { color: #a1a1a1; }
+.wallpaper-setting__warn { margin: 8px 0 0; color: #f5a524; font-size: 12px; }
+
+.wallpaper-setting__sliders { display: flex; max-width: 24rem; flex-direction: column; gap: 16px; }
+.wallpaper-setting__slider { display: flex; flex-direction: column; gap: 6px; color: #7d7d7d; font-size: 11.5px; }
+.wallpaper-setting__slider > div { display: flex; justify-content: space-between; }
+.wallpaper-setting__slider output { color: #ededed; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+.wallpaper-setting__slider input { width: 100%; accent-color: #ededed; }
+
+.wallpaper-setting__check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #a1a1a1;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+}
+.wallpaper-setting__check:hover { color: #ededed; }
+.wallpaper-setting__box { color: #7d7d7d; white-space: pre; }
+.wallpaper-setting__box b { font-weight: 400; color: #45d483; }
+.wallpaper-setting__check .is-on { color: #ededed; }
+
+

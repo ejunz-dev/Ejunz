@@ -1,6 +1,6 @@
 {
   "name": "@ejunz/ui-next",
-  "version": "0.2.15",
+  "version": "0.3.0",
   "author": "Jacka10086 <i@jacka10086.me>",
   "license": "AGPL-3.0",
   "type": "module",
@@ -53,28 +53,7 @@
       "import": "./src/registry/layout.ts",
       "default": "./src/registry/layout.ts"
     },
-    "./components/button": {
-      "types": "./src/components/button.tsx",
-      "import": "./src/components/button.tsx",
-      "default": "./src/components/button.tsx"
-    },
-    "./components/callout": {
-      "types": "./src/components/callout.tsx",
-      "import": "./src/components/callout.tsx",
-      "default": "./src/components/callout.tsx"
-    },
-    "./components/card": {
-      "types": "./src/components/card.tsx",
-      "import": "./src/components/card.tsx",
-      "default": "./src/components/card.tsx"
-    },
-    "./components/field": {
-      "types": "./src/components/field.tsx",
-      "import": "./src/components/field.tsx",
-      "default": "./src/components/field.tsx"
-    },
     "./components/theme.css": "./src/components/theme.css",
-    "./components/ui.css": "./src/components/ui.css",
     "./src/*": {
       "types": "./src/*",
       "import": "./src/*",

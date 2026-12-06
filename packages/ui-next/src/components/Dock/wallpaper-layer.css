@@ -1,0 +1,4 @@
+.desk-wallpaper__in.is-blur {
+  filter: blur(18px);
+  transform: scale(1.08);
+}

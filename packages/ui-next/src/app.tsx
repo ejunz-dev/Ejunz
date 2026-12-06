@@ -4,7 +4,7 @@ import { usePageData } from './context/page-data';
 import { defineSlot } from './registry';
 import { containerForPage } from './registry/container';
 import { SlotErrorBoundary } from './registry/error-boundary';
-import { i18n } from './i18n';
+import { i18n } from './service/i18n';
 import { store } from './registry/store';
 import { ContainerHost } from './containers/ContainerHost';
 import './components/loading.css';

@@ -1,0 +1,13 @@
+.desk-sudo-container {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  padding: 20px 24px;
+}
+
+.desk-sudo-container .uix-user-sudo__content {
+  width: min(520px, 100%);
+  margin: 0 auto;
+}
+
+.desk-plain .uix-user-sudo { min-height: 100vh; }

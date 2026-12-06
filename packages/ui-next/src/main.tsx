@@ -1,15 +1,12 @@
 /// <reference path="./vite-env.d.ts" />
 
 import './components/theme.css';
-import './components/base-detail/base-detail.css';
-import './components/ui.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as api from './api';
 import App from './app';
 import { NotificationProvider } from './components/notification';
-import { NavigationProvider } from './components/navigation/context';
 import { PageDataProvider } from './context/page-data';
 import { RouterProvider } from './context/router';
 import { initialPage, pluginsUrl } from './globals';
@@ -56,9 +53,7 @@ createRoot(document.getElementById('root')!).render(
     <PageDataProvider initial={initialPage}>
       <RouterProvider>
         <NotificationProvider>
-          <NavigationProvider>
-            <App />
-          </NavigationProvider>
+          <App />
         </NotificationProvider>
       </RouterProvider>
     </PageDataProvider>

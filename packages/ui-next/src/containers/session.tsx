@@ -3,14 +3,38 @@ import type { PageData } from '../context/page-data';
 import { usePageData } from '../context/page-data';
 import { useBuildUrl } from '../hooks/use-build-url';
 import { useRouteMap } from '../hooks/use-route-map';
-import { i18n } from '../i18n';
+import { i18n } from '../service/i18n';
 import { store } from '../registry/store';
 import type { PageEntry } from '../registry/types';
 import { loadPage, PageRedirectError } from '../desktop/load-page';
-import { requestSudo } from '../desktop/sudo';
+import { isSudoUrl, requestSudo } from '../components/sudo/sudo';
 import { desktopBus } from '../desktop/bus';
-import { desktopRoute, isActive, pageKey, readNavItems, type NavItem } from '../desktop/nav';
 import { containerSectionForPage } from '../registry/container';
+
+type NavItem = {
+  name: string;
+  displayName?: string;
+  args?: Record<string, string>;
+  prefix?: string;
+  href?: string;
+  icon?: unknown;
+};
+
+function pageKey(name: string, template: string): string {
+  if (name === 'desktop') return name;
+  const fromTemplate = typeof template === 'string' ? template.replace(/\.html$/, '') : '';
+  return fromTemplate || name;
+}
+
+function isActive(item: NavItem, page: string): boolean {
+  if (item.prefix) return page === item.name || page.startsWith(item.prefix);
+  return page === item.name;
+}
+
+function readNavItems(value: unknown): NavItem[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is NavItem => !!item && typeof item === 'object' && typeof item.name === 'string');
+}
 
 export type ContainerRect = { x: number; y: number; w: number; h: number };
 
@@ -84,9 +108,11 @@ export function pageEntry(data: PageData): PageEntry | undefined {
 function titleFor(data: PageData, items: NavItem[]): string {
   const page = pageKey(data.name, data.template);
   const section = containerSectionForPage(page, data.args.UiContext);
-  const launcher = section?.launchPage ? items.find((item) => item.name === section.launchPage) : undefined;
+  const launchPage = typeof section?.launchPage === 'string' ? section.launchPage : '';
+  const containerName = typeof section?.container === 'string' ? section.container : '';
+  const launcher = launchPage ? items.find((item) => item.name === launchPage) : undefined;
   const match = items.find((item) => isActive(item, page));
-  return i18n(launcher?.displayName || match?.displayName || match?.name || section?.container || page || data.name || 'Ejunz');
+  return i18n(launcher?.displayName || match?.displayName || match?.name || containerName || page || data.name || 'Ejunz');
 }
 
 function matches(win: ContainerWindow, item: NavItem): boolean {
@@ -98,13 +124,6 @@ function matches(win: ContainerWindow, item: NavItem): boolean {
   return win.route === item.name || isActive(item, route);
 }
 
-function isSudoUrl(value: string): boolean {
-  try {
-    return /(?:^|\/)user\/sudo\/?$/.test(new URL(value, window.location.href).pathname);
-  } catch {
-    return false;
-  }
-}
 
 export function ContainerSession({ children }: { children: ReactNode }) {
   const shell = usePageData();
@@ -290,11 +309,13 @@ export function ContainerSession({ children }: { children: ReactNode }) {
     const id = `c${++idRef.current}`;
     const z = ++zRef.current;
     const pageSection = containerSectionForPage(item.name, context);
-    const launcher = pageSection?.launchPage ? itemsRef.current.find((entry) => entry.name === pageSection.launchPage) : undefined;
+    const launchPage = typeof pageSection?.launchPage === 'string' ? pageSection.launchPage : '';
+    const containerName = typeof pageSection?.container === 'string' ? pageSection.container : '';
+    const launcher = launchPage ? itemsRef.current.find((entry) => entry.name === launchPage) : undefined;
     const win: ContainerWindow = {
       id,
       route: item.name,
-      title: i18n(launcher?.displayName || item.displayName || pageSection?.container || item.name),
+      title: i18n(launcher?.displayName || item.displayName || containerName || item.name),
       page: { ...shellRef.current, name: item.name, template: item.name, url: href },
       x: Math.min(box.w - 380, (top?.x ?? 24) + 28),
       y: Math.min(box.h - 280, (top?.y ?? 24) + 28),

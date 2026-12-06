@@ -1,4 +1,4 @@
-import { i18n } from '../../i18n';
+import { i18n } from '../../service/i18n';
 
 const IMAGE_TYPE = /^image\/(png|jpg|jpeg|gif|webp)$/i;
 const ANIMATED_IMAGE_TYPE = /^image\/gif$/i;
@@ -13,7 +13,7 @@ export function isUploadableImage(file: File): boolean {
 }
 
 function fileExtension(file: File): string {
-  return IMAGE_TYPE.exec(file.type)?.[1].toLowerCase() || 'png';
+  return IMAGE_TYPE.exec(file.type)?.[1]?.toLowerCase() || 'png';
 }
 
 function imageStem(file: File): string {
@@ -137,7 +137,7 @@ export async function uploadFiles(endpoint: string, files: File[], options: Uplo
   } = options;
   const uploaded: UploadedFile[] = [];
   for (let index = 0; index < files.length; index += 1) {
-    const file = files[index];
+    const file = files[index]!;
     const name = filename?.(file) || defaultUploadFilename(file);
     const emit = (phase: UploadPhase, loaded = 0, total = 0) => onProgress?.({
       fileIndex: index + 1,

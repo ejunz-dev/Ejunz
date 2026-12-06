@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { useBuildUrl } from '../../hooks/use-build-url';
-import { i18n } from '../../i18n';
+import { i18n } from '../../service/i18n';
 import Notification from '../notification';
 import UploadProgressDialog, { type UploadDialogState } from './UploadProgressDialog';
 import {
@@ -92,7 +92,7 @@ export function useUploadFiles(options: UseUploadFilesOptions = {}): UseUploadFi
       },
     };
     show({
-      fileIndex: 1, fileCount: selected.length, filename: selected[0].name, phase: 'uploading', loaded: 0, total: 0, percent: 0,
+      fileIndex: 1, fileCount: selected.length, filename: selected[0]!.name, phase: 'uploading', loaded: 0, total: 0, percent: 0,
     });
     try {
       const uploaded = await uploadFiles(resolveEndpoint(), selected, progressOptions);

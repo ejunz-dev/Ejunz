@@ -1,14 +1,13 @@
 import { Suspense, useLayoutEffect, useRef, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
 import { PageDataProvider } from '../context/page-data';
-import { i18n } from '../i18n';
+import { i18n } from '../service/i18n';
 import { store } from '../registry/store';
 import { containerForPage } from '../registry/container';
-import SudoContainer from './SudoContainer';
+import SudoContainer from '../components/sudo/SudoContainer';
 import { useCompact } from '../desktop/compact';
-import { useDocumentTheme } from '../desktop/useDocumentTheme';
+import { useDocumentTheme } from '../service/useDocumentTheme';
 import { boxOf, effectsReady, playFx } from '../desktop/fx';
-import { pageKey } from '../desktop/nav';
-import { cancelSudoRequests } from '../desktop/sudo';
+import { cancelSudoRequests } from '../components/sudo/sudo';
 import { ContainerPageNavigation, pageEntry, useContainerSession, type ContainerRect, type ContainerWindow } from './session';
 import './container.css';
 
@@ -34,7 +33,9 @@ export function ContainerFrame({ win }: { win: ContainerWindow }) {
   const session = useContainerSession();
   const compact = useCompact();
   const theme = useDocumentTheme();
-  const page = pageKey(win.page.name, win.page.template);
+  const page = win.page.name === 'desktop'
+    ? 'desktop'
+    : (typeof win.page.template === 'string' ? win.page.template.replace(/\.html$/, '') : '') || win.page.name;
   const isSudoContainer = win.route === 'sudo_auth';
   const directSudo = isSudoContainer && win.page.args.__sudoDirect === true;
   const sudoMethod = String(win.page.args.sudoMethod || '').toLowerCase();

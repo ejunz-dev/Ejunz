@@ -1,22 +1,22 @@
 /* Settings container shares the desktop shell's black-and-white terminal palette. */
 .desk-settings {
   position: relative;
-  --uk-bg: var(--web-bg, #000);
-  --uk-surface: var(--web-card-bg, #0a0a0a);
-  --uk-hover: color-mix(in srgb, var(--web-fg, #ededed) 7%, transparent);
-  --uk-line: var(--web-border, #242424);
-  --uk-line-strong: color-mix(in srgb, var(--web-fg, #ededed) 24%, transparent);
-  --uk-fg: var(--web-fg, #ededed);
-  --uk-muted: var(--web-muted-fg, #a1a1a1);
-  --uk-faint: color-mix(in srgb, var(--web-muted-fg, #a1a1a1) 72%, transparent);
-  --uk-ok: var(--web-positive, #45d483);
-  --uk-accent: var(--web-link, #52a8ff);
+  --settings-bg: var(--web-bg, #000);
+  --settings-surface: var(--web-card-bg, #0a0a0a);
+  --settings-hover: color-mix(in srgb, var(--web-fg, #ededed) 7%, transparent);
+  --settings-line: var(--web-border, #242424);
+  --settings-line-strong: color-mix(in srgb, var(--web-fg, #ededed) 24%, transparent);
+  --settings-fg: var(--web-fg, #ededed);
+  --settings-muted: var(--web-muted-fg, #a1a1a1);
+  --settings-faint: color-mix(in srgb, var(--web-muted-fg, #a1a1a1) 72%, transparent);
+  --settings-ok: var(--web-positive, #45d483);
+  --settings-accent: var(--web-link, #52a8ff);
   display: flex;
   height: 100%;
   min-height: 0;
   flex-direction: column;
-  background: var(--uk-bg);
-  color: var(--uk-fg);
+  background: var(--settings-bg);
+  color: var(--settings-fg);
   font: 13px/1.5 "Geist", "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -29,15 +29,15 @@
   flex: 0 0 192px;
   flex-direction: column;
   overflow-y: auto;
-  border-right: 1px solid var(--uk-line);
-  background: var(--uk-surface);
+  border-right: 1px solid var(--settings-line);
+  background: var(--settings-surface);
   padding: 8px;
 }
 .desk-settings:not(.desk-settings--wide) .desk-settings__tabs {
   flex-direction: row;
   overflow-x: auto;
   overflow-y: hidden;
-  border-bottom: 1px solid var(--uk-line);
+  border-bottom: 1px solid var(--settings-line);
   padding: 8px;
   scrollbar-width: none;
 }
@@ -45,7 +45,7 @@
 .desk-settings.desk-settings--section-nav .desk-settings__tabs {
   border-bottom: 0;
 }
-.desk-settings--wide .desk-settings__tabs { border-right: 1px solid var(--uk-line); }
+.desk-settings--wide .desk-settings__tabs { border-right: 1px solid var(--settings-line); }
 .desk-settings:not(.desk-settings--wide).desk-settings--section-nav .desk-settings__body { flex-direction: column; }
 .desk-settings:not(.desk-settings--wide).desk-settings--section-nav .desk-settings__tabs { width: 100%; }
 .desk-settings__tab {
@@ -55,16 +55,16 @@
   height: 32px;
   border: 0;
   background: transparent;
-  color: var(--uk-muted);
+  color: var(--settings-muted);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
 }
 .desk-settings--wide .desk-settings__tab { gap: 10px; width: 100%; border-radius: 6px; padding: 0 10px; text-align: left; }
-.desk-settings:not(.desk-settings--wide) .desk-settings__tab { gap: 8px; border: 1px solid var(--uk-line); border-radius: 999px; padding: 0 12px; }
-.desk-settings__tab:hover { color: var(--uk-fg); background: var(--uk-hover); }
-.desk-settings--wide .desk-settings__tab[aria-current="page"] { background: var(--uk-hover); color: var(--uk-fg); }
-.desk-settings:not(.desk-settings--wide) .desk-settings__tab[aria-current="page"] { border-color: var(--uk-fg); background: var(--uk-fg); color: var(--uk-bg); }
+.desk-settings:not(.desk-settings--wide) .desk-settings__tab { gap: 8px; border: 1px solid var(--settings-line); border-radius: 999px; padding: 0 12px; }
+.desk-settings__tab:hover { color: var(--settings-fg); background: var(--settings-hover); }
+.desk-settings--wide .desk-settings__tab[aria-current="page"] { background: var(--settings-hover); color: var(--settings-fg); }
+.desk-settings:not(.desk-settings--wide) .desk-settings__tab[aria-current="page"] { border-color: var(--settings-fg); background: var(--settings-fg); color: var(--settings-bg); }
 .desk-settings__item {
   display: flex;
   align-items: center;
@@ -76,34 +76,34 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--uk-muted);
+  color: var(--settings-muted);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 .desk-settings__item:hover,
-.desk-settings__item.is-active { background: var(--uk-hover); color: var(--uk-fg); }
+.desk-settings__item.is-active { background: var(--settings-hover); color: var(--settings-fg); }
 .desk-settings__icon { display: block; width: 16px; height: 16px; flex: none; color: currentColor; opacity: .82; }
 .desk-settings__item-leading { display: flex; min-width: 0; flex: 1; align-items: center; gap: 10px; }
 .desk-settings__section-items { display: flex; flex-direction: column; padding: 10px 24px 24px; }
 .desk-settings__section-items > .desk-settings__status { padding: 12px 0; }
 .desk-settings__section-items .desk-settings__item {
   min-height: 54px;
-  border-bottom: 1px solid var(--uk-line);
+  border-bottom: 1px solid var(--settings-line);
   border-radius: 0;
   padding: 9px 8px;
 }
-.desk-settings__section-items .desk-settings__item:hover { background: var(--uk-hover); }
+.desk-settings__section-items .desk-settings__item:hover { background: var(--settings-hover); }
 .desk-settings__item-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
-.desk-settings__item-copy small { color: var(--uk-faint); font: 12px/1.4 "Geist", "Geist Variable", system-ui, sans-serif; }
-.desk-settings__item-trailing { display: flex; align-items: center; color: var(--uk-faint); }
+.desk-settings__item-copy small { color: var(--settings-faint); font: 12px/1.4 "Geist", "Geist Variable", system-ui, sans-serif; }
+.desk-settings__item-trailing { display: flex; align-items: center; color: var(--settings-faint); }
 .desk-settings__section-items .desk-settings__dot { margin-left: 0; }
 .desk-settings__dot { width: 6px; height: 6px; flex: none; margin-left: auto; border-radius: 50%; background: #f5a524; }
 .desk-settings:not(.desk-settings--wide) .desk-settings__dot { margin-left: 2px; }
 .desk-settings__panes { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .desk-settings__section-head { padding: 20px 24px 0; }
-.desk-settings__section-head h2 { margin: 0; color: var(--uk-fg); font: 600 17px/1.3 "Geist", "Geist Variable", system-ui, sans-serif; letter-spacing: -.02em; }
-.desk-settings__section-head p { margin: 4px 0 0; color: var(--uk-faint); font: 12.5px/1.5 "Geist", "Geist Variable", system-ui, sans-serif; }
+.desk-settings__section-head h2 { margin: 0; color: var(--settings-fg); font: 600 17px/1.3 "Geist", "Geist Variable", system-ui, sans-serif; letter-spacing: -.02em; }
+.desk-settings__section-head p { margin: 4px 0 0; color: var(--settings-faint); font: 12.5px/1.5 "Geist", "Geist Variable", system-ui, sans-serif; }
 .desk-settings__section-head--list,
 .desk-settings__section-head--detail { display: block; }
 .desk-settings__history-layout { display: flex; max-width: 100%; min-width: 0; align-items: center; justify-content: flex-start; gap: 10px; }
@@ -113,9 +113,9 @@
   align-items: center;
   gap: 2px;
   overflow: hidden;
-  border: 1px solid var(--uk-line);
+  border: 1px solid var(--settings-line);
   border-radius: 8px;
-  background: var(--uk-surface);
+  background: var(--settings-surface);
   padding: 3px;
 }
 .desk-settings__history-title { min-width: 0; flex: 0 1 auto; text-align: left; }
@@ -131,60 +131,60 @@
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: var(--uk-muted);
+  color: var(--settings-muted);
   padding: 0;
   cursor: pointer;
 }
-.desk-settings__history-button:hover:not(:disabled) { background: var(--uk-hover); color: var(--uk-fg); }
+.desk-settings__history-button:hover:not(:disabled) { background: var(--settings-hover); color: var(--settings-fg); }
 .desk-settings__history-button:disabled { opacity: .38; cursor: default; }
 .desk-settings__history-button:focus-visible,
-.desk-settings__section-items .desk-settings__item:focus-visible { outline: 2px solid var(--uk-accent); outline-offset: 2px; }
-.desk-settings__panes > .uk-desk { padding: 12px 24px 24px; }
+.desk-settings__section-items .desk-settings__item:focus-visible { outline: 2px solid var(--settings-accent); outline-offset: 2px; }
+.desk-settings__panes > :is(.wallpaper-setting, .dock-settings) { padding: 12px 24px 24px; }
 .desk-settings__embed { padding: 12px 16px 24px; font: 13px "Geist", "Geist Variable", system-ui, sans-serif; }
 .desk-settings__embed [data-settings-save-control],
 .desk-settings__embed .uix-domain-group__save-settings { display: none; }
 .desk-settings__embed .uix-desktop-security,
 .desk-settings__embed .system-domain-layout { width: 100%; max-width: none; margin: 0; }
-.desk-settings__field { display: flex; flex-direction: column; gap: 6px; color: var(--uk-faint); font: 11.5px "Geist", "Geist Variable", system-ui, sans-serif; }
-.desk-settings__choice { display: flex; flex-direction: column; gap: 6px; padding: 16px 24px 24px; color: var(--uk-faint); font: 11.5px "Geist", "Geist Variable", system-ui, sans-serif; }
-.desk-settings__choice-name { color: var(--uk-faint); }
+.desk-settings__field { display: flex; flex-direction: column; gap: 6px; color: var(--settings-faint); font: 11.5px "Geist", "Geist Variable", system-ui, sans-serif; }
+.desk-settings__choice { display: flex; flex-direction: column; gap: 6px; padding: 16px 24px 24px; color: var(--settings-faint); font: 11.5px "Geist", "Geist Variable", system-ui, sans-serif; }
+.desk-settings__choice-name { color: var(--settings-faint); }
 .desk-settings__select {
   box-sizing: border-box;
   width: 100%;
   height: 32px;
   min-width: 0;
   padding: 0 10px;
-  border: 1px solid var(--uk-line-strong);
+  border: 1px solid var(--settings-line-strong);
   border-radius: 8px;
-  background: var(--uk-bg);
-  color: var(--uk-fg);
+  background: var(--settings-bg);
+  color: var(--settings-fg);
   font: 12.5px "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   outline: none;
 }
-.desk-settings__select option { background: var(--uk-surface); color: var(--uk-fg); }
-.desk-settings__select:hover { border-color: var(--uk-muted); }
+.desk-settings__select option { background: var(--settings-surface); color: var(--settings-fg); }
+.desk-settings__select:hover { border-color: var(--settings-muted); }
 .desk-settings__select:focus-visible { border-color: rgb(82 168 255 / 70%); box-shadow: 0 0 0 3px rgb(82 168 255 / 25%); }
 .desk-settings:not(.desk-settings--wide) .desk-settings__choice { padding: 12px 16px 20px; }
-.desk-settings__help { color: var(--uk-faint); font-size: 11px; }
+.desk-settings__help { color: var(--settings-faint); font-size: 11px; }
 .desk-settings__system { padding: 18px 24px 24px; font: 12.5px/1.55 "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-.desk-settings__system-group { margin: 0 0 10px; border-bottom: 1px solid var(--uk-line); }
+.desk-settings__system-group { margin: 0 0 10px; border-bottom: 1px solid var(--settings-line); }
 .desk-settings__system-group > summary {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 38px;
-  color: var(--uk-fg);
+  color: var(--settings-fg);
   font: 600 12px "Geist", "Geist Variable", system-ui, sans-serif;
   cursor: pointer;
   list-style: none;
 }
 .desk-settings__system-group > summary::-webkit-details-marker { display: none; }
-.desk-settings__system-group > summary::before { content: '›'; width: 10px; color: var(--uk-faint); font-size: 17px; transition: transform .12s ease; }
+.desk-settings__system-group > summary::before { content: '›'; width: 10px; color: var(--settings-faint); font-size: 17px; transition: transform .12s ease; }
 .desk-settings__system-group[open] > summary::before { transform: rotate(90deg); }
-.desk-settings__family-count { margin-left: auto; color: var(--uk-faint); font: 11px "Geist", "Geist Variable", system-ui, sans-serif; }
+.desk-settings__family-count { margin-left: auto; color: var(--settings-faint); font: 11px "Geist", "Geist Variable", system-ui, sans-serif; }
 .desk-settings__system-rows { padding-left: 18px; }
-.desk-settings__system-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(112px, 180px); align-items: start; gap: 8px 16px; border-bottom: 1px solid color-mix(in srgb, var(--uk-line) 65%, transparent); padding: 10px 0; }
-.desk-settings__system-row code { align-self: center; color: var(--uk-faint); font: 10px/1.4 "Geist Mono", ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.desk-settings__system-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(112px, 180px); align-items: start; gap: 8px 16px; border-bottom: 1px solid color-mix(in srgb, var(--settings-line) 65%, transparent); padding: 10px 0; }
+.desk-settings__system-row code { align-self: center; color: var(--settings-faint); font: 10px/1.4 "Geist Mono", ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .desk-settings__system-row .desk-settings__field { grid-column: 1; }
 .desk-settings__system-row input,
 .desk-settings__system-row select,
@@ -192,44 +192,44 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--uk-line-strong);
+  border: 1px solid var(--settings-line-strong);
   border-radius: 7px;
-  background: var(--uk-bg);
-  color: var(--uk-fg);
+  background: var(--settings-bg);
+  color: var(--settings-fg);
   font: 12px "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
   outline: none;
 }
 .desk-settings__system-row input,
 .desk-settings__system-row select { height: 32px; padding: 0 9px; }
-.desk-settings__system-row select option { background: var(--uk-surface); color: var(--uk-fg); }
+.desk-settings__system-row select option { background: var(--settings-surface); color: var(--settings-fg); }
 .desk-settings__system-row textarea { min-height: 96px; padding: 8px 9px; resize: vertical; }
 .desk-settings__system-row input:hover,
 .desk-settings__system-row select:hover,
-.desk-settings__system-row textarea:hover { border-color: var(--uk-muted); }
+.desk-settings__system-row textarea:hover { border-color: var(--settings-muted); }
 .desk-settings__system-row input:focus-visible,
 .desk-settings__system-row select:focus-visible,
-.desk-settings__system-row textarea:focus-visible { border-color: var(--uk-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--uk-accent) 25%, transparent); }
-.desk-settings__check { display: flex; width: fit-content; align-items: center; gap: 8px; color: var(--uk-muted); cursor: pointer; user-select: none; }
-.desk-settings__check input { width: auto; accent-color: var(--uk-accent); }
+.desk-settings__system-row textarea:focus-visible { border-color: var(--settings-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--settings-accent) 25%, transparent); }
+.desk-settings__check { display: flex; width: fit-content; align-items: center; gap: 8px; color: var(--settings-muted); cursor: pointer; user-select: none; }
+.desk-settings__check input { width: auto; accent-color: var(--settings-accent); }
 .desk-settings__about { max-width: 680px; margin: 0; padding: 16px 24px; }
-.desk-settings__about > div { display: grid; grid-template-columns: minmax(112px, .35fr) minmax(0, 1fr); gap: 8px 16px; border-top: 1px solid var(--uk-line); padding: 12px 0; }
-.desk-settings__about dt { color: var(--uk-muted); font: 12.5px "Geist", "Geist Variable", system-ui, sans-serif; }
-.desk-settings__about dd { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--uk-faint); font: 12.5px "Geist", "Geist Variable", system-ui, sans-serif; }
+.desk-settings__about > div { display: grid; grid-template-columns: minmax(112px, .35fr) minmax(0, 1fr); gap: 8px 16px; border-top: 1px solid var(--settings-line); padding: 12px 0; }
+.desk-settings__about dt { color: var(--settings-muted); font: 12.5px "Geist", "Geist Variable", system-ui, sans-serif; }
+.desk-settings__about dd { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--settings-faint); font: 12.5px "Geist", "Geist Variable", system-ui, sans-serif; }
 .desk-settings__theme { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 24px; }
-.desk-settings__theme button { display: flex; align-items: center; gap: 9px; border: 1px solid var(--uk-line); border-radius: 6px; background: var(--uk-surface); color: var(--uk-muted); padding: 8px 10px; cursor: pointer; font: 12.5px "Geist", "Geist Variable", system-ui, sans-serif; }
-.desk-settings__theme button.is-active { border-color: var(--uk-fg); background: var(--uk-fg); color: var(--uk-bg); }
-.desk-settings__theme-swatch { width: 30px; height: 20px; border: 1px solid var(--uk-line); border-radius: 3px; }
+.desk-settings__theme button { display: flex; align-items: center; gap: 9px; border: 1px solid var(--settings-line); border-radius: 6px; background: var(--settings-surface); color: var(--settings-muted); padding: 8px 10px; cursor: pointer; font: 12.5px "Geist", "Geist Variable", system-ui, sans-serif; }
+.desk-settings__theme button.is-active { border-color: var(--settings-fg); background: var(--settings-fg); color: var(--settings-bg); }
+.desk-settings__theme-swatch { width: 30px; height: 20px; border: 1px solid var(--settings-line); border-radius: 3px; }
 .desk-settings__theme-swatch.theme--light { background: linear-gradient(90deg, #fff 50%, #e9edf2 50%); }
 .desk-settings__theme-swatch.theme--dark { background: linear-gradient(90deg, #0a0a0a 50%, #242424 50%); }
-.desk-settings__save { display: inline-flex; height: 28px; align-items: center; justify-content: center; border: 1px solid var(--uk-line); border-radius: 6px; background: var(--uk-hover); color: var(--uk-fg); padding: 0 10px; cursor: pointer; font: 500 12.5px "Geist", "Geist Variable", system-ui, sans-serif; white-space: nowrap; }
-.desk-settings__save:hover { background: var(--uk-line); }
+.desk-settings__save { display: inline-flex; height: 28px; align-items: center; justify-content: center; border: 1px solid var(--settings-line); border-radius: 6px; background: var(--settings-hover); color: var(--settings-fg); padding: 0 10px; cursor: pointer; font: 500 12.5px "Geist", "Geist Variable", system-ui, sans-serif; white-space: nowrap; }
+.desk-settings__save:hover { background: var(--settings-line); }
 .desk-settings__save:disabled { cursor: default; opacity: .5; }
-.desk-settings__save.is-ready { border-color: var(--uk-fg); background: var(--uk-fg); color: var(--uk-bg); }
-.desk-settings__save.is-ready:hover { background: var(--uk-fg); filter: brightness(1.08); }
-.desk-settings__footer { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--uk-line); background: var(--uk-surface); padding: 8px 12px; color: var(--uk-faint); font-size: 12px; user-select: none; }
+.desk-settings__save.is-ready { border-color: var(--settings-fg); background: var(--settings-fg); color: var(--settings-bg); }
+.desk-settings__save.is-ready:hover { background: var(--settings-fg); filter: brightness(1.08); }
+.desk-settings__footer { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--settings-line); background: var(--settings-surface); padding: 8px 12px; color: var(--settings-faint); font-size: 12px; user-select: none; }
 .desk-settings__footer p { min-width: 0; flex: 1; overflow: hidden; margin: 0; text-overflow: ellipsis; white-space: nowrap; }
 .desk-settings__footer p.is-dirty { color: #f5a524; }
-.desk-settings__status { padding: 20px 24px; color: var(--uk-faint); }
+.desk-settings__status { padding: 20px 24px; color: var(--settings-faint); }
 .desk-settings__error { margin: 16px 24px; border-left: 2px solid #ff6166; padding: 6px 10px; color: #ff6166; }
 
 @media (max-width: 600px) {
@@ -241,7 +241,7 @@
   .desk-settings__history-title h2 { font-size: 16px; }
   .desk-settings__section-head--list > p { text-align: left; }
   .desk-settings__section-items { padding: 8px 16px 20px; }
-  .desk-settings__panes > .uk-desk { padding: 10px 16px 20px; }
+  .desk-settings__panes > :is(.wallpaper-setting, .dock-settings) { padding: 10px 16px 20px; }
   .desk-settings__system { padding: 16px; }
   .desk-settings__system-row { grid-template-columns: minmax(0, 1fr); }
   .desk-settings__system-row code { grid-column: 1; }
