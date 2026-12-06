@@ -7,13 +7,29 @@ import { SlotErrorBoundary } from './registry/error-boundary';
 import { i18n } from './service/i18n';
 import { store } from './registry/store';
 import { ContainerHost } from './containers/ContainerHost';
-import './components/loading.css';
+import { Spinner } from './components/spinner';
 
 function Loading() {
   return (
-    <div className="uix-loading" role="status" aria-label={i18n('Loading...')}>
-      <span className="uix-loading__spinner" aria-hidden="true" />
-      <span className="uix-loading__text">{i18n('Loading...')}</span>
+    <div
+      role="status"
+      aria-label={i18n('Loading...')}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 100,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '1rem',
+        background: 'transparent',
+        color: 'var(--web-muted-fg)',
+        fontSize: '1rem',
+      }}
+    >
+      <Spinner size="lg" aria-hidden />
+      <span>{i18n('Loading...')}</span>
     </div>
   );
 }
