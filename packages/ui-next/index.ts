@@ -498,7 +498,7 @@ export async function apply(ctx: Context) {
             plugins: [ejunzPlugins()],
         });
         const middleware = c2k(vite.middlewares);
-        const capture = ['/@vite/', '/src/', '/node_modules/', '/@react-refresh', '/@fs', '/@id/'];
+        const capture = ['/@vite/', '/src/', '/pub/', '/node_modules/', '/@react-refresh', '/@fs', '/@id/'];
         for (const route of capture) {
             ctx.server.addCaptureRoute(route, middleware);
         }
