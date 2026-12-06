@@ -13,7 +13,7 @@ import { useCovered } from './useCovered';
 import { WallpaperLayer } from '../components/wallpaper/WallpaperLayer';
 import { ContainerFrame } from '../containers/UnitContainerFrame';
 import { useContainerSession, ContainerSession } from '../containers/session';
-import { useDocumentTheme } from '../service/useDocumentTheme';
+import { useDocumentTheme } from '../service/theme/useDocumentTheme';
 import { SudoGate } from '../components/sudo/SudoGate';
 import './desktop.css';
 import './interior.css';

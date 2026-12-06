@@ -5,7 +5,7 @@ import { store } from '../registry/store';
 import { containerForPage } from '../registry/container';
 import SudoContainer from '../components/sudo/SudoContainer';
 import { useCompact } from '../desktop/compact';
-import { useDocumentTheme } from '../service/useDocumentTheme';
+import { useDocumentTheme } from '../service/theme/useDocumentTheme';
 import { boxOf, effectsReady, playFx } from '../desktop/fx';
 import { cancelSudoRequests } from '../components/sudo/sudo';
 import { ContainerPageNavigation, pageEntry, useContainerSession, type ContainerRect, type ContainerWindow } from './session';

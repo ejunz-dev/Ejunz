@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useBuildUrl } from '../hooks/use-build-url';
 import { useContainerSession, ContainerSession } from './session';
 import { ContainerFrame } from './UnitContainerFrame';
-import { useDocumentTheme } from '../service/useDocumentTheme';
+import { useDocumentTheme } from '../service/theme/useDocumentTheme';
 
 function ContainerWorkspace() {
   const session = useContainerSession();
