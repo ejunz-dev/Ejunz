@@ -566,7 +566,7 @@ export default function ManageSetting() {
           await submitEmbeddedForm(form);
           return;
         }
-        const saveButton = root?.querySelector<HTMLButtonElement>('.desk-settings__embed .uix-domain-group__save-settings');
+        const saveButton = root?.querySelector<HTMLButtonElement>('.desk-settings__embed [data-settings-save-action]');
         if (saveButton && !saveButton.disabled) {
           saveButton.click();
           setEmbeddedDirty(false);
