@@ -2,6 +2,7 @@ import { registerPage } from '../registry/page';
 
 export function registerEjunzPages() {
   registerPage('manage_setting', () => import('./manage_setting'), { layout: 'desktop', container: 'settings' });
+  registerPage('user_login', () => import('./user_login'));
   registerPage('user_sudo', () => import('../components/sudo/UserSudo'), { container: 'sudo' });
   registerPage('user_sudo_redirect', () => import('../components/sudo/UserSudoRedirect'));
 }

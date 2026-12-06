@@ -1,0 +1,62 @@
+.uix-login {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+}
+
+.uix-login__card {
+  display: flex;
+  width: min(100%, 380px);
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 20px;
+  background: color-mix(in srgb, Canvas 94%, transparent);
+  box-shadow: 0 18px 60px color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.uix-login__card h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.uix-login__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.uix-login__fields[hidden] {
+  display: none;
+}
+
+.uix-login__field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.9rem;
+}
+
+.uix-login__remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.uix-login__error {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, #d33 35%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, #d33 10%, transparent);
+  color: #b42318;
+  overflow-wrap: anywhere;
+}
+
+.uix-login__card a {
+  color: inherit;
+  font-size: 0.9rem;
+  text-align: center;
+}
