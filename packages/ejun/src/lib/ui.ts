@@ -147,7 +147,7 @@ inject('ContainerSection', 'preferences', {
     family: 'personal_account', scope: 'personal', parent: 'personal',
     familyDisplayName: 'Account', familyOrder: 20,
     familyParentDisplayName: 'Personal', familyParentOrder: 10,
-    section: 'preferences', params: { category: 'preference' },
+    route: 'desktop_settings', section: 'preferences', params: { category: 'preference' },
     displayName: 'Preferences', order: 20,
 }, PRIV.USER_PRIV_USER_PROFILE);
 inject('ContainerSection', 'security', {

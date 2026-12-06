@@ -1,10 +1,13 @@
 import { useCallback, useState } from 'react';
 import { AutoComplete } from '../components/autocomplete';
+import { Checkbox } from '../components/checkbox';
 import { Button } from '../components/button';
 import { Glass } from '../components/glass';
+import { Input } from '../components/input';
 import { usePageData, useUiContext } from '../context/page-data';
 import { i18n } from '../service/i18n';
 import { DomainManageLayout } from './domain-manage-layout';
+import './domain_group.css';
 import { domainApiPrefix, searchDomainUsers } from './domain-management-api';
 
 interface DomainGroup {
@@ -100,12 +103,12 @@ export default function DomainGroup() {
 
   return (
     <DomainManageLayout>
-      <div>
+      <div className="domain-groups">
         {error ? <div role="alert">{error}</div> : null}
         {notice ? <div role="status">{notice}</div> : null}
-        <Glass><h2>{i18n('Groups')}</h2>
+        <Glass className="domain-panel"><h2>{i18n('Groups')}</h2>
           <div>
-            <label><span>{i18n('Group Name')}</span><input value={newName} onChange={(event) => setNewName(event.target.value)} /></label>
+            <label><span>{i18n('Group Name')}</span><Input value={newName} onValueChange={setNewName} /></label>
             <div>
               <AutoComplete
                 label={i18n('Users')}
@@ -124,7 +127,7 @@ export default function DomainGroup() {
               <tbody>
                 {groups.map((group) => (
                   <tr key={group.name}>
-                    <td><input type="checkbox" checked={selected.includes(group.name)} onChange={() => setSelected((current) => current.includes(group.name) ? current.filter((name) => name !== group.name) : [...current, group.name])} /></td>
+                    <td><Checkbox checked={selected.includes(group.name)} onCheckedChange={() => setSelected((current) => current.includes(group.name) ? current.filter((name) => name !== group.name) : [...current, group.name])} /></td>
                     <td>{group.name}</td>
                     <td>
                       <AutoComplete
@@ -142,7 +145,7 @@ export default function DomainGroup() {
             </table>
           </div>
           <div>
-            <Button disabled={busy || !selected.length} onClick={() => { void deleteGroups(); }}>{i18n('Remove Selected Group')}</Button>
+            <Button destructive disabled={busy || !selected.length} onClick={() => { void deleteGroups(); }}>{i18n('Remove Selected Group')}</Button>
             <Button variant="filled" data-settings-save-action disabled={busy} onClick={() => { void saveGroups(); }}>{i18n('Save All Changes')}</Button>
           </div>
         </Glass>

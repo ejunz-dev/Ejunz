@@ -1,11 +1,14 @@
 import { useCallback, useMemo, useState } from 'react';
 import { AutoComplete } from '../components/autocomplete';
+import { Checkbox } from '../components/checkbox';
 import { Button } from '../components/button';
 import { Glass } from '../components/glass';
+import { Select } from '../components/select';
 import { usePageData, useUiContext, useUserContext } from '../context/page-data';
 import { i18n } from '../service/i18n';
 import { DomainManageLayout } from './domain-manage-layout';
 import { searchDomainUsers } from './domain-management-api';
+import './domain_user.css';
 
 interface User {
   _id: number;
@@ -43,9 +46,9 @@ export default function DomainUser() {
 
   return (
     <DomainManageLayout>
-      <div>
+      <div className="domain-users">
         {error ? <div role="alert">{error}</div> : null}
-        <Glass><h2>{i18n('Users')}</h2>
+        <Glass className="domain-panel"><h2>{i18n('Users')}</h2>
           <form method="post" action={window.location.href}>
             <input type="hidden" name="operation" value="set_users" />
             <input type="hidden" name="role" value={assignRole} />
@@ -63,9 +66,7 @@ export default function DomainUser() {
             </div>
             <label>
               <span>{i18n('Role')}</span>
-              <select value={assignRole} onChange={(event) => setAssignRole(event.target.value)}>
-                {roleNames.map((role) => <option key={role} value={role}>{role}</option>)}
-              </select>
+              <Select value={assignRole} onValueChange={setAssignRole} items={roleNames.map((role) => ({ value: role, label: role }))} />
             </label>
             {canForceJoin ? <span>{i18n('Added users will be joined to this domain.')}</span> : null}
             <Button type="submit" variant="filled" disabled={!parsedNewUids.length}>{i18n('Add User')}</Button>
@@ -90,7 +91,7 @@ export default function DomainUser() {
                       const isSelf = Number(member._id) === Number(currentUser._id);
                       return (
                         <tr key={member._id}>
-                          <td><input type="checkbox" name="uids" value={member._id} checked={selected.includes(Number(member._id))} disabled={isSelf} onChange={() => toggle(Number(member._id))} /></td>
+                          <td><Checkbox name="uids" value={member._id} checked={selected.includes(Number(member._id))} disabled={isSelf} onCheckedChange={() => toggle(Number(member._id))} /></td>
                           <td>{member._id}</td>
                           <td>{member.uname || `#${member._id}`}</td>
                           <td>{member.role || role}</td>
@@ -103,11 +104,9 @@ export default function DomainUser() {
               </table>
             </div>
             <div>
-              <select name="role" value={assignRole} onChange={(event) => setAssignRole(event.target.value)} aria-label={i18n('Role')}>
-                {roleNames.map((role) => <option key={role} value={role}>{role}</option>)}
-              </select>
-              <button type="submit" name="operation" value="set_users">{i18n('Set Roles for Selected User')}</button>
-              <button type="submit" name="operation" value="kick">{i18n('Remove Selected User')}</button>
+              <Select name="role" value={assignRole} onValueChange={setAssignRole} aria-label={i18n('Role')} items={roleNames.map((role) => ({ value: role, label: role }))} />
+              <Button type="submit" name="operation" value="set_users">{i18n('Set Roles for Selected User')}</Button>
+              <Button type="submit" name="operation" value="kick" destructive>{i18n('Remove Selected User')}</Button>
             </div>
           </form>
         </Glass>

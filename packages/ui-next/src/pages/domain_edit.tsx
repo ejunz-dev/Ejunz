@@ -1,9 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Button } from '../components/button';
+import { Checkbox } from '../components/checkbox';
 import { Glass } from '../components/glass';
+import { Input } from '../components/input';
+import { RadioGroup } from '../components/radio-group';
+import { Select } from '../components/select';
 import { usePageData } from '../context/page-data';
 import { i18n } from '../service/i18n';
 import { DomainManageLayout } from './domain-manage-layout';
+import './domain_edit.css';
 
 const FLAG_HIDDEN = 1;
 const FLAG_DISABLED = 2;
@@ -65,7 +70,7 @@ function EditSetting({ setting, current }: { setting: Setting; current: Record<s
   if (setting.type === 'boolean') {
     return (
       <div>
-        <label><input type="checkbox" name={setting.key} value="on" defaultChecked={Boolean(value)} disabled={disabled} />{label}</label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}><Checkbox name={setting.key} value="on" defaultChecked={Boolean(value)} disabled={disabled} /><span>{label}</span></label>
         {help}
         {!disabled ? <input type="hidden" name={`booleanKeys.${setting.key}`} value="true" /> : null}
       </div>
@@ -77,16 +82,20 @@ function EditSetting({ setting, current }: { setting: Setting; current: Record<s
       return (
         <label>
           <span>{label}</span>
-          <select name={setting.key} defaultValue={displayed} disabled={disabled}>
-            {options.map(([option, text]) => <option key={option} value={option}>{i18n(text)}</option>)}
-          </select>{help}
+          <Select name={setting.key} defaultValue={displayed} disabled={disabled} items={options.map(([option, text]) => ({ value: option, label: i18n(text) }))} />{help}
         </label>
       );
     }
     return (
       <fieldset disabled={disabled}>
         <legend>{label}</legend>
-        {options.map(([option, text]) => <label key={option}><input type="radio" name={setting.key} value={option} defaultChecked={displayed === option} />{i18n(text)}</label>)}
+        <RadioGroup
+          name={setting.key}
+          defaultValue={displayed}
+          disabled={disabled}
+          orientation="horizontal"
+          items={options.map(([option, text]) => ({ value: option, label: <>{setting.type === 'image_radio' && /^(\/|https?:)/.test(option) ? <img src={option} alt="" width="40" height="40" /> : null}{i18n(text)}</> }))}
+        />
         {help}
       </fieldset>
     );
@@ -104,7 +113,7 @@ function EditSetting({ setting, current }: { setting: Setting; current: Record<s
   return (
     <label>
       <span>{label}</span>
-      <input name={setting.key} type={inputType} step={setting.type === 'float' ? 'any' : undefined} defaultValue={displayed} disabled={disabled} placeholder={secret ? i18n('(Not changed)') : undefined} />
+      <Input name={setting.key} type={inputType} step={setting.type === 'float' ? 'any' : undefined} defaultValue={displayed} disabled={disabled} placeholder={secret ? i18n('(Not changed)') : undefined} />
       {help}
     </label>
   );
@@ -122,11 +131,11 @@ export default function DomainEdit() {
   }
   return (
     <DomainManageLayout>
-      <div>
+      <div className="domain-settings">
         <h1>{i18n('Edit Domain')}</h1>
         <form method="post" action={window.location.href} data-settings-save-form>
           {[...families.entries()].map(([family, values]) => (
-            <Glass key={family}><h2>{i18n(family)}</h2>
+            <Glass key={family} className="domain-panel"><h2>{i18n(family)}</h2>
               <div>
                 {values.map((setting) => <EditSetting key={setting.key} setting={setting} current={current} />)}
               </div>

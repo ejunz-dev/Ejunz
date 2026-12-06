@@ -10,6 +10,7 @@ import { Notification } from '../components/notification';
 import { usePageData, useUserContext } from '../context/page-data';
 import { useBuildUrl } from '../hooks/use-build-url';
 import { i18n } from '../service/i18n';
+import './desktop_security.css';
 
 interface Geoip {
   display?: string;
@@ -171,7 +172,7 @@ function TfaDialog({ uname, url, onClose }: { uname: string; url: string; onClos
   }
 
   return (
-    <Modal
+    <Modal className="security-modal"
       title={i18n('Two Factor Authentication')}
       defaultOpen
       onOpenChange={(open) => { if (!open) onClose(); }}
@@ -184,19 +185,19 @@ function TfaDialog({ uname, url, onClose }: { uname: string; url: string; onClos
         </>
       )}
     >
-      <form ref={formRef} onSubmit={(event) => void submit(event)}>
+      <form ref={formRef} className="security-dialog-form" onSubmit={(event) => void submit(event)}>
         <p>{i18n('Please use your two factor authentication app to scan the qrcode below:')}</p>
         <div>
           <canvas ref={canvasRef} />
         </div>
-        <button type="button" onClick={() => setRevealed(true)}>
+        <Button type="button" size="sm" onClick={() => setRevealed(true)}>
           {revealed ? secret : i18n('Click to show secret')}
-        </button>
+        </Button>
         <label>
           <span>{i18n('6-Digit Code')}</span>
           <Input name="tfa_code" value={code} onValueChange={setCode} autoComplete="one-time-code" inputMode="numeric" autoFocus />
         </label>
-        {error ? <div role="alert">{error}</div> : null}
+        {error ? <div className="security-notice security-notice--error" role="alert">{error}</div> : null}
       </form>
     </Modal>
   );
@@ -229,7 +230,7 @@ function AuthnNameDialog({
   }
 
   return (
-    <Modal
+    <Modal className="security-modal"
       title={i18n('Add Authenticator')}
       defaultOpen
       onOpenChange={(open) => { if (!open) onClose(); }}
@@ -242,12 +243,12 @@ function AuthnNameDialog({
         </>
       )}
     >
-      <form ref={formRef} onSubmit={(event) => void submit(event)}>
+      <form ref={formRef} className="security-dialog-form" onSubmit={(event) => void submit(event)}>
         <label>
           <span>{i18n('Name')}</span>
           <Input name="webauthn_name" value={name} onValueChange={setName} autoComplete="off" autoFocus />
         </label>
-        {error ? <div role="alert">{error}</div> : null}
+        {error ? <div className="security-notice security-notice--error" role="alert">{error}</div> : null}
       </form>
     </Modal>
   );
@@ -273,13 +274,12 @@ function ChooseAuthDialog({ onClose, onPickTfa, onPickAuthn }: ChooseAuthDialogP
   }, [webAuthnSupported]);
 
   return (
-    <Modal title={i18n('Choose Authenticator Type')} defaultOpen onOpenChange={(open) => { if (!open) onClose(); }}>
-      <ul>
+    <Modal className="security-modal" title={i18n('Choose Authenticator Type')} defaultOpen onOpenChange={(open) => { if (!open) onClose(); }}>
+      <ul className="security-option-list">
         <li>
-          <button type="button" onClick={onPickTfa}>
-            <span><Glyph kind="phone" /></span>
-            <span>{i18n('Two Factor Authentication')}</span>
-          </button>
+          <Button className="security-option" type="button" onClick={onPickTfa}>
+            <Glyph kind="phone" /> {i18n('Two Factor Authentication')}
+          </Button>
         </li>
         {!webAuthnSupported ? (
           <li>
@@ -296,10 +296,9 @@ function ChooseAuthDialog({ onClose, onPickTfa, onPickAuthn }: ChooseAuthDialogP
           <>
             <li>
               {platformAvailable ? (
-                <button type="button" onClick={() => onPickAuthn('platform')}>
-                  <span><Glyph kind="shield" /></span>
-                  <span>{i18n('Your Device')}</span>
-                </button>
+                <Button className="security-option" type="button" onClick={() => onPickAuthn('platform')}>
+                  <Glyph kind="shield" /> {i18n('Your Device')}
+                </Button>
               ) : (
                 <span>
                   <span><Glyph kind="shield" /></span>
@@ -308,10 +307,9 @@ function ChooseAuthDialog({ onClose, onPickTfa, onPickAuthn }: ChooseAuthDialogP
               )}
             </li>
             <li>
-              <button type="button" onClick={() => onPickAuthn('cross-platform')}>
-                <span><Glyph kind="key" /></span>
-                <span>{i18n('Multi Platform Authenticator')}</span>
-              </button>
+              <Button className="security-option" type="button" onClick={() => onPickAuthn('cross-platform')}>
+                <Glyph kind="key" /> {i18n('Multi Platform Authenticator')}
+              </Button>
             </li>
           </>
         )}
@@ -325,7 +323,7 @@ function AuthenticatorList({ authenticators, url }: { authenticators: Authentica
     return <p>{i18n('No authenticators have been added yet.')}</p>;
   }
   return (
-    <ul>
+    <ul className="security-list">
       {authenticators.map((authenticator) => (
         <li key={authenticator.credentialID}>
           <span>
@@ -423,16 +421,17 @@ export default function DesktopSecurity() {
   }
 
   return (
-    <div>
-      {hasLocalMail ? (
-        <div role="alert">{i18n("You haven't set an email.")}</div>
-      ) : null}
-
-      {error ? <div role="alert">{error}</div> : null}
-
-      <div>
-        <Glass><h2>{i18n('Change Email')}</h2>
-          <form method="post" action={url} onSubmit={(event) => void changeMail(event)}>
+    <main className="security-page">
+      <header className="security-page__heading">
+        <p>{i18n('Account')}</p>
+        <h1>{i18n('Security')}</h1>
+        <span>{i18n('Manage your password, authenticators, and active sessions.')}</span>
+      </header>
+      {hasLocalMail ? <div className="security-notice security-notice--warning" role="status">{i18n("You haven't set an email.")}</div> : null}
+      {error ? <div className="security-notice security-notice--error" role="alert">{error}</div> : null}
+      <div className="security-page__grid">
+        <Glass className="security-panel"><h2>{i18n('Change Email')}</h2>
+          <form className="security-form" method="post" action={url} onSubmit={(event) => void changeMail(event)}>
             <label>
               <span>{currentPasswordLabel}</span>
               <Input type="password" name="password" required autoComplete="current-password" />
@@ -453,8 +452,8 @@ export default function DesktopSecurity() {
           </form>
         </Glass>
 
-        <Glass><h2>{i18n('Change Password')}</h2>
-          <form method="post" action={url}>
+        <Glass className="security-panel"><h2>{i18n('Change Password')}</h2>
+          <form className="security-form" method="post" action={url}>
             <input type="hidden" name="operation" value="change_password" />
             <label>
               <span>{currentPasswordLabel}</span>
@@ -475,14 +474,14 @@ export default function DesktopSecurity() {
         </Glass>
       </div>
 
-      <Glass><h2>{i18n('Authenticators')}</h2>
-        <div>
+      <Glass className="security-panel"><h2>{i18n('Authenticators')}</h2>
+        <div className="security-panel__actions">
           <Button variant="filled" onClick={() => setDialog({ kind: 'choose' })} disabled={busy}>
             ＋ {i18n('Add Authenticator')}
           </Button>
         </div>
 
-        <ul>
+        <ul className="security-list">
           {user.tfa ? (
             <li>
               <span><Glyph kind="phone" /></span>
@@ -506,8 +505,8 @@ export default function DesktopSecurity() {
         ) : null}
       </Glass>
 
-      <Glass><h2>{i18n('Active Sessions')}</h2>
-        <ul>
+      <Glass className="security-panel"><h2>{i18n('Active Sessions')}</h2>
+        <ul className="security-list">
           {sessions.map((session) => {
             const ua = describeUserAgent(session);
             const location = session.updateGeoip?.display || session.updateIp || '';
@@ -541,7 +540,7 @@ export default function DesktopSecurity() {
         {!sessions.length ? <p>{i18n('No active sessions.')}</p> : null}
 
         <div>
-          <form method="post" action={url}>
+          <form className="security-session-actions" method="post" action={url}>
             <input type="hidden" name="operation" value="delete_all_tokens" />
             <Button type="submit" variant="filled">{i18n('Logout All Sessions')}</Button>
           </form>
@@ -569,6 +568,6 @@ export default function DesktopSecurity() {
       {dialog?.kind === 'authn' ? (
         <AuthnNameDialog credential={dialog.credential} url={url} onClose={closeDialog} />
       ) : null}
-    </div>
+    </main>
   );
 }

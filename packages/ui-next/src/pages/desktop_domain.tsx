@@ -4,6 +4,7 @@ import { Glass } from '../components/glass';
 import { usePageData, useUserContext } from '../context/page-data';
 import { useBuildUrl } from '../hooks/use-build-url';
 import { i18n } from '../service/i18n';
+import './desktop_domain.css';
 
 interface Domain {
   _id: string;
@@ -50,14 +51,17 @@ export default function DesktopDomain() {
   }
 
   return (
-    <div>
-      <Glass><h2>{i18n('My Domains')}</h2>
-        <div>
+    <main className="domain-switcher">
+      <header className="domain-switcher__heading">
+        <div><p>{i18n('Your workspaces')}</p><h1>{i18n('My Domains')}</h1></div>
+        <div className="domain-switcher__tools">
           {args.canCreate ? <Button variant="filled" onClick={() => window.location.assign(buildUrl('desktop_domain_create'))}>＋ {i18n('Create Domain')}</Button> : null}
           {args.canJoin ? <Button onClick={() => window.location.assign(buildUrl('domain_join'))}>＋ {i18n('Join Domain')}</Button> : null}
-          <a href={buildUrl('wiki_help', {}, { anchor: 'domain' })}>ⓘ {i18n("What's domain?")}</a>
         </div>
-        <div>
+      </header>
+      <Glass className="domain-switcher__panel">
+        <a className="domain-switcher__help" href={buildUrl('wiki_help', {}, { anchor: 'domain' })}>ⓘ {i18n("What's domain?")}</a>
+        <div className="domain-switcher__table-wrap">
           <table>
             <thead>
               <tr>
@@ -77,13 +81,15 @@ export default function DesktopDomain() {
                   <tr key={id}>
                     <td><img src={domain.avatarUrl || '/img/team_avatar.png'} alt="" width="32" height="32" /></td>
                     <td>
-                      <button
+                      <Button
                         type="button"
+                        size="sm"
+                        variant={pinned ? 'filled' : 'glass'}
                         aria-label={pinned ? i18n('Unpin') : i18n('Pin')}
                         title={pinned ? i18n('Unpin') : i18n('Pin')}
                         disabled={busy === id}
                         onClick={() => void submitOperation(id, pinned ? 'unstar' : 'star')}
-                      >★</button>
+                      >★</Button>
                       <span>{domain.name || id} <span>({id})</span></span>
                     </td>
                     <td>{roles[id] || 'default'}</td>
@@ -91,7 +97,7 @@ export default function DesktopDomain() {
                       <a href={visitHref}>{i18n('Visit')}</a>
                       {canManage[id] ? <><span aria-hidden> · </span><a href={manageHref}>{i18n('Manage')}</a></> : null}
                       {id !== 'system' && String(domain.owner) !== String(user._id) ? (
-                        <><span aria-hidden> · </span><button type="button" disabled={busy === id} onClick={() => void submitOperation(id, 'leave')}>{i18n('Leave')}</button></>
+                        <><span aria-hidden> · </span><Button size="sm" type="button" disabled={busy === id} onClick={() => void submitOperation(id, 'leave')}>{i18n('Leave')}</Button></>
                       ) : null}
                     </td>
                   </tr>
@@ -102,6 +108,6 @@ export default function DesktopDomain() {
           </table>
         </div>
       </Glass>
-    </div>
+    </main>
   );
 }

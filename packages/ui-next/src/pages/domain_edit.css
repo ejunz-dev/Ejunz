@@ -1,0 +1,21 @@
+.domain-admin .domain-settings { display: grid; gap: 1.25rem; min-width: 0; color: var(--lg-foreground); font: 400 14px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.domain-admin .domain-settings > h1 { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.035em; }
+.domain-admin .domain-settings > form { display: grid; gap: 1rem; }
+.domain-admin .domain-settings .domain-panel { display: grid; gap: 1.15rem; min-width: 0; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--lg-edge); border-radius: 20px; background: var(--lg-surface); box-shadow: 0 10px 30px var(--lg-shadow); }
+.domain-admin .domain-settings .domain-panel > h2 { margin: 0; padding-bottom: 0.7rem; border-bottom: 1px solid var(--lg-separator); font-size: 1rem; font-weight: 650; }
+.domain-admin .domain-settings .domain-panel > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.1rem; }
+.domain-admin .domain-settings label { display: grid; align-content: start; gap: 0.45rem; min-width: 0; }
+.domain-admin .domain-settings label > span:first-child,
+.domain-admin .domain-settings legend { color: var(--lg-muted); font-size: 0.82rem; font-weight: 550; }
+.domain-admin .domain-settings label > span:last-child:not(:first-child) { color: var(--lg-muted); font-size: 0.78rem; line-height: 1.45; }
+.domain-admin .domain-settings fieldset { display: grid; align-content: start; gap: 0.65rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.domain-admin .domain-settings fieldset .lg-radio-group { margin-top: 0.25rem; }
+.domain-admin .domain-settings fieldset img { display: block; border-radius: 8px; object-fit: cover; }
+.domain-admin .domain-settings label > select[multiple] { min-height: 11rem; padding: 0.35rem; border: 1px solid var(--lg-edge); border-radius: 12px; background: var(--lg-glass); color: var(--lg-foreground); font: inherit; }
+.domain-admin .domain-settings textarea { box-sizing: border-box; width: 100%; min-height: 8rem; padding: 0.75rem; border: 1px solid var(--lg-edge); border-radius: 12px; background: var(--lg-glass); color: var(--lg-foreground); font: 400 0.9rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+.domain-admin .domain-settings [data-settings-save-control] { display: flex; justify-content: flex-end; }
+.domain-admin .domain-settings [data-settings-save-control] button { min-width: 10rem; }
+@media (max-width: 720px) {
+  .domain-admin .domain-settings .domain-panel { border-radius: 15px; }
+  .domain-admin .domain-settings .domain-panel > div { grid-template-columns: minmax(0, 1fr); }
+}

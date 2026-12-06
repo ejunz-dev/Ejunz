@@ -1,0 +1,15 @@
+.domain-admin .domain-join { display: grid; gap: 1.1rem; min-width: 0; color: var(--lg-foreground); font: 400 14px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.domain-admin .domain-join .domain-panel { display: grid; gap: 1rem; min-width: 0; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--lg-edge); border-radius: 20px; background: var(--lg-surface); box-shadow: 0 10px 30px var(--lg-shadow); }
+.domain-admin .domain-join .domain-panel > h2 { margin: 0; padding-bottom: 0.7rem; border-bottom: 1px solid var(--lg-separator); font-size: 1rem; font-weight: 650; }
+.domain-admin .domain-join .domain-panel > p { margin: 0; color: var(--lg-muted); }
+.domain-admin .domain-join .domain-panel code { display: block; overflow-wrap: anywhere; padding: 0.85rem 1rem; border: 1px solid var(--lg-separator); border-radius: 12px; background: var(--lg-glass); font: 0.82rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.domain-admin .domain-join form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.1rem; }
+.domain-admin .domain-join form label { display: grid; gap: 0.45rem; min-width: 0; }
+.domain-admin .domain-join form label > span { color: var(--lg-muted); font-size: 0.82rem; font-weight: 550; }
+.domain-admin .domain-join form label small { color: var(--lg-muted); line-height: 1.45; }
+.domain-admin .domain-join [data-settings-save-control] { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.domain-admin .domain-join [role="alert"] { padding: 0.8rem 1rem; border: 1px solid color-mix(in srgb, #e6a23c 38%, var(--lg-edge)); border-radius: 12px; background: color-mix(in srgb, #e6a23c 10%, var(--lg-surface)); color: #a66b11; }
+@media (max-width: 720px) {
+  .domain-admin .domain-join .domain-panel { border-radius: 15px; }
+  .domain-admin .domain-join form { grid-template-columns: minmax(0, 1fr); }
+}

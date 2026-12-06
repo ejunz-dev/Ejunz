@@ -14,6 +14,6 @@ export function registerEjunzPages() {
   registerPage('domain_user', () => import('./domain_user'), { layout: 'desktop', container: 'settings' });
   registerPage('manage_setting', () => import('./manage_setting'), { layout: 'desktop', container: 'settings' });
   registerPage('user_login', () => import('./user_login'), { layout: 'ventura' });
-  registerPage('user_sudo', () => import('../components/sudo/UserSudo'), { container: 'sudo' });
-  registerPage('user_sudo_redirect', () => import('../components/sudo/UserSudoRedirect'));
+  registerPage('user_sudo', () => import('../components/sudo/UserSudo'), { container: 'sudo', layout: 'desktop'});
+  registerPage('user_sudo_redirect', () => import('../components/sudo/UserSudoRedirect'), {container: 'sudo', layout: 'desktop'});
 }

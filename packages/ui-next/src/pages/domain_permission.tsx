@@ -1,8 +1,10 @@
 import { Button } from '../components/button';
+import { Checkbox } from '../components/checkbox';
 import { Glass } from '../components/glass';
 import { usePageData } from '../context/page-data';
 import { i18n } from '../service/i18n';
 import { DomainManageLayout } from './domain-manage-layout';
+import './domain_permission.css';
 
 interface Role {
   _id: string;
@@ -47,13 +49,13 @@ export default function DomainPermission() {
       : [];
   return (
     <DomainManageLayout>
-      <div>
+      <div className="domain-permissions">
         {roles.length === 3 ? (
           <div role="alert">
             {i18n("The 'default' role applies to ALL REGISTERED USER. You may want to create a new role in 'Manage Role' page.")}
           </div>
         ) : null}
-        <Glass><h2>{i18n('Permissions')}</h2>
+        <Glass className="domain-panel"><h2>{i18n('Permissions')}</h2>
           <form method="post" action={window.location.href} data-settings-save-form>
             <div>
               <table>
@@ -68,8 +70,7 @@ export default function DomainPermission() {
                         <td>{i18n(permission.desc)}</td>
                         {roles.map((role) => (
                           <td key={role._id}>
-                            <input
-                              type="checkbox"
+                            <Checkbox
                               name={role._id}
                               value={permissionIndex(permission.key)}
                               defaultChecked={hasPermission(role, permission.key)}
@@ -82,7 +83,7 @@ export default function DomainPermission() {
                     ))}
                     <tr aria-hidden>
                       <td />
-                      {roles.map((role) => <td key={role._id}><input type="checkbox" name={role._id} value="1000" defaultChecked disabled={role._id === 'root'} tabIndex={-1} /></td>)}
+                      {roles.map((role) => <td key={role._id}><Checkbox name={role._id} value="1000" defaultChecked disabled={role._id === 'root'} tabIndex={-1} /></td>)}
                     </tr>
                   </tbody>
                 ))}

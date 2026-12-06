@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../components/button';
+import { Checkbox } from '../components/checkbox';
+import { Input } from '../components/input';
 import { Glass } from '../components/glass';
 import { usePageData } from '../context/page-data';
 import { i18n } from '../service/i18n';
 import { DomainManageLayout } from './domain-manage-layout';
+import './domain_role.css';
 
 interface Role {
   _id: string;
@@ -34,14 +37,14 @@ export default function DomainRole() {
 
   return (
     <DomainManageLayout>
-      <div>
+      <div className="domain-roles">
         {error ? <div role="alert">{error}</div> : null}
-        <Glass><h2>{i18n('Roles')}</h2>
+        <Glass className="domain-panel"><h2>{i18n('Roles')}</h2>
           <form method="post" action={window.location.href}>
             <input type="hidden" name="operation" value="add" />
             <label>
               <span>{i18n('Role name')}</span>
-              <input name="role" value={roleName} onChange={(event) => setRoleName(event.target.value)} placeholder={i18n('Role name')} />
+              <Input name="role" value={roleName} onValueChange={setRoleName} placeholder={i18n('Role name')} />
             </label>
             <Button type="submit" variant="filled" disabled={!roleName.trim()}>{i18n('Create Role')}</Button>
           </form>
@@ -56,7 +59,7 @@ export default function DomainRole() {
                     const builtin = builtins.has(role._id);
                     return (
                       <tr key={role._id}>
-                        <td><input type="checkbox" name="roles" value={role._id} checked={selected.includes(role._id)} disabled={builtin} onChange={() => toggleRole(role._id)} /></td>
+                        <td><Checkbox name="roles" value={role._id} checked={selected.includes(role._id)} disabled={builtin} onCheckedChange={() => toggleRole(role._id)} /></td>
                         <td>{i18n(builtin ? 'Built-in' : 'User-defined role')}: <code>{role._id}</code></td>
                         <td>{role.count ?? '—'}</td>
                       </tr>
@@ -65,7 +68,7 @@ export default function DomainRole() {
                 </tbody>
               </table>
             </div>
-            <div><Button type="submit">{i18n('Delete Selected Roles')}</Button></div>
+            <div><Button type="submit" destructive>{i18n('Delete Selected Roles')}</Button></div>
           </form>
         </Glass>
       </div>

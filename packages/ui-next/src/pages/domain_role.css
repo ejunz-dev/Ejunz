@@ -1,0 +1,17 @@
+.domain-admin .domain-roles { display: grid; gap: 1rem; min-width: 0; color: var(--lg-foreground); font: 400 14px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.domain-admin .domain-roles .domain-panel { display: grid; gap: 1.1rem; min-width: 0; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--lg-edge); border-radius: 20px; background: var(--lg-surface); box-shadow: 0 10px 30px var(--lg-shadow); }
+.domain-admin .domain-roles .domain-panel > h2 { margin: 0; padding-bottom: 0.7rem; border-bottom: 1px solid var(--lg-separator); font-size: 1rem; font-weight: 650; }
+.domain-admin .domain-roles .domain-panel form:first-of-type { display: grid; grid-template-columns: minmax(14rem, 1fr) auto; align-items: end; gap: 0.8rem; }
+.domain-admin .domain-roles .domain-panel form:first-of-type label { display: grid; gap: 0.4rem; }
+.domain-admin .domain-roles .domain-panel form:first-of-type label span { color: var(--lg-muted); font-size: 0.82rem; }
+.domain-admin .domain-roles .domain-panel > p { margin: -0.6rem 0 0; color: var(--lg-muted); font-size: 0.82rem; }
+.domain-admin .domain-roles .domain-panel form:last-of-type > div:first-child { overflow-x: auto; border: 1px solid var(--lg-separator); border-radius: 14px; }
+.domain-admin .domain-roles table { width: 100%; min-width: 32rem; border-collapse: collapse; text-align: left; }
+.domain-admin .domain-roles th, .domain-admin .domain-roles td { padding: 0.75rem 0.85rem; border-bottom: 1px solid var(--lg-separator); }
+.domain-admin .domain-roles th { color: var(--lg-muted); background: var(--lg-glass); font-size: 0.78rem; }
+.domain-admin .domain-roles .domain-panel form:last-of-type > div:last-child { display: flex; justify-content: flex-end; }
+.domain-admin .domain-roles [role="alert"] { padding: 0.8rem 1rem; border: 1px solid color-mix(in srgb, #e6a23c 38%, var(--lg-edge)); border-radius: 12px; background: color-mix(in srgb, #e6a23c 10%, var(--lg-surface)); color: #a66b11; }
+@media (max-width: 720px) {
+  .domain-admin .domain-roles .domain-panel { border-radius: 15px; }
+  .domain-admin .domain-roles .domain-panel form:first-of-type { grid-template-columns: minmax(0, 1fr); }
+}

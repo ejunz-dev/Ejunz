@@ -1,0 +1,15 @@
+.domain-admin .domain-permissions { display: grid; gap: 1.1rem; min-width: 0; color: var(--lg-foreground); font: 400 14px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.domain-admin .domain-permissions .domain-panel { display: grid; gap: 1.1rem; min-width: 0; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--lg-edge); border-radius: 20px; background: var(--lg-surface); box-shadow: 0 10px 30px var(--lg-shadow); }
+.domain-admin .domain-permissions .domain-panel > h2 { margin: 0; padding-bottom: 0.7rem; border-bottom: 1px solid var(--lg-separator); font-size: 1rem; font-weight: 650; }
+.domain-admin .domain-permissions .domain-panel > form > div:first-child { overflow: auto; border: 1px solid var(--lg-separator); border-radius: 14px; }
+.domain-admin .domain-permissions table { width: 100%; min-width: 44rem; border-collapse: collapse; text-align: left; }
+.domain-admin .domain-permissions th, .domain-admin .domain-permissions td { padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--lg-separator); }
+.domain-admin .domain-permissions thead th { position: sticky; top: 0; z-index: 1; background: var(--lg-glass); color: var(--lg-muted); }
+.domain-admin .domain-permissions tbody tr:first-child th { padding-top: 1rem; background: color-mix(in srgb, var(--lg-glass) 90%, var(--lg-fill)); color: var(--lg-foreground); }
+.domain-admin .domain-permissions th:not(:first-child), .domain-admin .domain-permissions td:not(:first-child) { width: 4rem; text-align: center; }
+.domain-admin .domain-permissions input[type="checkbox"] { width: 1rem; height: 1rem; }
+.domain-admin .domain-permissions [data-settings-save-control] { display: flex; justify-content: flex-end; }
+.domain-admin .domain-permissions [role="alert"] { padding: 0.8rem 1rem; border: 1px solid color-mix(in srgb, #e6a23c 38%, var(--lg-edge)); border-radius: 12px; background: color-mix(in srgb, #e6a23c 10%, var(--lg-surface)); color: #a66b11; }
+@media (max-width: 720px) {
+  .domain-admin .domain-permissions .domain-panel { border-radius: 15px; }
+}

@@ -8,6 +8,7 @@ import { Select } from '../components/select';
 import { usePageData, useUserContext } from '../context/page-data';
 import { useBuildUrl } from '../hooks/use-build-url';
 import { i18n } from '../service/i18n';
+import './desktop_settings.css';
 
 const FLAG_HIDDEN = 1;
 const FLAG_DISABLED = 2;
@@ -62,7 +63,7 @@ function SettingControl({ setting, value }: { setting: Setting; value: unknown }
     const options = optionsOf(setting.range);
     if (setting.type === 'select') {
       return (
-        <label style={{ display: 'grid', gap: '0.4rem' }}>
+        <label className="desktop-settings__field">
           <span>{label}</span>
           <Select name={setting.key} defaultValue={current} disabled={disabled} items={options.map(([option, text]) => ({ value: option, label: i18n(text) }))} />
           {help}
@@ -157,12 +158,12 @@ function AvatarControls() {
   }
 
   return (
-    <Glass style={{ display: 'grid', gap: '1rem', padding: '1rem' }}>
+    <Glass className="desktop-settings__card">
       <h2>{i18n('Avatar')}</h2>
       <p>{i18n('You can also upload your avatar to Gravatar and it will be automatically updated here.')}</p>
       <img src={user.avatarUrl || user.avatar || '/img/avatar.png'} alt={user.uname || ''} width="96" height="96" style={{ borderRadius: '50%', objectFit: 'cover' }} />
-      <form onSubmit={(event) => void submit(event)} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', alignItems: 'end', gap: '0.75rem' }}>
-        <label style={{ display: 'grid', gap: '0.4rem' }}>
+      <form className="desktop-settings__avatar-form" onSubmit={(event) => void submit(event)}>
+        <label className="desktop-settings__field">
           <span>{i18n('Avatar source')}</span>
           <Select
             value={kind}
@@ -176,12 +177,12 @@ function AvatarControls() {
           />
         </label>
         {kind === 'upload' ? (
-          <label style={{ display: 'grid', gap: '0.4rem' }}>
+          <label className="desktop-settings__field">
             <span>{i18n('Image file')}</span>
             <input type="file" accept=".jpg,.jpeg,.png" onChange={(event) => setFile(event.target.files?.[0] || null)} />
           </label>
         ) : (
-          <label style={{ display: 'grid', gap: '0.4rem' }}>
+          <label className="desktop-settings__field">
             <span>{i18n('Avatar value')}</span>
             <Input value={value} onValueChange={setValue} placeholder={i18n(placeholder)} />
           </label>
@@ -209,12 +210,12 @@ export default function DesktopSettings() {
     return [...families.entries()];
   }, [category, settings]);
   return (
-    <main style={{ display: 'grid', gap: '1rem', width: 'min(960px, calc(100% - 2rem))', margin: '1rem auto 2rem' }}>
+    <main className="desktop-settings">
       {category === 'account' ? <AvatarControls /> : null}
-      <form method="post" action={window.location.href} data-settings-save-form style={{ display: 'grid', gap: '1rem' }}>
+      <form className="desktop-settings__form" method="post" action={window.location.href} data-settings-save-form>
         <input type="hidden" name="category" value={category} />
         {grouped.map(([family, familySettings]) => (
-          <Glass key={family} style={{ display: 'grid', gap: '1rem', padding: '1rem' }}>
+          <Glass key={family} className="desktop-settings__card">
             <h2>{i18n(family)}</h2>
             {familySettings.map((setting) => {
               const value = current[setting.key] == null ? setting.value : current[setting.key];
@@ -222,7 +223,7 @@ export default function DesktopSettings() {
             })}
           </Glass>
         ))}
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }} data-settings-save-control><Button type="submit" variant="filled">{i18n('Save All Changes')}</Button></div>
+        <div className="desktop-settings__submit" data-settings-save-control><Button type="submit" variant="filled">{i18n('Save All Changes')}</Button></div>
       </form>
     </main>
   );
