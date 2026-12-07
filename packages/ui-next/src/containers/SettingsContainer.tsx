@@ -248,6 +248,20 @@ function initialPanelHistory(data: PageData): SettingsPanelHistory {
     ? data.args.UiContext.settingsFamilies as SettingsFamily[]
     : [];
   if (route === 'manage_setting') {
+    let sectionId = '';
+    if (window.location.hash) {
+      try {
+        const hash = window.location.hash.slice(1);
+        sectionId = decodeURIComponent(hash.startsWith('settings/') ? hash.slice('settings/'.length) : hash);
+      } catch {
+        sectionId = '';
+      }
+    }
+    const sectionItem = hostItems.find((item) => item.section === sectionId || item.name === sectionId);
+    if (sectionId && sectionItem && !sectionItem.route) {
+      const family = rootFamily(sectionItem.family, families);
+      return { entries: [{ family, itemId: sectionId }], index: 0 };
+    }
     const systemItem = hostItems.find((item) => item.route === route && families.some((family) => family.name === item.family && family.scope === 'system'));
     const fallbackFamily = families.find((family) => family.scope === 'system')?.name || '';
     const family = rootFamily(systemItem?.family || fallbackFamily, families);
@@ -366,7 +380,8 @@ export default function ManageSetting() {
     const settingItem = settingsItems.find((item) => item.name === id || item.section === id);
     const route = section?.route || settingItem?.route || 'manage_setting';
     const params = section?.params || settingItem?.params;
-    replaceContainerUrl?.(buildUrl(route, params));
+    const url = buildUrl(route, params);
+    replaceContainerUrl?.(route === 'manage_setting' ? `${url}#${encodeURIComponent(id)}` : url);
   }
 
   function syncSectionListUrl() {
@@ -554,9 +569,8 @@ export default function ManageSetting() {
         reload = true;
       }
       if (language !== String(user.viewLang || 'zh')) {
-        const url = buildUrl('switch_language', { lang: language });
-        if (!url || url === '#') throw new Error(i18n('Could not switch the language.'));
-        window.location.assign(url);
+        await savePreference(buildUrl('switch_language', { lang: language }), i18n('Could not switch the language.'));
+        window.location.reload();
         return;
       }
       if (reload) { window.location.reload(); return; }
