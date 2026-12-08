@@ -19,7 +19,13 @@ export function spawnAsync(command, path) {
     if (path) options.cwd = path;
     const child = spawn(args[0], args.slice(1), options);
     return new Promise((resolve, reject) => {
-        child.on('close', resolve);
+        child.on('close', (code, signal) => {
+            if (code === 0) {
+                resolve();
+            } else {
+                reject(new Error(`Command "${command}" exited with code ${code}${signal ? ` (signal ${signal})` : ''}`));
+            }
+        });
         child.on('error', reject);
     });
 }

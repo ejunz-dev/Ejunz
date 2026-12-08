@@ -74,4 +74,7 @@ if (CI && (!tag || GITHUB_EVENT_NAME !== 'push')) {
         }
     }
     console.log('Release created successfully.');
-})();
+})().catch((error) => {
+    console.error('Release failed.', error);
+    process.exitCode = 1;
+});
