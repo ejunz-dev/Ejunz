@@ -31,6 +31,7 @@ pnpm-lock.yaml
 lefthook.yaml
 tsconfig.json
 tsconfig.*.json
+!/tsconfig.base.json
 
 # Project Rules
 ## Core
