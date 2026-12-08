@@ -30,7 +30,7 @@ export { Toolbar, ToolbarTitle } from './components/toolbar';
 export { Tooltip } from './components/tooltip';
 export { BackIcon, ForwardIcon, GridIcon, MetaIcon, type IconSource } from './components/icons';
 export { AutoComplete, type AutoCompleteItem, type AutoCompleteProps } from './components/autocomplete';
-export { Notification } from './components/notification';
+export { Notification, NotificationHost, NotificationProvider } from './components/notification';
 export { TopBar, type TopBarProps } from './components/TopBar';
 export { Dock, type DockProps } from './components/Dock';
 export { MarkdownEditor } from './components/markdown-editor';
@@ -62,6 +62,7 @@ export type {
 } from './registry';
 export { defineSlot, registerLayout, registerPage, registerContainer } from './registry';
 export { pageComponent } from './registry/page';
+export { default as desktopPagePreview } from './pages/desktop';
 export { containerEntry, containerForPage, containerPages, containerSectionForPage } from './registry/container';
 export type { ContainerContext } from './registry/container';
 

@@ -968,6 +968,8 @@
   padding: 0;
   border: 0;
   outline: 0;
+  appearance: none;
+  -webkit-appearance: none;
   color: inherit;
   background: none;
   font: inherit;
