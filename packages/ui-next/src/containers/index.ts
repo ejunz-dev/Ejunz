@@ -5,5 +5,9 @@ export function registerEjunzContainers() {
     displayName: 'Settings',
     component: () => import('./SettingsContainer'),
   });
+  registerContainer('groupspace', {
+    displayName: 'Groupspace',
+    component: () => import('./GroupspaceContainer'),
+  });
   registerContainer('sudo');
 }

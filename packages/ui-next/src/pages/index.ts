@@ -12,6 +12,7 @@ export function registerEjunzPages() {
   registerPage('domain_permission', () => import('./domain_permission'), { layout: 'desktop', container: 'settings' });
   registerPage('domain_role', () => import('./domain_role'), { layout: 'desktop', container: 'settings' });
   registerPage('domain_user', () => import('./domain_user'), { layout: 'desktop', container: 'settings' });
+  registerPage('groupspace', () => import('./groupspace'), { layout: 'desktop', container: 'groupspace' });
   registerPage('manage_setting', () => import('./manage_setting'), { layout: 'desktop', container: 'settings' });
   registerPage('user_login', () => import('./user_login'), { layout: 'ventura' });
   registerPage('user_sudo', () => import('../components/sudo/UserSudo'), { container: 'sudo', layout: 'desktop'});

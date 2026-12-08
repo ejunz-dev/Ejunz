@@ -1,0 +1,71 @@
+.root {
+  display: flex;
+  flex: 0 0 16px;
+  width: 100%;
+  min-width: 0;
+  height: 16px;
+  align-items: center;
+  gap: .35rem;
+  overflow: hidden;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.empty { visibility: hidden; }
+
+.index {
+  display: inline-flex;
+  flex: none;
+  min-width: 1.1rem;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--dsw-alias-label-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.title { flex: none; white-space: nowrap; }
+.titleAgent { color: var(--dsw-static-deepseek-500); }
+.titleUser { color: var(--dsw-alias-label-secondary); }
+.titleInject { color: var(--dsw-static-green-500); }
+.titleThink { color: var(--dsw-static-amber-500); }
+.titleTool { color: var(--dsw-alias-state-warn-label); }
+.titleError { color: var(--dsw-static-red-500); }
+
+.output {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sendState {
+  display: inline-flex;
+  width: 11px;
+  height: 11px;
+  align-items: center;
+  justify-content: center;
+  color: var(--dsw-alias-label-caption);
+  font-size: 10px;
+}
+
+.sendStateSent { color: var(--dsw-static-green-500); }
+.sendStateFailed { color: var(--dsw-static-red-500); }
+
+.sendSpinner {
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sendSpinner { animation-duration: 1.5s; }
+}
