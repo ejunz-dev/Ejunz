@@ -29,6 +29,7 @@ export { TabBar } from './components/tab-bar';
 export { Toolbar, ToolbarTitle } from './components/toolbar';
 export { Tooltip } from './components/tooltip';
 export { AgentPortraitIcon, BackIcon, ForwardIcon, GridIcon, MetaIcon, SessionBubbleIcon, TeamPeopleIcon, type IconSource } from './components/icons';
+export { SYMBOL_NAMES, Symbol, type SymbolName, type SymbolProps } from './components/symbol';
 export { AutoComplete, type AutoCompleteItem, type AutoCompleteProps } from './components/autocomplete';
 export { Notification, NotificationHost, NotificationProvider } from './components/notification';
 export { TopBar, type TopBarProps } from './components/TopBar';

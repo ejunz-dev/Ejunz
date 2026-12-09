@@ -28,6 +28,7 @@ export { TabBar } from './tab-bar';
 export { Toolbar, ToolbarTitle } from './toolbar';
 export { Tooltip } from './tooltip';
 export { AgentPortraitIcon, BackIcon, ForwardIcon, GridIcon, MetaIcon, SessionBubbleIcon, TeamPeopleIcon, type IconSource } from './icons';
+export { Symbol, type SymbolName, type SymbolProps } from './symbol';
 export { AutoComplete, type AutoCompleteItem, type AutoCompleteProps } from './autocomplete';
 export { Notification, NotificationHost, NotificationProvider, type NotificationOptions, type NotificationPosition, type NotificationType } from './notification';
 export { TopBar, type TopBarProps } from './TopBar';
