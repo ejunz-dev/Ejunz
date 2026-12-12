@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { i18n } from '@/i18n';
-import { IconChevronDownOutline14 } from '../icons';
+import { Symbol } from '../../symbol';
 import { placeInitialAddonMountsAfterFirstUser } from '../runtime/conversation';
 import type { AgentAddonView, ChatMessage } from '../types';
 import { ChatMessageView } from './ChatMessage';
@@ -188,7 +188,7 @@ export function ChatView({ messages, addons, running, runningTurnStartTime, hist
             </div>
             {!atBottom && <div className={css.toBottomSlot}>
                 <button type="button" className={css.toBottom} aria-label={i18n('Back to bottom')} onClick={toBottom}>
-                    <IconChevronDownOutline14 />
+                    <Symbol name="history:chevron-down-outline-14" size={14} />
                 </button>
             </div>}
         </div>

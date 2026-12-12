@@ -42,6 +42,109 @@
 .desk-unit .desk-workspace { inset: 0; pointer-events: none; }
 .desk-unit .desk-container { pointer-events: auto; }
 .desk-unit.theme--light .desk-container__btn:hover { background: rgb(0 0 0 / 6%); color: #171717; }
+.desk:has(.desk-window-switcher) .desk-container.is-min,
+.desk:has(.desk-window-switcher) .desk-container.is-back,
+.desk-unit:has(.desk-window-switcher) .desk-container.is-min,
+.desk-unit:has(.desk-window-switcher) .desk-container.is-back { visibility: visible; pointer-events: none; }
+.desk-unit:has(.desk-window-switcher) .desk-workspace { z-index: 75; }
+
+.desk-window-switcher__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: rgb(0 0 0 / 30%);
+  backdrop-filter: blur(28px) saturate(1.3);
+}
+.desk.theme--light .desk-window-switcher__backdrop,
+.desk-unit.theme--light .desk-window-switcher__backdrop { background: rgb(255 255 255 / 25%); }
+.desk-window-switcher {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  color: #fff;
+  pointer-events: auto;
+}
+.desk-window-switcher__strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  padding: 0 var(--desk-sw-pad-end) 0 var(--desk-sw-pad-start);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  touch-action: pan-x;
+}
+.desk-window-switcher__strip::-webkit-scrollbar { display: none; }
+.desk-window-switcher__slot { position: relative; flex: 0 0 var(--desk-sw-slot); height: 100%; scroll-snap-align: center; }
+.desk-window-switcher__hit {
+  position: absolute;
+  top: var(--desk-sw-top);
+  left: 50%;
+  width: var(--desk-sw-width);
+  height: var(--desk-sw-height);
+  margin-left: calc(var(--desk-sw-width) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-x;
+}
+.desk-window-switcher__hit:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.desk-window-switcher__label {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--desk-sw-top) - 40px);
+  left: calc(50% - var(--desk-sw-width) / 2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: var(--desk-sw-width);
+  height: 32px;
+  color: #fff;
+  font: 600 13px/1 system-ui, sans-serif;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+}
+.desk.theme--light .desk-window-switcher__label,
+.desk-unit.theme--light .desk-window-switcher__label { color: #171717; text-shadow: none; }
+.desk-window-switcher__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-window-switcher__label small { flex: none; color: rgb(255 255 255 / 70%); font-size: 10px; }
+.desk.theme--light .desk-window-switcher__label small,
+.desk-unit.theme--light .desk-window-switcher__label small { color: rgb(23 23 23 / 60%); }
+.desk-window-switcher__close-card {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 14%);
+  color: inherit;
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .15s ease, visibility 0s linear .15s;
+}
+.desk-window-switcher__slot[data-selected] .desk-window-switcher__close-card,
+.desk-window-switcher__close-card:focus-visible { visibility: visible; opacity: 1; transition-delay: 0s; }
+.desk-window-switcher__close-card:hover { background: rgb(255 255 255 / 25%); }
+.desk-window-switcher__empty {
+  position: absolute;
+  top: 46%;
+  right: 0;
+  left: 0;
+  margin: 0;
+  color: rgb(255 255 255 / 85%);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
 
 .desk-container {
   position: absolute;
@@ -54,7 +157,6 @@
   border-radius: 10px;
   background: var(--win-bg);
   box-shadow: 0 14px 40px rgb(0 0 0 / 50%), 0 2px 6px rgb(0 0 0 / 35%);
-  transition: background-color .18s;
 }
 
 .desk-container.is-focused {
@@ -72,6 +174,8 @@
   border-radius: 0;
   box-shadow: none;
 }
+
+.desk-container.is-tiled { min-width: 0; min-height: 0; }
 
 .desk-container.is-min,
 .desk-container.is-back { visibility: hidden; pointer-events: none; }
@@ -117,10 +221,9 @@
 .desk-container.is-focused .desk-container__title { background: var(--win-title-focus-bg); color: var(--win-title-focus-fg); }
 .desk-container.is-max .desk-container__title { border-radius: 0; }
 
-.desk-container__glyph { display: flex; flex: none; color: #7d7d7d; }
-
 .desk-container__title h1 {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  max-width: min(60%, 480px);
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -131,12 +234,15 @@
   white-space: nowrap;
 }
 
+.desk-container__title h1.is-compact { max-width: max(0px, min(40vw, calc(100vw - 250px))); }
+
 .desk-container__controls {
   display: flex;
   flex: none;
   align-items: center;
   gap: 2px;
   height: 100%;
+  margin-left: auto;
   padding: 4px 0;
 }
 
@@ -156,6 +262,46 @@
 
 .desk-container__btn:hover { background: rgb(255 255 255 / 8%); color: #ededed; }
 .desk-container__btn--close:hover { background: rgb(255 97 102 / 20%); color: #ff6166; }
+.desk-container__window-menu-wrap {
+  position: relative;
+  display: flex;
+  height: 100%;
+  align-items: center;
+}
+.desk-container__window-menu { height: 100%; align-items: center; }
+.desk-container__window-menu > .lg-button {
+  width: 30px;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--win-title-fg);
+}
+.desk-container__window-menu > .lg-button:hover { background: rgb(255 255 255 / 8%); color: var(--win-title-focus-fg); }
+.desk-container__window-menu .lg-menu-card { z-index: 20; }
+.desk-container:has(.desk-container__window-menu .lg-menu-card) { overflow: visible; }
+.desk.is-compact .desk-container__window-menu > .lg-button { width: 44px; }
+
+.desk-container {
+  --lg-glass: var(--win-body);
+  --lg-glass-clear: var(--win-body);
+  --lg-glass-active: var(--win-body);
+  --lg-field-glass: var(--win-body);
+  --lg-field-glass-active: var(--win-body);
+  --lg-sidebar-glass: var(--win-body);
+  --lg-surface: var(--win-body);
+  --window-glass: color-mix(in srgb, var(--win-body) 92%, var(--win-body-fg));
+  --window-field: color-mix(in srgb, var(--win-body) 88%, var(--win-body-fg));
+  --window-toggle: color-mix(in srgb, var(--win-body) 94%, var(--win-body-fg));
+  --site-sidebar: color-mix(in srgb, var(--win-body) 90%, var(--win-body-fg));
+  --site-sidebar-glass: color-mix(in srgb, var(--win-body) 96%, var(--win-body-fg));
+  --lg-within: color-mix(in srgb, var(--win-body) 92%, var(--win-body-fg));
+  --lg-within-active: color-mix(in srgb, var(--win-body) 84%, var(--win-body-fg));
+  --lg-dialog-action: color-mix(in srgb, var(--win-body) 90%, var(--win-body-fg));
+  --lg-dialog-action-active: color-mix(in srgb, var(--win-body) 82%, var(--win-body-fg));
+}
 
 .desk-container__body.uix-shell {
   flex: 1 1 auto;

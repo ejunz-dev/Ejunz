@@ -3,6 +3,7 @@ import { useBuildUrl } from '../hooks/use-build-url';
 import { useContainerSession, ContainerSession } from './session';
 import { ContainerFrame } from './UnitContainerFrame';
 import { useDocumentTheme } from '../service/theme/useDocumentTheme';
+import { WindowSwitcher } from '../desktop/WindowSwitcher';
 
 function ContainerWorkspace() {
   const session = useContainerSession();
@@ -21,6 +22,7 @@ function ContainerWorkspace() {
       <div className="desk-workspace desk-unit__workspace" ref={session?.workspaceRef}>
         {containers.map((win) => <ContainerFrame key={win.id} win={win} />)}
       </div>
+      {session?.windowSwitcherOpen ? <WindowSwitcher /> : null}
     </div>
   );
 }

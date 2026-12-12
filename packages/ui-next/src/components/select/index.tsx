@@ -10,6 +10,7 @@ import {
   type SelectHTMLAttributes,
 } from "react";
 
+import { Symbol } from "../symbol";
 import { useControllable } from "../../share/internal/controllable";
 import { cx } from "../../share/internal/cx";
 import { useRefraction } from "../../share/internal/refraction";
@@ -74,9 +75,7 @@ export const Select: ForwardRefExoticComponent<SelectProps & RefAttributes<HTMLS
           </option>
         ))}
       </select>
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="m5 6.5 3-3 3 3M5 9.5l3 3 3-3" />
-      </svg>
+      <Symbol name="control:select-expand" size={16} />
     </span>
   );
 });

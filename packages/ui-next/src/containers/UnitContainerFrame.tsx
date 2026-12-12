@@ -1,6 +1,7 @@
 import { Suspense, useLayoutEffect, useRef, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
 import { PageDataProvider } from '../context/page-data';
 import { i18n } from '../service/i18n';
+import { Menu } from '../components/menu';
 import { store } from '../registry/store';
 import { containerForPage } from '../registry/container';
 import SudoContainer from '../components/sudo/SudoContainer';
@@ -43,20 +44,12 @@ export function ContainerFrame({ win }: { win: ContainerWindow }) {
   usePageVersion(page);
   usePageVersion(win.page.name);
   useContainerVersion(pageContainer?.name || '');
-  if (!session) return null;
-  const entry = pageEntry(win.page);
-  const Page = entry?.Page;
-  const Container = pageContainer?.Component;
-  const fill = !!pageContainer;
-  const front = session.containers.filter((item) => !item.minimized && !item.closing).sort((a, b) => b.z - a.z)[0];
-  const back = compact && !win.minimized && front?.id !== win.id;
-  const drawnMax = win.maximized || compact;
-  const focused = session.focusedId === win.id;
 
   const frameRef = useRef<HTMLElement>(null);
   const prevRef = useRef<{ minimized: boolean; maximized: boolean; closing: boolean; box: { x: number; y: number; w: number; h: number } } | null>(null);
   const sessionRef = useRef(session);
   sessionRef.current = session;
+
   useLayoutEffect(() => {
     const el = frameRef.current;
     const live = sessionRef.current;
@@ -76,6 +69,16 @@ export function ContainerFrame({ win }: { win: ContainerWindow }) {
     if (now.closing && !prev?.closing && !started) drop();
     prevRef.current = { ...now, box: boxOf(el) };
   }, [win.closing, win.id, win.maximized, win.minimized, win.route, win.x, win.y, win.w, win.h]);
+
+  if (!session) return null;
+  const entry = pageEntry(win.page);
+  const Page = entry?.Page;
+  const Container = pageContainer?.Component;
+  const fill = !!pageContainer;
+  const front = session.containers.filter((item) => !item.minimized && !item.closing).sort((a, b) => b.z - a.z)[0];
+  const back = compact && !win.minimized && front?.id !== win.id;
+  const drawnMax = win.maximized || compact;
+  const focused = session.focusedId === win.id;
 
   const drag = (event: ReactPointerEvent) => {
     if (drawnMax || win.closing) return;
@@ -131,10 +134,13 @@ export function ContainerFrame({ win }: { win: ContainerWindow }) {
   const style = drawnMax
     ? { zIndex: win.z }
     : { left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z };
+
   return (
     <section
       ref={frameRef}
-      className={`desk-container${fill ? ' desk-container--fill' : ''}${page === 'groupspace' ? ' desk-container--groupspace' : ''}${drawnMax ? ' is-max' : ''}${focused ? ' is-focused' : ''}${win.minimized ? ' is-min' : ''}${back ? ' is-back' : ''}${win.closing ? ' is-closing' : ''}`}
+      id={`desk-window-${win.id}`}
+      tabIndex={-1}
+      className={`desk-container${fill ? ' desk-container--fill' : ''}${drawnMax ? ' is-max' : ''}${win.tiled ? ' is-tiled' : ''}${focused ? ' is-focused' : ''}${win.minimized ? ' is-min' : ''}${back ? ' is-back' : ''}${win.closing ? ' is-closing' : ''}`}
       style={style}
       aria-label={win.title}
       inert={back || win.minimized || undefined}
@@ -143,11 +149,33 @@ export function ContainerFrame({ win }: { win: ContainerWindow }) {
       {drawnMax ? null : (['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] as Edge[]).map((edge) => (
         <span key={edge} className={`desk-container__edge desk-container__edge--${edge}`} onPointerDown={(event) => resize(edge, event)} />
       ))}
-      <header className="desk-container__title" onPointerDown={drag} onDoubleClick={() => { if (!compact) session.toggleMax(win.id); }}>
-        <span className="desk-container__glyph" aria-hidden>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="16" height="16" rx="3" /></svg>
-        </span>
-        <h1>{win.title}</h1>
+      <header
+        className="desk-container__title"
+        onPointerDown={drag}
+        onDoubleClick={() => { if (!compact) session.toggleMax(win.id); }}
+      >
+        <h1 className={compact ? 'is-compact' : undefined}>{win.title}</h1>
+        <div className="desk-container__window-menu-wrap" onDoubleClick={(event) => event.stopPropagation()}>
+          <Menu
+            className="desk-container__window-menu"
+            aria-label={i18n('Window menu')}
+            align="start"
+            items={[
+              { label: i18n('Home Screen'), onSelect: session.minimizeAll },
+              { label: i18n('All Windows'), onSelect: () => session.setWindowSwitcherOpen(true) },
+              'separator',
+              { label: i18n('Minimize'), disabled: win.minimized, onSelect: () => session.minimize(win.id) },
+              ...(!compact ? [
+                { label: i18n(win.maximized ? 'Restore Size' : 'Maximize'), onSelect: () => session.toggleMax(win.id) },
+                ...(win.tiled && !win.maximized ? [{ label: i18n('Restore Size'), onSelect: () => session.snap(win.id, null) }] : []),
+                { label: i18n('Tile Left'), disabled: win.tiled === 'left', onSelect: () => session.snap(win.id, 'left') },
+                { label: i18n('Tile Right'), disabled: win.tiled === 'right', onSelect: () => session.snap(win.id, 'right') },
+              ] : []),
+              'separator',
+              { label: i18n('Close Window'), onSelect: () => { if (isSudoContainer) cancelSudoRequests(); session.close(win.id); } },
+            ]}
+          />
+        </div>
         <div className="desk-container__controls" onDoubleClick={(event) => event.stopPropagation()}>
           {compact ? null : (
             <>

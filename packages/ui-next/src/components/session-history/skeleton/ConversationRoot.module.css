@@ -270,6 +270,10 @@
   );
 }
 
+.root[data-phase='active'][data-composer-background='transparent'] .composerSeat {
+  background: transparent;
+}
+
 /* Views may opt into a composer overlay while ConversationRoot retains
    ownership of the seat geometry and its active-phase precedence. */
 .scrollBody:has([data-conversation-composer-overlay]) {

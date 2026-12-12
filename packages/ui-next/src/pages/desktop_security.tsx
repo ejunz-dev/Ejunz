@@ -4,6 +4,7 @@ import {
 } from 'react';
 import { Button } from '../components/button';
 import { Glass } from '../components/glass';
+import { Symbol } from '../components/symbol';
 import { Input } from '../components/input';
 import { Modal } from '../components/modal';
 import { Notification } from '../components/notification';
@@ -70,27 +71,7 @@ function formatTime(value?: string | number): string {
 type GlyphKind = 'phone' | 'shield' | 'key' | 'desktop';
 
 function Glyph({ kind }: { kind: GlyphKind }) {
-  const props = {
-    width: 20,
-    height: 20,
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.8,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true,
-  };
-  switch (kind) {
-    case 'phone':
-      return <svg {...props}><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></svg>;
-    case 'shield':
-      return <svg {...props}><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" /><path d="M9 12l2 2 4-4" /></svg>;
-    case 'key':
-      return <svg {...props}><circle cx="8" cy="15" r="4" /><path d="M11 12l8-8M16 4h4v4" /></svg>;
-    default:
-      return <svg {...props}><rect x="4" y="5" width="16" height="11" rx="1.5" /><path d="M2 19h20" /></svg>;
-  }
+  return <Symbol name={`security:${kind}`} size={20} />;
 }
 
 function describeUserAgent(session: Session): { os: string; browser: string } {

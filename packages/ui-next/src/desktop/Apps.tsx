@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUiContext } from '../context/page-data';
 import { useRouteMap } from '../hooks/use-route-map';
 import { i18n } from '../service/i18n';
-import { MetaIcon, type IconSource } from '../components/icons';
+import { Icon, type IconSource } from '../components/icon';
 import { containerSectionForPage } from '../registry/container';
 import { useContainerSession } from '../containers/session';
 
@@ -136,7 +136,7 @@ export function Apps({ open, onClose }: { open: boolean; onClose: () => void }) 
                 onClick={() => openItem(index)}
               >
                 <span className="desk-apps__icon">
-                  <MetaIcon icon={item.icon} title={label} size={38} />
+                  <Icon icon={item.icon} title={label} size={38} />
                 </span>
                 <span className="desk-apps__name">{label}</span>
                 <span className={`desk-apps__dot${running ? ' is-on' : ''}`} />

@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { Button } from '../components/button';
 import { Dialog } from '../components/dialog';
+import { Symbol } from '../components/symbol';
 import { Input } from '../components/input';
 import { SearchField } from '../components/search-field';
 import { Spinner } from '../components/spinner';
 import {
-  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader,
+  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarHeader,
   SidebarInset, SidebarMenu, SidebarMenuAction, SidebarMenuButton, SidebarMenuItem,
   SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarTrigger,
 } from '../components/sidebar';
 import { i18n } from '../service/i18n';
-import { AgentPortraitIcon, ChatView, ConversationRoot, DetailsPanel, SessionActivityRow, SessionBubbleIcon, StateDot, TeamPeopleIcon, TrajectoryView, activityFromEvent, eventsToMessages, latestActivityPreview, latestHistoryError, mergeActivityPreview, userActivityPreview, usePageData } from '../api';
+import { ChatView, ConversationRoot, DetailsPanel, SessionActivityRow, StateDot, TrajectoryView, activityFromEvent, eventsToMessages, latestActivityPreview, latestHistoryError, mergeActivityPreview, userActivityPreview, usePageData } from '../api';
 import type { ChatMessage, HistoryEntry, SessionActivityPreview, SessionEvent, StateDotState } from '../api';
 import './groupspace.css';
 
@@ -26,6 +27,16 @@ const ROOT_TEAM_ID = 'harness-root';
 const TREE_WIDTH_KEY = 'ejunz-groupspace-tree-width';
 const TREE_COLLAPSED_KEY = 'ejunz-groupspace-tree-collapsed';
 const jsonHeaders = { 'Content-Type': 'application/json' };
+const composerGlassStyle = {
+  '--lg-glass-depth': 0.55,
+  '--lg-glass-bend': 1.7,
+  '--lg-glass-dispersion': 1.4,
+  '--lg-glass-zoom': 1.29,
+  '--lg-blur': '10.0px',
+  '--lg-filter': 'saturate(1)',
+  '--lg-glass': 'rgb(255 255 255 / 0.03)',
+  '--lg-rim-shine': 0.8,
+} as CSSProperties;
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { credentials: 'same-origin', ...init, headers: { ...jsonHeaders, ...init?.headers } });
@@ -117,6 +128,8 @@ export default function Groupspace() {
     try { return localStorage.getItem(TREE_COLLAPSED_KEY) === 'true'; }
     catch { return false; }
   });
+  const [narrowLayout, setNarrowLayout] = useState(false);
+  const [narrowTreeOpen, setNarrowTreeOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -129,6 +142,7 @@ export default function Groupspace() {
   const [composer, setComposer] = useState('');
   const [resizing, setResizing] = useState<{ pointerId: number; startX: number; width: number } | null>(null);
   const layoutRef = useRef<HTMLDivElement>(null);
+  const treeOpen = narrowLayout ? narrowTreeOpen : !treeCollapsed;
   const treePreferencesLoaded = useRef(false);
   const selectionRestored = useRef(false);
   const skipSelectionUrlSync = useRef(false);
@@ -141,6 +155,20 @@ export default function Groupspace() {
   useEffect(() => {
     mountedRef.current = true;
     return () => { mountedRef.current = false; };
+  }, []);
+
+  useEffect(() => {
+    const element = layoutRef.current;
+    if (!element) return undefined;
+    const update = () => setNarrowLayout(element.clientWidth < 620);
+    update();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', update);
+      return () => window.removeEventListener('resize', update);
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
   const refresh = useCallback(async () => {
@@ -431,7 +459,7 @@ export default function Groupspace() {
   }
 
   function onResizeStart(event: ReactPointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || !event.isPrimary || treeCollapsed) return;
+    if (event.button !== 0 || !event.isPrimary || !treeOpen) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     setResizing({ pointerId: event.pointerId, startX: event.clientX, width: treeWidth });
@@ -618,20 +646,21 @@ export default function Groupspace() {
     const stateLabel = historyError ? i18n('Failed') : waitingForAnswer[key] ? i18n('Waiting for answer') : session.running ? i18n('Running') : i18n('Completed');
     const title = titleOf(session);
     return <SidebarMenuSubItem key={`${session.runtimeId}:${session.sessionId}`}>
-      <SidebarMenuSubButton
+      <SidebarMenuButton
         className="groupspace__session-row"
+        value={`session:${session.runtimeId}:${session.sessionId}`}
+        tooltip={`${stateLabel}：${title}`}
         isActive={selection?.kind === 'session' && selection.id === session.sessionId && selection.runtimeId === session.runtimeId}
         aria-label={`${stateLabel}：${title}`}
-        title={historyError ? `${stateLabel}：${title}：${historyError}` : `${stateLabel}：${title}`}
         onClick={() => setSelection({ kind: 'session', id: session.sessionId, runtimeId: session.runtimeId })}
       >
-        <span className="groupspace__session-icon" aria-hidden><SessionBubbleIcon size={16} /></span>
+        <span className="groupspace__session-icon" aria-hidden><Symbol name="common:session-bubble" size={16} /></span>
         <span className="groupspace__session-state"><StateDot state={state} size={10} /></span>
         <span className="groupspace__session-copy">
           <span className="groupspace__session-title">{title}</span>
           <SessionActivityRow activity={activity} error={historyError} active={state === 'ongoing'} />
         </span>
-      </SidebarMenuSubButton>
+      </SidebarMenuButton>
     </SidebarMenuSubItem>;
   }
 
@@ -656,7 +685,7 @@ export default function Groupspace() {
           tooltip={team.name}
           onClick={() => setActiveTeamId(team.id)}
         >
-          <span className="groupspace__team-icon" aria-hidden><TeamPeopleIcon size={16} /></span><span>{team.name}</span>
+          <span className="groupspace__team-icon" data-kind={team.id === ROOT_TEAM_ID ? 'group' : 'team'} aria-hidden>{team.id === ROOT_TEAM_ID ? <Symbol name="common:grid" size={16} /> : <Symbol name="common:team-people" size={16} />}</span><span>{team.name}</span>
         </SidebarMenuButton>
         {team.id !== ROOT_TEAM_ID ? <SidebarMenuAction
           showOnHover
@@ -681,7 +710,7 @@ export default function Groupspace() {
                 isActive={selection?.kind === 'agent' && selection.id === agent.id}
                 onClick={() => { setSelection({ kind: 'agent', id: agent.id }); setTab('model'); }}
               >
-                <span className="groupspace__agent-icon" aria-hidden><AgentPortraitIcon size={16} /></span><span>{agent.name}</span>
+                <span className="groupspace__agent-icon" aria-hidden><Symbol name="common:agent-portrait" size={16} /></span><span>{agent.name}</span>
               </SidebarMenuButton>
               <SidebarMenuAction showOnHover title={i18n('Start a session')} aria-label={i18n('Start a session')} onClick={() => startSession(agent)}>＋</SidebarMenuAction>
               {agentSessions.length ? <SidebarMenuSub>{agentSessions.map(renderSession)}</SidebarMenuSub> : null}
@@ -698,10 +727,13 @@ export default function Groupspace() {
       <SidebarProvider
         ref={layoutRef}
         className="groupspace__sidebar-layout"
-        open={!treeCollapsed}
-        onOpenChange={(open) => setCollapsed(!open)}
+        open={treeOpen}
+        onOpenChange={(open) => {
+          if (narrowLayout) setNarrowTreeOpen(open);
+          else setCollapsed(!open);
+        }}
         shortcut={false}
-        breakpoint={620}
+        breakpoint={0}
         style={{
           '--lg-sidebar-width': `${treeWidth}px`,
           '--lg-sidebar-width-icon': '50px',
@@ -721,10 +753,7 @@ export default function Groupspace() {
               <SidebarGroupContent><SidebarMenu>{visibleTeams.filter((team) => !team.parentId).map(renderTeam)}</SidebarMenu></SidebarGroupContent>
             </SidebarGroup>}
           </SidebarContent>
-          <SidebarFooter className="groupspace__sidebar-footer">
-            <span className="groupspace__connected" /><span className="groupspace__connected-label">{i18n('Workspace connected')}</span>
-          </SidebarFooter>
-          {!treeCollapsed ? <div className="groupspace__resize" role="separator" aria-orientation="vertical" aria-label={i18n('Resize team tree')} aria-valuemin={160} aria-valuemax={720} aria-valuenow={treeWidth} tabIndex={0} onPointerDown={onResizeStart} onPointerMove={onResizeMove} onPointerUp={onResizeEnd} onPointerCancel={onResizeEnd} onLostPointerCapture={onResizeEnd} onKeyDown={(event) => {
+          {treeOpen ? <div className="groupspace__resize" role="separator" aria-orientation="vertical" aria-label={i18n('Resize team tree')} aria-valuemin={160} aria-valuemax={720} aria-valuenow={treeWidth} tabIndex={0} onPointerDown={onResizeStart} onPointerMove={onResizeMove} onPointerUp={onResizeEnd} onPointerCancel={onResizeEnd} onLostPointerCapture={onResizeEnd} onKeyDown={(event) => {
             const delta = event.key === 'ArrowLeft' ? -24 : event.key === 'ArrowRight' ? 24 : 0;
             const max = Math.max(160, Math.min(720, (layoutRef.current?.clientWidth || window.innerWidth) - 200));
             const next = delta ? Math.max(160, Math.min(max, treeWidth + delta)) : event.key === 'Home' ? 160 : event.key === 'End' ? max : null;
@@ -762,21 +791,25 @@ export default function Groupspace() {
             onViewChange={setConversationView}
             chat={historyLoading ? <div className="groupspace__history-loading" role="status"><Spinner /><span>{i18n('Loading...')}</span></div> : <ChatView messages={messages} addons={[]} running={Boolean(selectedSession.running)} runningTurnStartTime={null} historyHasMore={false} loadingOlder={false} loadedMessages={messages.length} totalMessages={messages.length} historyPageSize={500} onLoadOlder={() => {}} onOpenDetails={setSelectedTool} />}
             trajectory={historyLoading ? <div className="groupspace__history-loading" role="status"><Spinner /><span>{i18n('Loading...')}</span></div> : <TrajectoryView messages={messages} history={historyEntries} session={{ sessionId: selectedSession.sessionId, updatedAt: selectedSession.updatedAt || selectedSession.createdAt || 0, running: Boolean(selectedSession.running), blank: Boolean(selectedSession.blank) }} />}
-            composer={null}
+            composerBackground="transparent"
+            composer={<form className="groupspace__composer" onSubmit={(event) => void sendMessage(event)}>
+              <Input style={composerGlassStyle} aria-label={i18n('Message')} value={composer} onValueChange={setComposer} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
+              {selectedSession.running ? (
+                <Button type="button" icon={<Symbol name="history:stop-fill-16" size={16} />} aria-label={i18n('Stop')} title={i18n('Stop')} tint="#ff6166" disabled={busy} loading={busy} onClick={() => void cancelSession()} />
+              ) : (
+                <Button type="submit" icon={<Symbol name="history:send-outline-16" size={18} />} aria-label={i18n('Send')} title={i18n('Send')} variant="filled" disabled={busy || !composer.trim()} loading={busy} />
+              )}
+            </form>}
           />
           {selectedTool ? <DetailsPanel title={titleOf(selectedSession)} running={Boolean(selectedSession.running)} models={null} tool={selectedTool} onClose={() => setSelectedTool(null)} /> : null}
           {error ? <p className="groupspace__error" role="alert">{error}</p> : null}
-          <form className="groupspace__composer" onSubmit={(event) => void sendMessage(event)}>
-            <textarea value={composer} onChange={(event) => setComposer(event.currentTarget.value)} placeholder={i18n('Type a message. Press Enter to send.')} rows={2} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
-            <Button type="submit" variant="filled" disabled={busy || !composer.trim()}>{busy ? i18n('Sending…') : i18n('Send')}</Button>
-          </form>
         </> : selection?.kind === 'draft' ? <>
           <header className="groupspace__pane-header groupspace__conversation-header"><div><h1>{i18n('New session')}</h1><span>{agents.find((agent) => agent.id === selection.id)?.name || i18n('Agent')}</span></div></header>
           <div className="groupspace__conversation-empty">{i18n('Your first message will start this session.')}</div>
           {error ? <p className="groupspace__error" role="alert">{error}</p> : null}
           <form className="groupspace__composer" onSubmit={(event) => void sendMessage(event)}>
-            <textarea autoFocus value={composer} onChange={(event) => setComposer(event.currentTarget.value)} placeholder={i18n('Type a message. Press Enter to send.')} rows={2} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
-            <Button type="submit" variant="filled" disabled={busy || !composer.trim()}>{busy ? i18n('Sending…') : i18n('Send')}</Button>
+            <Input style={composerGlassStyle} aria-label={i18n('Message')} autoFocus value={composer} onValueChange={setComposer} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
+            <Button type="submit" icon={<Symbol name="history:send-outline-16" size={18} />} aria-label={i18n('Send')} title={i18n('Send')} variant="filled" disabled={busy || !composer.trim()} loading={busy} />
           </form>
         </> : !selectedAgent && !selectedSession && selection?.kind !== 'draft' && activeTeamId !== ROOT_TEAM_ID ? <>
           <header className="groupspace__pane-header groupspace__conversation-header"><div><h1>{teams.find((team) => team.id === activeTeamId)?.name || i18n('Team structure')}</h1><span>{i18n('Select an Agent or session to continue')}</span></div><Button destructive disabled={busy} onClick={() => { setDeleteTarget({ kind: 'team', id: activeTeamId }); setDialogKind('delete'); }}>{i18n('Delete team')}</Button><Button onClick={() => void refresh()} disabled={loading}>{i18n('Refresh')}</Button></header>

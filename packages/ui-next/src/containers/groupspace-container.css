@@ -5,7 +5,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: var(--web-bg);
+  background: transparent;
 }
 
 .desk-groupspace-container > * {
@@ -13,3 +13,7 @@
   min-width: 0;
   min-height: 0;
 }
+
+.desk-container:has(.desk-groupspace-container) { background: transparent; }
+.desk-container:has(.desk-groupspace-container) > .desk-container__body.uix-shell { background: transparent; }
+.desk-container__body .desk-groupspace-container .groupspace.ea-app { background: transparent; }

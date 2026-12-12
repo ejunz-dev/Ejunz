@@ -49,19 +49,25 @@ export type ContainerWindow = ContainerRect & {
   loading: boolean;
   error: string;
   closing?: boolean;
+  tiled?: 'left' | 'right';
+  restoreRect?: ContainerRect;
 };
 
 type SessionValue = {
   containers: ContainerWindow[];
   focusedId: string | null;
+  windowSwitcherOpen: boolean;
+  setWindowSwitcherOpen: (open: boolean) => void;
   workspaceRef: RefObject<HTMLDivElement | null>;
   openItem: (item: NavItem) => void;
   openSudoContainer: () => void;
   focus: (id: string) => void;
-  close: (id: string) => void;
+  close: (id: string, animate?: boolean) => void;
   forget: (id: string) => void;
   minimize: (id: string) => void;
+  minimizeAll: () => void;
   toggleMax: (id: string) => void;
+  snap: (id: string, side: 'left' | 'right' | null) => void;
   move: (id: string, x: number, y: number) => void;
   resize: (id: string, rect: ContainerRect) => void;
   navigate: (id: string, url: string) => void;
@@ -163,6 +169,7 @@ export function ContainerSession({ children }: { children: ReactNode }) {
   const initialFocus = [...containers].filter((win) => !win.minimized).sort((a, b) => b.z - a.z)[0]?.id ?? null;
   const focusedIdRef = useRef<string | null>(initialFocus);
   const [focusedId, setFocusedId] = useState<string | null>(initialFocus);
+  const [windowSwitcherOpen, setWindowSwitcherOpen] = useState(false);
   focusedIdRef.current = focusedId;
   const seenUrl = useRef(shell.url);
   const shellUrl = useRef(shell.url);
@@ -180,6 +187,7 @@ export function ContainerSession({ children }: { children: ReactNode }) {
   }, []);
 
   const focus = useCallback((id: string) => {
+    setWindowSwitcherOpen(false);
     const z = ++zRef.current;
     setContainers((list) => list.map((win) => (win.id === id ? { ...win, z, minimized: false } : win)));
     setFocusedId(id);
@@ -370,14 +378,21 @@ export function ContainerSession({ children }: { children: ReactNode }) {
   const value = useMemo<SessionValue>(() => ({
     containers,
     focusedId,
+    windowSwitcherOpen,
+    setWindowSwitcherOpen,
     workspaceRef,
     openItem,
     openSudoContainer,
     focus,
-    close: (id) => {
+    close: (id, animate = true) => {
       const next = containersRef.current.filter((win) => win.id !== id && !win.closing && !win.minimized);
       const top = [...next].sort((a, b) => b.z - a.z)[0];
-      setContainers((list) => list.map((win) => (win.id === id ? { ...win, closing: true } : win)));
+      if (animate) {
+        setContainers((list) => list.map((win) => (win.id === id ? { ...win, closing: true } : win)));
+      } else {
+        containerUrlsRef.current.delete(id);
+        setContainers((list) => list.filter((win) => win.id !== id));
+      }
       setFocusedId(top?.id ?? null);
       showUrl((top && containerUrlsRef.current.get(top.id)) || buildUrl('desktop'));
     },
@@ -392,12 +407,41 @@ export function ContainerSession({ children }: { children: ReactNode }) {
       setFocusedId(next?.id ?? null);
       showUrl((next && containerUrlsRef.current.get(next.id)) || buildUrl('desktop'));
     },
+    minimizeAll: () => {
+      setContainers((list) => list.map((win) => (win.closing ? win : { ...win, minimized: true })));
+      setFocusedId(null);
+      setWindowSwitcherOpen(false);
+      showUrl(buildUrl('desktop'));
+    },
     toggleMax: (id) => setContainers((list) => list.map((win) => (win.id === id ? { ...win, maximized: !win.maximized, minimized: false } : win))),
-    move: (id, x, y) => setContainers((list) => list.map((win) => (win.id === id ? { ...win, x, y, maximized: false } : win))),
-    resize: (id, rect) => setContainers((list) => list.map((win) => (win.id === id ? { ...win, ...rect, maximized: false } : win))),
+    snap: (id, side) => {
+      const box = bounds();
+      setContainers((list) => list.map((win) => {
+        if (win.id !== id) return win;
+        if (!side) {
+          return win.restoreRect
+            ? { ...win, ...win.restoreRect, maximized: false, minimized: false, tiled: undefined, restoreRect: undefined }
+            : { ...win, maximized: false, tiled: undefined };
+        }
+        const half = Math.floor(box.w / 2);
+        return {
+          ...win,
+          x: side === 'left' ? 0 : half,
+          y: 0,
+          w: side === 'left' ? half : box.w - half,
+          h: box.h,
+          maximized: false,
+          minimized: false,
+          tiled: side,
+          restoreRect: win.restoreRect || { x: win.x, y: win.y, w: win.w, h: win.h },
+        };
+      }));
+    },
+    move: (id, x, y) => setContainers((list) => list.map((win) => (win.id === id ? { ...win, x, y, maximized: false, tiled: undefined, restoreRect: undefined } : win))),
+    resize: (id, rect) => setContainers((list) => list.map((win) => (win.id === id ? { ...win, ...rect, maximized: false, tiled: undefined, restoreRect: undefined } : win))),
     navigate,
     replaceUrl,
-  }), [buildUrl, focus, focusedId, navigate, openItem, openSudoContainer, replaceUrl, containers]);
+  }), [bounds, buildUrl, focus, focusedId, navigate, openItem, openSudoContainer, replaceUrl, containers, windowSwitcherOpen]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

@@ -10,6 +10,7 @@ import {
   type RefAttributes,
 } from "react";
 
+import { Symbol } from "../symbol";
 import { useControllable } from "../../share/internal/controllable";
 import { cx } from "../../share/internal/cx";
 import { usePress } from "../../share/internal/press";
@@ -87,7 +88,7 @@ export const Stepper: ForwardRefExoticComponent<StepperProps & RefAttributes<HTM
 
   // At its least or its most a button is only marked off, not turned off:
   // turned off, it would drop the focus it has.
-  const button = (direction: 1 | -1, label: string, path: string) => {
+  const button = (direction: 1 | -1, label: string) => {
     const spent = direction < 0 ? value <= min : value >= max;
     return (
       <button
@@ -105,17 +106,15 @@ export const Stepper: ForwardRefExoticComponent<StepperProps & RefAttributes<HTM
         onPointerLeave={release}
         onPointerCancel={release}
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d={path} />
-        </svg>
+        <Symbol name={direction < 0 ? 'control:stepper-minus' : 'control:stepper-plus'} size={16} />
       </button>
     );
   };
 
   return (
     <div ref={ref} role="group" className={cx("lg-glass lg-stepper", className)} data-disabled={disabled ? "" : undefined} data-size={size} {...props}>
-      {button(-1, "Decrease", "M3.5 8h9")}
-      {button(1, "Increase", "M3.5 8h9M8 3.5v9")}
+      {button(-1, "Decrease")}
+      {button(1, "Increase")}
       {/* It shows no number, but says it as it changes to those who can't see the one beside it. */}
       <output className="lg-stepper-value" aria-live="polite">
         {value}

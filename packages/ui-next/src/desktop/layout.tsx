@@ -6,15 +6,17 @@ import { pageComponent } from '../registry/page';
 import { loadPage } from './load-page';
 import { useCompact } from './compact';
 import { Dock } from '../components/Dock';
-import { TopBar } from '../components/TopBar';
+import { TopBar, TopBarSidebar } from '../components/TopBar';
+import { SidebarProvider } from '../components/sidebar';
 import { Apps } from './Apps';
-import { MetaIcon } from '../components/icons';
+import { Icon } from '../components/icon';
 import { useCovered } from './useCovered';
 import { WallpaperLayer } from '../components/wallpaper/WallpaperLayer';
 import { ContainerFrame } from '../containers/UnitContainerFrame';
 import { useContainerSession, ContainerSession } from '../containers/session';
 import { useDocumentTheme } from '../service/theme/useDocumentTheme';
 import { SudoGate } from '../components/sudo/SudoGate';
+import { WindowSwitcher } from './WindowSwitcher';
 import './desktop.css';
 import './interior.css';
 
@@ -113,23 +115,27 @@ function Chrome() {
   const root = useRef<HTMLDivElement>(null);
   useKeyboard(root);
   return (
-    <div ref={root} className={`desk theme--${theme}${covered ? ' is-covered' : ''}${compact ? ' is-compact' : ''}`}>
-      <WallpaperLayer />
-      <TopBar />
-      <div className="desk-workspace" ref={session?.workspaceRef}>
-        <DesktopWidgets />
-        {session?.containers.map((win) => <ContainerFrame key={win.id} win={win} />)}
+    <SidebarProvider defaultOpen={false} breakpoint={701} className="desk-sidebar-wrapper">
+      <div ref={root} className={`desk theme--${theme}${covered ? ' is-covered' : ''}${compact ? ' is-compact' : ''}`} data-ui-next-refraction="off">
+        <WallpaperLayer />
+        <TopBar />
+        <div className="desk-workspace" ref={session?.workspaceRef}>
+          <DesktopWidgets />
+          {session?.containers.map((win) => <ContainerFrame key={win.id} win={win} />)}
+        </div>
+        <Apps open={appsOpen} onClose={() => setAppsOpen(false)} />
+        <Dock
+          appsOpen={appsOpen}
+          onToggleApps={() => setAppsOpen((open) => !open)}
+          covered={covered}
+          compact={compact}
+          getIcon={(item) => <Icon icon={item.icon} title={i18n(item.displayName || item.name)} />}
+        />
+        <SudoGate />
+        {session?.windowSwitcherOpen ? <WindowSwitcher /> : null}
       </div>
-      <Apps open={appsOpen} onClose={() => setAppsOpen(false)} />
-      <Dock
-        appsOpen={appsOpen}
-        onToggleApps={() => setAppsOpen((open) => !open)}
-        covered={covered}
-        compact={compact}
-        getIcon={(item) => <MetaIcon icon={item.icon} title={item.displayName || item.name} />}
-      />
-      <SudoGate />
-    </div>
+      <TopBarSidebar />
+    </SidebarProvider>
   );
 }
 

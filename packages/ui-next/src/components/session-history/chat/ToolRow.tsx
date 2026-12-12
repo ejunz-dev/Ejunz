@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { i18n } from '@/i18n';
-import { IconApiOutline14, IconBrowseOutline16, IconCodeOutline16, IconEditOutline16, IconGlobeOutline14, IconSearchOutline16 } from '../icons';
+import { Symbol } from '../../symbol';
 import type { AgentAddonView, ChatMessage } from '../types';
 import { DisclosureRow } from '../primitives/DisclosureRow';
 import { StateDot } from '../primitives/StateDot';
@@ -22,16 +22,16 @@ export function ToolRow({ message, addons, onOpenFile, onOpenDetails }: { messag
         ? model.summary.slice(name.length + 3)
         : model.summary;
     const icon = model.variant === 'bash'
-        ? <IconApiOutline14 size={14} />
+        ? <Symbol name="history:api-outline-14" size={14} />
         : model.variant === 'read'
-            ? <IconBrowseOutline16 size={14} />
+            ? <Symbol name="history:browse-outline-16" size={14} />
             : model.variant === 'search'
-                ? <IconSearchOutline16 size={14} />
+                ? <Symbol name="history:search-outline-16" size={14} />
                 : model.variant === 'web'
-                    ? <>{name === 'web_fetch' ? <IconBrowseOutline16 size={14} /> : <IconGlobeOutline14 size={14} />}</>
+                    ? <>{name === 'web_fetch' ? <Symbol name="history:browse-outline-16" size={14} /> : <Symbol name="history:globe-outline-14" size={14} />}</>
                     : model.variant === 'write' || model.variant === 'edit'
-                        ? <IconEditOutline16 size={14} />
-                        : model.variant === 'code' ? <IconCodeOutline16 size={14} /> : '◈';
+                        ? <Symbol name="history:edit-outline-16" size={14} />
+                        : model.variant === 'code' ? <Symbol name="history:code-outline-16" size={14} /> : '◈';
     const expandable = Boolean(model.input || model.output);
     return <div className={css.root} data-variant={model.variant} data-state={model.state}>
         {model.state !== 'ok' && <span className={css.visuallyHidden}>{model.state === 'error' ? i18n('Failure') : i18n('Running')}</span>}
