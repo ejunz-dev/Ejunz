@@ -1,16 +1,9 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+import { Symbol } from '../../symbol'
 import { useVirtualizer } from './trajectory-virtualizer'
-import {
-  IconChevronRightOutline14,
-  IconSettingsOutline16,
-  IconSparkle16,
-  IconUserOutline16,
-  JsonTree,
-  MarkdownText,
-  Tooltip,
-} from './trajectory-primitives'
+import { JsonTree, MarkdownText, Tooltip } from './trajectory-primitives'
 import type {
   AssistantRequestConfig, ConversationPromptSnapshot,
 } from './trajectory-record'
@@ -57,75 +50,14 @@ function structuredPatch(_oldFile: string, _newFile: string, before: string, aft
   }
 }
 
-function ToolWrenchIcon(): ReactNode {
-  return (
-    <svg
-      width="13"
-      height="13"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      data-role-icon="wrench"
-      aria-hidden="true"
-    >
-      <path d="M14 3.3a3.8 3.8 0 0 1-4.8 4.8l-5.1 5.1a1.6 1.6 0 1 1-2.3-2.3l5.1-5.1A3.8 3.8 0 0 1 11.7 1l-2.3 2.3 2.3 2.3L14 3.3Z" />
-    </svg>
-  )
-}
-
-function InformationIcon(): ReactNode {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      data-role-icon="information"
-      aria-hidden="true"
-    >
-      <circle cx="8" cy="8" r="6.7" />
-      <circle cx="8" cy="5.5" r=".85" fill="currentColor" stroke="none" />
-      <path d="M8 7.75v3.4" strokeWidth="1.8" />
-    </svg>
-  )
-}
-
-function CompactedIcon(): ReactNode {
-  return (
-    <svg
-      width="13"
-      height="13"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      data-role-icon="compacted"
-      aria-hidden="true"
-    >
-      <path d="m2.5 2.5 3.75 3.75M3 6.25h3.25V3" />
-      <path d="m13.5 2.5-3.75 3.75M13 6.25H9.75V3" />
-      <path d="m2.5 13.5 3.75-3.75M3 9.75h3.25V13" />
-      <path d="m13.5 13.5-3.75-3.75M13 9.75H9.75V13" />
-    </svg>
-  )
-}
-
 const KIND_ICON: Record<TrajectoryCellKind, ReactNode> = {
-  system: <IconSettingsOutline16 size={13} />,
-  user: <IconUserOutline16 size={13} />,
-  context: <InformationIcon />,
-  compacted: <CompactedIcon />,
-  message: <IconSparkle16 size={13} />,
-  tool: <ToolWrenchIcon />,
-  subtool: <ToolWrenchIcon />,
+  system: <Symbol name="history:settings-outline-16" size={13} />,
+  user: <Symbol name="history:user-outline-16" size={13} />,
+  context: <Symbol name="trajectory:information" size={14} />,
+  compacted: <Symbol name="trajectory:compacted" size={13} />,
+  message: <Symbol name="history:sparkle-16" size={13} />,
+  tool: <Symbol name="trajectory:tool" size={13} />,
+  subtool: <Symbol name="trajectory:tool" size={13} />,
 }
 
 interface TableRecord {
@@ -1153,7 +1085,7 @@ function SourceBlocks({
                 <span className={css.sourceBlockLabel}>
                   {`Block #${index + 1} ${block.type}`}
                 </span>
-                <IconChevronRightOutline14 className={css.sourceBlockJumpIcon} size={12} />
+                <Symbol name="history:chevron-right-outline-14" className={css.sourceBlockJumpIcon} size={12} />
               </button>
             )
             : (
@@ -1239,22 +1171,7 @@ function AssistantToolCalls({
               if (call.callId !== undefined) onOpenCall(call.callId)
             }}
           >
-            <svg
-              className={css.assistantToolCallIcon}
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <Symbol name="trajectory:tool" className={css.assistantToolCallIcon} size={12} />
             <span className={css.assistantToolCallText}>
               <span className={css.assistantToolCallName}>
                 {call.toolName ?? 'tool-call'}
@@ -1271,24 +1188,7 @@ function AssistantToolCalls({
 }
 
 function ToolGlyph() {
-  return (
-    <svg
-      className={css.toolCatalogIcon}
-      width="12"
-      height="12"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
+  return <Symbol name="trajectory:tool" className={css.toolCatalogIcon} size={12} />;
 }
 
 function ToolCatalog({ tools }: { tools: ConversationPromptSnapshot['tools'] }) {
@@ -1298,7 +1198,7 @@ function ToolCatalog({ tools }: { tools: ConversationPromptSnapshot['tools'] }) 
       {tools.map((tool, index) => (
         <details className={css.toolCatalogItem} key={`${tool.name}:${index}`}>
           <summary className={css.toolCatalogSummary}>
-            <IconChevronRightOutline14 className={css.toolCatalogChevron} size={12} />
+            <Symbol name="history:chevron-right-outline-14" className={css.toolCatalogChevron} size={12} />
             <ToolGlyph />
             <span className={css.toolCatalogName}>{tool.name}</span>
             <span className={css.toolCatalogDescription}>{tool.description}</span>
@@ -1464,7 +1364,7 @@ function MarkdownRecordContent({
             onClick={() => { onThinkingExpandedChange(!thinkingExpanded) }}
           >
             Thinking
-            <IconChevronRightOutline14 className={css.thinkingChevron} size={12} />
+            <Symbol name="history:chevron-right-outline-14" className={css.thinkingChevron} size={12} />
           </button>
           {thinkingExpanded && (
             <MarkdownFragment
@@ -1747,7 +1647,7 @@ function OverviewSection({
           onClick={onOpen}
         >
           <span>{label}</span>
-          <IconChevronRightOutline14 className={css.overviewTitleIcon} size={12} />
+          <Symbol name="history:chevron-right-outline-14" className={css.overviewTitleIcon} size={12} />
         </button>
       </h3>
       <div
@@ -2877,7 +2777,7 @@ export function TrajectoryTable({
                               ? 'Compacted'
                               : 'Assistant Message'}
                           </span>
-                          <IconChevronRightOutline14
+                          <Symbol name="history:chevron-right-outline-14"
                             className={css.overviewHierarchyJumpIconTight}
                             size={11}
                           />
@@ -3001,7 +2901,7 @@ export function TrajectoryTable({
                           onClick={() => { activateTab('source') }}
                         >
                           <span>{messageSourceLabel(selected.cell.messageSource)}</span>
-                          <IconChevronRightOutline14
+                          <Symbol name="history:chevron-right-outline-14"
                             className={css.overviewHierarchyJumpIconTight}
                             size={11}
                           />
@@ -3026,7 +2926,7 @@ export function TrajectoryTable({
                             }}
                           >
                             <span>Request #{selectedAssistantRequest ?? '—'}</span>
-                            <IconChevronRightOutline14
+                            <Symbol name="history:chevron-right-outline-14"
                               className={css.overviewHierarchyJumpIconTight}
                               size={11}
                             />
@@ -3039,7 +2939,7 @@ export function TrajectoryTable({
                             onClick={() => { openRecordSummary(selectedParentMessage) }}
                           >
                             <span>Assistant Message</span>
-                            <IconChevronRightOutline14
+                            <Symbol name="history:chevron-right-outline-14"
                               className={css.overviewHierarchyJumpIconTight}
                               size={11}
                             />
@@ -3052,7 +2952,7 @@ export function TrajectoryTable({
                             onClick={() => { openRecordSummary(selectedParentTool) }}
                           >
                             <span>Tool Call</span>
-                            <IconChevronRightOutline14
+                            <Symbol name="history:chevron-right-outline-14"
                               className={css.overviewHierarchyJumpIconTight}
                               size={11}
                             />

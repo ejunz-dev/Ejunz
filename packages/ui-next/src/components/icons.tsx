@@ -29,14 +29,20 @@ function safeIconSrc(value: string): string | undefined {
   return undefined;
 }
 
-export function MetaIcon({ icon, title, size = 18, className }: IconProps & { icon?: IconSource; title: string }) {
+function colorForTitle(title: string): string {
+  let hash = 0;
+  for (const character of title) hash = Math.imul(hash, 31) + character.charCodeAt(0) | 0;
+  return `hsl(${(hash >>> 0) % 360} 72% 48%)`;
+}
+
+export function MetaIcon({ icon, title, size = 18, className, fill = true }: IconProps & { icon?: IconSource; title: string; fill?: boolean }) {
   if (icon && 'src' in icon) {
     const src = safeIconSrc(icon.src);
     if (src) return <img src={src} alt="" aria-hidden="true" width={size} height={size} draggable={false} className={className} />;
   }
   const text = icon && 'text' in icon ? icon.text.trim() : '';
-  const fallback = title.trim().slice(0, 1).toUpperCase() || '?';
-  return <span aria-hidden="true" className={className} style={{ fontSize: Math.round(size * 0.8), lineHeight: 1 }}>{text || fallback}</span>;
+  const fallback = Array.from(title.trim())[0]?.toUpperCase() || '?';
+  return <span aria-hidden="true" className={className} style={{ display: 'grid', width: fill ? '100%' : size, height: fill ? '100%' : size, placeItems: 'center', borderRadius: fill ? 'inherit' : Math.round(size * 0.24), backgroundColor: colorForTitle(title), color: '#fff', fontSize: Math.round(size * 0.62), fontWeight: 600, lineHeight: 1 }}>{text || fallback}</span>;
 }
 
 export function BackIcon({ size = 15, className }: IconProps) {

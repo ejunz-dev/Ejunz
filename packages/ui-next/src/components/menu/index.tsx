@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { Button } from "../button";
+import { Symbol } from "../symbol";
 import { cx } from "../../share/internal/cx";
 import { quiet, unseen } from "../../share/internal/lens";
 import { listen, plateOf, Rows, Surface, type MenuEntry, type MenuItem } from "../../share/internal/menu-rows";
@@ -50,13 +51,7 @@ const curve = (points: number[], at: number) => {
   return points[index]! + (points[index + 1]! - points[index]!) * (at * (points.length - 1) - index);
 };
 
-const ellipsis = (
-  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-    <circle cx="3" cy="8" r="1.4" />
-    <circle cx="8" cy="8" r="1.4" />
-    <circle cx="13" cy="8" r="1.4" />
-  </svg>
-);
+const ellipsis = <Symbol name="history:ellipsis-outline-16" size={16} />;
 
 export const Menu: ForwardRefExoticComponent<MenuProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
   HTMLDivElement,

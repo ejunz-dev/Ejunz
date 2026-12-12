@@ -1,13 +1,25 @@
 import { useEffect, useMemo, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import brandMark from '../../../pub/nav-logo-small_dark.png';
-import { usePageData, useUiContext, useUserContext } from '../../context/page-data';
+import { useUiContext, useUserContext } from '../../context/page-data';
 import { useNavigate } from '../../context/router';
 import { useBuildUrl } from '../../hooks/use-build-url';
 import { useRouteMap } from '../../hooks/use-route-map';
 import { i18n } from '../../service/i18n';
-import { containerSectionForPage } from '../../registry/container';
 import { useContainerNavigate, useContainerSession } from '../../containers/session';
-import { MetaIcon, type IconSource } from '../icons';
+import { Symbol } from '../symbol';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarTrigger,
+  useSidebar,
+} from '../sidebar';
 
 interface NavItem {
   name: string;
@@ -15,18 +27,6 @@ interface NavItem {
   args?: Record<string, string>;
   prefix?: string;
   href?: string;
-  icon?: IconSource;
-}
-
-function pageKey(name: string, template: string): string {
-  if (name === 'desktop') return name;
-  const fromTemplate = typeof template === 'string' ? template.replace(/\.html$/, '') : '';
-  return fromTemplate || name;
-}
-
-function isActive(item: NavItem, page: string): boolean {
-  if (item.prefix) return page === item.name || page.startsWith(item.prefix);
-  return page === item.name;
 }
 
 function isNavigable(item: NavItem, routeMap: Record<string, string>): boolean {
@@ -118,7 +118,7 @@ function TopBarLink({ href, to, params, onClick, target, download = false, child
   return <a href={resolvedHref} onClick={handleClick} target={target} download={download} {...rest}>{children}</a>;
 }
 
-function LogoutButton() {
+function LogoutButton({ sidebar = false }: { sidebar?: boolean }) {
   const [busy, setBusy] = useState(false);
   const buildUrl = useBuildUrl();
   const logout = async () => {
@@ -132,10 +132,145 @@ function LogoutButton() {
       window.location.href = buildUrl('user_logout');
     }
   };
+  const label = busy ? i18n('Logging out…') : i18n('Logout');
+  if (sidebar) return <SidebarMenuButton onClick={() => void logout()} disabled={busy}>{label}</SidebarMenuButton>;
+  return <button type="button" className="desk-menu__item" role="menuitem" onClick={() => void logout()} disabled={busy}>{label}</button>;
+}
+
+export function TopBarSidebar() {
+  const ui = useUiContext();
+  const user = useUserContext();
+  const routeMap = useRouteMap();
+  const buildUrl = useBuildUrl();
+  const session = useContainerSession();
+  const { setOpenMobile } = useSidebar();
+  const navItems = readNavItems(ui.navItems).filter((item) => isNavigable(item, routeMap));
+  const guest = isGuest(user);
+  const uid = String(user._id ?? '');
+  const currentDomain = String(ui.domainId || 'system');
+  const domains = useMemo(() => (Array.isArray(ui.joinedDomains) ? ui.joinedDomains as DomainItem[] : []), [ui.joinedDomains]);
+  const domainTarget = routeMap.manage_setting ? 'manage_setting' : undefined;
+  const navDropdown = ui.navDropdown && typeof ui.navDropdown === 'object' ? ui.navDropdown as NavDropdownData : {};
+  const adminItems = (Array.isArray(navDropdown.items) ? navDropdown.items : []).filter((item) => routeMap[item.name]);
+  const closeSidebar = () => setOpenMobile(false);
+
   return (
-    <button type="button" className="desk-menu__item" role="menuitem" onClick={() => void logout()} disabled={busy}>
-      {busy ? i18n('Logging out…') : i18n('Logout')}
-    </button>
+    <Sidebar className="desk-mobile-sidebar" collapsible="offcanvas" aria-label={i18n('Menus')}>
+      <SidebarHeader className="desk-mobile-sidebar__header">
+        <div className="desk-mobile-sidebar__brand">
+          <img src={brandMark} alt="" />
+          <span>{i18n('Menus')}</span>
+        </div>
+        <button type="button" className="desk-mobile-sidebar__close" aria-label={i18n('Close')} onClick={closeSidebar}>
+          <Symbol name="history:close-outline-16" size={18} />
+        </button>
+      </SidebarHeader>
+      <SidebarContent>
+        {navItems.length ? (
+          <SidebarGroup>
+            <SidebarGroupLabel>{i18n('Menus')}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {navItems.map((item) => {
+                  const label = i18n(item.displayName || item.name);
+                  const href = item.href || buildUrl(item.name, item.args);
+                  return (
+                    <SidebarMenuItem key={`${item.name}:${item.href || item.prefix || ''}`}>
+                      <SidebarMenuButton
+                        render={<a href={href} />}
+                        onClick={(event) => {
+                          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                          event.preventDefault();
+                          closeSidebar();
+                          session?.openItem(item);
+                        }}
+                      >
+                        {label}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ) : null}
+        {guest ? null : (
+          <>
+            {domains.length ? (
+              <SidebarGroup>
+                <SidebarGroupLabel>{i18n('desktop_domain')}</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {domains.map((domain) => {
+                      const id = String(domain._id || 'system');
+                      return (
+                        <SidebarMenuItem key={id}>
+                          <SidebarMenuButton isActive={id === currentDomain} render={(
+                            <TopBarLink
+                              to={domainTarget}
+                              href={domainTarget ? undefined : '/'}
+                              params={domainTarget ? { domainId: id } : undefined}
+                              onClick={closeSidebar}
+                            />
+                          )}>
+                            {domain.name || id}
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      );
+                    })}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            ) : null}
+            <SidebarGroup>
+              <SidebarGroupLabel>{user.uname || `#${uid}`}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {routeMap.user_detail ? (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton render={<TopBarLink href={buildUrl('user_detail', { uid })} onClick={closeSidebar} />}>
+                        {i18n('My Profile')}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ) : null}
+                  {routeMap.desktop_messages ? (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton render={<TopBarLink to="desktop_messages" onClick={closeSidebar} />}>
+                        {i18n('desktop_messages')}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ) : null}
+                  {routeMap.manage_setting ? (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton render={<TopBarLink to="manage_setting" onClick={closeSidebar} />}>
+                        {i18n('Settings')}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ) : null}
+                  <SidebarMenuItem><LogoutButton sidebar /></SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+            {adminItems.length ? (
+              <SidebarGroup>
+                <SidebarGroupLabel>{i18n('Management')}</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {adminItems.map((item) => (
+                      <SidebarMenuItem key={item.name}>
+                        <SidebarMenuButton render={<TopBarLink to={item.name} params={item.args} onClick={closeSidebar} />}>
+                          {i18n(item.displayName || item.name)}
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            ) : null}
+          </>
+        )}
+      </SidebarContent>
+    </Sidebar>
   );
 }
 
@@ -145,13 +280,11 @@ export interface TopBarProps {
 }
 
 export function TopBar({ className = 'desk-topbar', id = 'topbar' }: TopBarProps) {
-  const { name, template } = usePageData();
   const ui = useUiContext();
   const user = useUserContext();
   const routeMap = useRouteMap();
   const buildUrl = useBuildUrl();
   const clock = useClock();
-  const page = pageKey(name, template);
   const guest = isGuest(user);
   const session = useContainerSession();
   const navItems = readNavItems(ui.navItems).filter((item) => isNavigable(item, routeMap));
@@ -165,25 +298,12 @@ export function TopBar({ className = 'desk-topbar', id = 'topbar' }: TopBarProps
   const [domainOpen, setDomainOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
-  const [appOpen, setAppOpen] = useState(false);
   const closeMenus = () => {
     setDomainOpen(false);
     setUserOpen(false);
     setAdminOpen(false);
-    setAppOpen(false);
   };
-  useMenuCloser(domainOpen || userOpen || adminOpen || appOpen, closeMenus);
-
-  const alive = session?.containers.filter((win) => !win.closing) ?? [];
-  const front = alive.find((win) => win.id === session?.focusedId && !win.minimized)
-    ?? alive.filter((win) => !win.minimized).sort((a, b) => b.z - a.z)[0];
-  const frontRoute = front ? pageKey(front.page.name, front.page.template) : '';
-  const frontContext = front?.page.args.UiContext || ui;
-  const frontSection = containerSectionForPage(frontRoute, frontContext);
-  const launchPage = typeof frontSection?.launchPage === 'string' ? frontSection.launchPage : '';
-  const frontItem = navItems.find((item) => isActive(item, launchPage || frontRoute));
-  const appName = front ? i18n(frontItem?.displayName || front.title) : i18n('Desktop');
-  const appDetail = front && front.title !== appName ? front.title : '';
+  useMenuCloser(domainOpen || userOpen || adminOpen, closeMenus);
 
   const uid = String(user._id ?? '');
   const avatar = user.avatarUrl || user.avatar;
@@ -196,52 +316,15 @@ export function TopBar({ className = 'desk-topbar', id = 'topbar' }: TopBarProps
           <img src={brandMark} alt="" />
         </a>
         <nav className="desk-topbar__nav" aria-label={i18n('Menus')}>
-        {front ? (
-          <div className="desk-menu desk-menu--app">
-            <button
-              type="button"
-              className="desk-app desk-menu__trigger"
-              aria-expanded={appOpen}
-              aria-haspopup="menu"
-              title={appDetail ? `${appName}: ${appDetail}` : appName}
-              onClick={() => {
-                setDomainOpen(false);
-                setUserOpen(false);
-                setAdminOpen(false);
-                setAppOpen((open) => !open);
-              }}
-            >
-              <MetaIcon icon={frontItem?.icon} title={appName} size={16} />
-              <span className="desk-app__name">{appName}</span>
-              {appDetail ? <span className="desk-app__detail">{appDetail}</span> : null}
-            </button>
-            {appOpen ? (
-              <div className="desk-menu__panel" role="menu">
-                <div className="desk-menu__label">{appName}</div>
-                <button type="button" className="desk-menu__item" role="menuitem" onClick={() => { session?.minimize(front.id); closeMenus(); }}>{i18n('Minimize')}</button>
-                <button type="button" className="desk-menu__item" role="menuitem" onClick={() => { session?.toggleMax(front.id); closeMenus(); }}>{front.maximized ? i18n('Restore Size') : i18n('Maximize')}</button>
-                <button type="button" className="desk-menu__item" role="menuitem" onClick={() => { session?.close(front.id); closeMenus(); }}>{i18n('Close Container')}</button>
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          <span className="desk-app desk-app--idle">
-            <MetaIcon icon={frontItem?.icon} title={appName} size={16} />
-            <span className="desk-app__name">{i18n('Desktop')}</span>
-          </span>
-        )}
-          <div className="desk-topbar__items" aria-label={i18n('Menus')}>
+          <div className="desk-topbar__items">
             {navItems.map((item) => {
-              const itemPage = launchPage || frontRoute || page;
-              const active = isActive(item, itemPage);
               const label = i18n(item.displayName || item.name);
               const href = item.href || buildUrl(item.name, item.args);
               return (
                 <a
                   key={`${item.name}:${item.href || item.prefix || ''}`}
                   href={href}
-                  className={`desk-topbar__link desk-topbar__nav-item${active ? ' is-active' : ''}`}
-                  aria-current={active ? 'page' : undefined}
+                  className="desk-topbar__link desk-topbar__nav-item"
                   title={label}
                   onClick={(event) => {
                     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -259,7 +342,7 @@ export function TopBar({ className = 'desk-topbar', id = 'topbar' }: TopBarProps
       </div>
       <div className="desk-topbar__side desk-topbar__side--right">
         {guest ? null : (
-          <>
+          <div className="desk-topbar__desktop-actions">
             <div className="desk-menu">
               <button
                 type="button"
@@ -342,9 +425,10 @@ export function TopBar({ className = 'desk-topbar', id = 'topbar' }: TopBarProps
                 ) : null}
               </div>
             ) : null}
-          </>
+          </div>
         )}
         <time className="desk-clock" dateTime={new Date().toISOString()}>{clock}</time>
+        <SidebarTrigger className="desk-topbar__nav-toggle desk-topbar__btn" aria-label={i18n('Menus')} />
       </div>
     </header>
   );

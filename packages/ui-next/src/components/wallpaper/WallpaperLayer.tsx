@@ -14,7 +14,12 @@ export function WallpaperLayer() {
   const background = [dim, image, presetCss].filter(Boolean).join(', ') || undefined;
   return (
     <div className="desk-wallpaper" aria-hidden>
-      <div key={`${wallpaperKey(wallpaper)}:${url ?? ''}:${prefs.blur}`} className={`desk-wallpaper__in${prefs.blur && photo ? ' is-blur' : ''}`} style={background ? { background } : undefined} />
+      <div
+        key={`${wallpaperKey(wallpaper)}:${url ?? ''}:${prefs.blur}`}
+        className={`desk-wallpaper__in${prefs.blur && photo ? ' is-blur' : ''}`}
+        data-ui-next-backdrop=""
+        style={background ? { background } : undefined}
+      />
     </div>
   );
 }

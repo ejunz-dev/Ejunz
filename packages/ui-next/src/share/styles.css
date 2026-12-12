@@ -497,6 +497,31 @@
   background-color: var(--lg-button-fill);
 }
 
+@media (pointer: coarse) {
+  :is(.desk, .desk-unit) .lg-button.lg-glass {
+    --lg-mobile-button-surface: var(--desk-bg, var(--win-body, Canvas));
+    --lg-mobile-button-active: color-mix(in srgb, var(--lg-mobile-button-surface) 88%, var(--fg, var(--win-body-fg, CanvasText)));
+    --lg-glass: var(--lg-mobile-button-surface);
+    --lg-glass-active: var(--lg-mobile-button-active);
+    --lg-field-glass: var(--lg-mobile-button-surface);
+    --lg-field-glass-active: var(--lg-mobile-button-active);
+    background-image: none;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg, var(--win-body-fg, CanvasText)) 12%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :is(.desk, .desk-unit) .lg-button.lg-glass:not([data-variant="filled"], [data-destructive]) {
+    background-color: var(--lg-mobile-button-surface);
+  }
+
+  :is(.desk, .desk-unit) .lg-button.lg-glass[data-destructive]:not([data-variant="filled"]) {
+    --lg-button-fill: var(--lg-destructive);
+    background-color: var(--lg-button-fill);
+  }
+
+}
+
 .lg-button:focus-visible,
 .lg-tab:focus-visible,
 .lg-switch:focus-visible,
@@ -2939,12 +2964,44 @@ button.lg-sheet-handle:focus-visible {
   justify-content: flex-end;
 }
 
+.lg-sidebar[data-mobile] {
+  --lg-sidebar-mobile-surface: var(--lg-sidebar-opaque, Canvas);
+  --lg-glass: var(--lg-sidebar-mobile-surface);
+  --lg-glass-clear: var(--lg-sidebar-mobile-surface);
+  --lg-glass-active: var(--lg-sidebar-mobile-surface);
+  --lg-field-glass: var(--lg-sidebar-mobile-surface);
+  --lg-field-glass-active: var(--lg-sidebar-mobile-surface);
+  --lg-sidebar-glass: var(--lg-sidebar-mobile-surface);
+  --lg-surface: var(--lg-sidebar-mobile-surface);
+  --lg-within: var(--lg-sidebar-mobile-surface);
+  --lg-within-active: var(--lg-sidebar-mobile-surface);
+}
+
 .lg-sidebar[data-mobile] .lg-sidebar-panel.lg-glass {
   width: min(var(--lg-sidebar-width-mobile, 280px), 100%);
   pointer-events: auto;
   transition:
     translate var(--lg-sidebar-ease),
     visibility 0s;
+}
+
+.lg-sidebar[data-mobile] .lg-glass {
+  --lg-glass: var(--lg-sidebar-mobile-surface);
+  --lg-glass-clear: var(--lg-sidebar-mobile-surface);
+  --lg-glass-active: var(--lg-sidebar-mobile-surface);
+  --lg-field-glass: var(--lg-sidebar-mobile-surface);
+  --lg-field-glass-active: var(--lg-sidebar-mobile-surface);
+  --lg-sidebar-glass: var(--lg-sidebar-mobile-surface);
+  --lg-surface: var(--lg-sidebar-mobile-surface);
+  --lg-within: var(--lg-sidebar-mobile-surface);
+  --lg-within-active: var(--lg-sidebar-mobile-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-image: none;
+}
+
+.lg-sidebar[data-mobile] .lg-glass[data-tint] {
+  background-color: var(--lg-sidebar-mobile-surface);
 }
 
 .lg-sidebar[data-mobile][data-state="collapsed"] .lg-sidebar-panel.lg-glass {
@@ -3465,6 +3522,19 @@ button.lg-sheet-handle:focus-visible {
   white-space: nowrap;
   pointer-events: none;
   animation: lg-sidebar-tip 150ms var(--lg-ease);
+}
+
+@media (pointer: coarse) {
+  .lg-sidebar-tooltip.lg-glass {
+    --lg-glass: Canvas;
+    --lg-glass-clear: Canvas;
+    --lg-sidebar-glass: Canvas;
+    background-color: Canvas;
+    background-image: none;
+    box-shadow: 0 1px 3px color-mix(in srgb, CanvasText 18%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 @keyframes lg-sidebar-tip {

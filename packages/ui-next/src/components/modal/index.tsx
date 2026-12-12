@@ -17,6 +17,7 @@ import {
   useState,
 } from "react";
 import { Button, type ButtonProps } from "../button";
+import { Symbol } from "../symbol";
 import { Card, type Latest } from "../dialog";
 import { cx } from "../../share/internal/cx";
 import { useAhead } from "../../share/internal/modal";
@@ -101,9 +102,7 @@ export const ModalClose: ForwardRefExoticComponent<ButtonProps & RefAttributes<H
       aria-label={cross ? "Close" : undefined}
       icon={
         cross ? (
-          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
-            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
-          </svg>
+          <Symbol name="history:close-outline-16" size={16} />
         ) : (
           icon
         )

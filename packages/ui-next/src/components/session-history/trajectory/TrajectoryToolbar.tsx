@@ -1,5 +1,5 @@
 
-import { IconSearchOutline16 } from './trajectory-primitives'
+import { Symbol } from '../../symbol'
 import css from './TrajectoryToolbar.module.css'
 
 export interface TrajectoryToolbarProps {
@@ -49,15 +49,7 @@ export function TrajectoryToolbar({
             title={actualDuration ? t('toolbar.useEqualWidth') : t('toolbar.useActualDuration')}
             onClick={() => { onActualDurationChange(!actualDuration) }}
           >
-            <svg
-              className={css.toggleIcon}
-              viewBox="0 0 16 16"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle cx="8" cy="8" r="5.25" />
-              <path d="M8 4.75V8l2.25 1.5" />
-            </svg>
+            <Symbol name="trajectory:duration" size={12} className={css.toggleIcon} />
             {t('toolbar.duration')}
           </button>
           <button
@@ -81,9 +73,7 @@ export function TrajectoryToolbar({
             title={allTurnsCollapsed ? t('toolbar.expandTurns') : t('toolbar.collapseTurns')}
             onClick={onToggleAllTurns}
           >
-            <span className={css.actionIcon} aria-hidden="true">
-              {allTurnsCollapsed ? '⊞' : '⊟'}
-            </span>
+            <Symbol name={allTurnsCollapsed ? 'control:expand-all' : 'control:collapse-all'} size={14} className={css.actionIcon} />
             {t('toolbar.turns')}
           </button>
           <button
@@ -94,9 +84,7 @@ export function TrajectoryToolbar({
             title={allAssistantsCollapsed ? t('toolbar.expandCalls') : t('toolbar.collapseCalls')}
             onClick={onToggleAllAssistants}
           >
-            <span className={css.actionIcon} aria-hidden="true">
-              {allAssistantsCollapsed ? '⊞' : '⊟'}
-            </span>
+            <Symbol name={allAssistantsCollapsed ? 'control:expand-all' : 'control:collapse-all'} size={14} className={css.actionIcon} />
             {t('toolbar.calls')}
           </button>
           <button
@@ -107,9 +95,7 @@ export function TrajectoryToolbar({
             title={allPluginsCollapsed ? t('toolbar.expandPlugins') : t('toolbar.collapsePlugins')}
             onClick={onToggleAllPlugins}
           >
-            <span className={css.actionIcon} aria-hidden="true">
-              {allPluginsCollapsed ? '⊞' : '⊟'}
-            </span>
+            <Symbol name={allPluginsCollapsed ? 'control:expand-all' : 'control:collapse-all'} size={14} className={css.actionIcon} />
             {t('toolbar.plugins')}
           </button>
           <button
@@ -120,14 +106,12 @@ export function TrajectoryToolbar({
             title={allHostsCollapsed ? t('toolbar.expandHosts') : t('toolbar.collapseHosts')}
             onClick={onToggleAllHosts}
           >
-            <span className={css.actionIcon} aria-hidden="true">
-              {allHostsCollapsed ? '⊞' : '⊟'}
-            </span>
+            <Symbol name={allHostsCollapsed ? 'control:expand-all' : 'control:collapse-all'} size={14} className={css.actionIcon} />
             {t('toolbar.hosts')}
           </button>
         </div>
         <div className={css.search}>
-          <IconSearchOutline16 size={11} className={css.searchIcon} />
+          <Symbol name="history:search-outline-16" size={11} className={css.searchIcon} />
           <input
             type="search"
             className={css.searchInput}

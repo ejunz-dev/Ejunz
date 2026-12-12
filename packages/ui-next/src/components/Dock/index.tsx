@@ -7,7 +7,8 @@ import { i18n } from '../../service/i18n';
 import { footerShown, useFooterPins } from './footer';
 import { containerSectionForPage } from '../../registry/container';
 import { useContainerSession } from '../../containers/session';
-import { GridIcon, type IconSource } from '../icons';
+import { Symbol } from '../symbol';
+import type { IconSource } from '../icon';
 
 interface NavItem {
   name: string;
@@ -321,7 +322,7 @@ export function Dock({ appsOpen, onToggleApps, covered, compact, getIcon }: Dock
           >
             <span className="desk-tile__face">
               <span className="desk-tile__disc" >
-                <GridIcon size={22} />
+                <Symbol name="common:grid" size={22} />
               </span>
             </span>
             <span className="desk-tile__dot desk-tile__dot--idle" />

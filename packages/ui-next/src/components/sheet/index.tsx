@@ -14,6 +14,7 @@ import {
 } from "react";
 
 import { Button } from "../button";
+import { Symbol } from "../symbol";
 import { cx } from "../../share/internal/cx";
 import { AHEAD, hide, lock, useAhead } from "../../share/internal/modal";
 import { useRefraction } from "../../share/internal/refraction";
@@ -478,9 +479,7 @@ function Panel({
                 data-side={action != null ? "near" : "far"}
                 aria-label="Close"
                 icon={
-                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
-                    <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
-                  </svg>
+                  <Symbol name="history:close-outline-16" size={16} />
                 }
                 onClick={() => latest.current.open && latest.current.ask(false)}
               />

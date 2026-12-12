@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Notification } from '../components/notification';
-import { BackIcon, ForwardIcon, MetaIcon, type IconSource } from '../components/icons';
+import { Icon, type IconSource } from '../components/icon';
+import { Symbol } from '../components/symbol';
 import { PageDataProvider, usePageData, useUserContext, type PageData } from '../context/page-data';
 import { useBuildUrl } from '../hooks/use-build-url';
 import { useRouteMap } from '../hooks/use-route-map';
@@ -670,7 +671,7 @@ export default function ManageSetting() {
             openSettingItem(item);
           }}
         >
-          <span className="desk-settings__item-leading"><MetaIcon title={i18n(family)} size={18} /><span>{i18n(family)}</span></span>
+          <span className="desk-settings__item-leading"><Icon title={i18n(family)} size={18} fill={false} /><span>{i18n(family)}</span></span>
           {rows.length ? <span className="desk-settings__family-count">{rows.length}</span> : null}
         </button>
       );
@@ -685,7 +686,7 @@ export default function ManageSetting() {
         onClick={() => openSettingItem(item)}
       >
         <span className="desk-settings__item-leading">
-          <MetaIcon icon={item.icon} title={i18n(item.displayName || item.name)} size={18} />
+          <Icon icon={item.icon} title={i18n(item.displayName || item.name)} size={18} fill={false} />
           <span className="desk-settings__item-copy">
             <span>{i18n(item.displayName || item.name)}</span>
             {item.description ? <small>{i18n(item.description)}</small> : null}
@@ -714,7 +715,7 @@ export default function ManageSetting() {
                 aria-current={activeFamily === family.name ? 'page' : undefined}
                 onClick={() => selectSection(family.name)}
               >
-                <MetaIcon icon={family.icon} title={i18n(family.displayName || family.name)} size={18} />
+                <Icon icon={family.icon} title={i18n(family.displayName || family.name)} size={18} fill={false} />
                 <span>{i18n(family.displayName || family.name)}</span>
                 {hasChanges ? <span className="desk-settings__dot" aria-label={i18n('changed')} /> : null}
               </button>
@@ -745,10 +746,10 @@ export default function ManageSetting() {
                 <div className="desk-settings__history-layout">
                   <div className="desk-settings__history-controls" role="group" aria-label={i18n('Page history')}>
                     <button type="button" className="desk-settings__history-button" aria-label={i18n('Back')} disabled={!canGoBack} onClick={() => movePanelHistory(-1)}>
-                      <BackIcon />
+                      <Symbol name="common:back" size={15} />
                     </button>
                     <button type="button" className="desk-settings__history-button" aria-label={i18n('Forward')} disabled={!canGoForward} onClick={() => movePanelHistory(1)}>
-                      <ForwardIcon />
+                      <Symbol name="common:forward" size={15} />
                     </button>
                   </div>
                   <div className="desk-settings__history-title">
@@ -766,10 +767,10 @@ export default function ManageSetting() {
                 <div className="desk-settings__history-layout">
                   <div className="desk-settings__history-controls" role="group" aria-label={i18n('Page history')}>
                     <button type="button" className="desk-settings__history-button" aria-label={i18n('Back')} disabled={!canGoBack} onClick={() => movePanelHistory(-1)}>
-                      <BackIcon />
+                      <Symbol name="common:back" size={15} />
                     </button>
                     <button type="button" className="desk-settings__history-button" aria-label={i18n('Forward')} disabled={!canGoForward} onClick={() => movePanelHistory(1)}>
-                      <ForwardIcon />
+                      <Symbol name="common:forward" size={15} />
                     </button>
                   </div>
                   <div className="desk-settings__history-title">

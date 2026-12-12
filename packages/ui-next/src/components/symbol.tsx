@@ -1,10 +1,52 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
+import * as SharedIcons from './icons';
+import * as SessionHistoryIcons from './session-history/icons';
+
+type GlyphProps = { size?: number; className?: string };
+type Glyph = ComponentType<GlyphProps>;
+
+function kebab(value: string): string {
+  return value
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replace(/([A-Za-z])(\d+)/g, '$1-$2')
+    .toLowerCase();
+}
+
+function namedGlyphs(
+  source: object,
+  namespace: string,
+  accepts: (name: string) => boolean,
+  strip: (name: string) => string,
+): Record<string, Glyph> {
+  return Object.fromEntries(
+    Object.entries(source)
+      .filter(([name, value]) => accepts(name) && typeof value === 'function')
+      .map(([name, value]) => [`${namespace}:${kebab(strip(name))}`, value as Glyph]),
+  );
+}
+
+const BUILTIN_GLYPHS: Record<string, Glyph> = {
+  'control:clear': ({ size = 16, className }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className={className}><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1ZM8 8.99l1.8 1.8.99-.99-1.8-1.8 1.8-1.8-.99-.99L8 7.01l-1.8-1.8-.99.99 1.8 1.8-1.8 1.8.99.99z" /></svg>,
+  'control:select-expand': ({ size = 16, className }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}><path d="m5 6.5 3-3 3 3M5 9.5l3 3 3-3" /></svg>,
+  'control:stepper-minus': ({ size = 16, className }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className={className}><path d="M3.5 8h9" /></svg>,
+  'control:stepper-plus': ({ size = 16, className }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className={className}><path d="M3.5 8h9M8 3.5v9" /></svg>,
+  'control:expand-all': ({ size = 16, className }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true" className={className}><rect x="2" y="2" width="12" height="12" rx="2" /><path d="M8 5v6M5 8h6" /></svg>,
+  'control:collapse-all': ({ size = 16, className }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true" className={className}><rect x="2" y="2" width="12" height="12" rx="2" /><path d="M5 8h6" /></svg>,
+  'security:phone': ({ size = 20, className }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></svg>,
+  'security:shield': ({ size = 20, className }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" /><path d="m9 12 2 2 4-4" /></svg>,
+  'security:key': ({ size = 20, className }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}><circle cx="8" cy="15" r="4" /><path d="M11 12 19 4M16 4h4v4" /></svg>,
+  'security:desktop': ({ size = 20, className }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}><rect x="4" y="5" width="16" height="11" rx="1.5" /><path d="M2 19h20" /></svg>,
+  'trajectory:duration': ({ size = 16, className }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}><circle cx="8" cy="8" r="5.25" /><path d="M8 4.75V8l2.25 1.5" /></svg>,
+  'trajectory:tool': ({ size = 16, className }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}><path d="M14 3.3a3.8 3.8 0 0 1-4.8 4.8l-5.1 5.1a1.6 1.6 0 1 1-2.3-2.3l5.1-5.1A3.8 3.8 0 0 1 11.7 1l-2.3 2.3 2.3 2.3L14 3.3Z" /></svg>,
+  'trajectory:information': ({ size = 16, className }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true" className={className}><circle cx="8" cy="8" r="6.7" /><circle cx="8" cy="5.5" r=".85" fill="currentColor" stroke="none" /><path d="M8 7.75v3.4" strokeWidth="1.8" /></svg>,
+  'trajectory:compacted': ({ size = 16, className }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}><path d="m2.5 2.5 3.75 3.75M3 6.25h3.25V3M13.5 2.5 9.75 6.25M13 6.25H9.75V3M2.5 13.5l3.75-3.75M3 9.75h3.25V13M13.5 13.5l-3.75-3.75M13 9.75H9.75V13" /></svg>,
+};
 
 const BOX = 'M4 3.5h10A1.5 1.5 0 0 1 15.500 5v8a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 13V5A1.500 1.500 0 0 1 4 3.500z';
 const RING = 'M9 2.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13z';
 const dot = (cx: number, cy: number, r = 0.95) => <circle cx={cx} cy={cy} r={r} fill="currentColor" stroke="none" />;
 
-const SYMBOLS = {
+const LEGACY_SYMBOLS = {
   book: <path d="M9 5.250C7.500 4.200 5.500 3.900 3 4.200v9.300c2.500-.3 4.500 0 6 1.050 1.500-1.050 3.500-1.350 6-1.050V4.200c-2.500-.3-4.500 0-6 1.050zM9 5.250v9.300" />,
   download: (
     <>
@@ -151,30 +193,26 @@ const SYMBOLS = {
   ),
 } satisfies Record<string, ReactNode>;
 
-export type SymbolName = keyof typeof SYMBOLS;
-export const SYMBOL_NAMES = Object.keys(SYMBOLS) as SymbolName[];
+const GLYPHS: Record<string, Glyph> = {
+  ...namedGlyphs(SharedIcons, 'common', (name) => name.endsWith('Icon') && name !== 'MetaIcon', (name) => name.slice(0, -4)),
+  ...namedGlyphs(SessionHistoryIcons, 'history', (name) => name.startsWith('Icon') || name === 'EjunzLogo', (name) => name === 'EjunzLogo' ? name : name.slice(4)),
+  ...BUILTIN_GLYPHS,
+  ...Object.fromEntries(Object.entries(LEGACY_SYMBOLS).map(([name, glyph]) => [name, ({ size = 18, className }: GlyphProps) => (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      {glyph}
+    </svg>
+  )])),
+};
 
-export interface SymbolProps {
+export type SymbolName = keyof typeof GLYPHS;
+export const SYMBOL_NAMES = Object.keys(GLYPHS).sort() as SymbolName[];
+
+export interface SymbolProps extends GlyphProps {
   name: SymbolName;
-  size?: number;
-  className?: string;
 }
 
+/** One name-addressable entry point for built-in UI glyphs and Symbols. */
 export function Symbol({ name, size = 18, className }: SymbolProps) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 18 18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      {SYMBOLS[name]}
-    </svg>
-  );
+  const Glyph = GLYPHS[name];
+  return Glyph ? <Glyph size={size} className={className} /> : null;
 }

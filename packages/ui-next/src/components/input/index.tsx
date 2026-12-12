@@ -9,6 +9,7 @@ import {
   type RefAttributes,
 } from "react";
 
+import { Symbol } from "../symbol";
 import { useControllable } from "../../share/internal/controllable";
 import { cx } from "../../share/internal/cx";
 import { useRefraction } from "../../share/internal/refraction";
@@ -80,9 +81,7 @@ export const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInp
             inputRef.current?.focus();
           }}
         >
-          <svg viewBox="0 0 16 16" fill="currentColor" fillRule="evenodd" aria-hidden>
-            <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1ZM8.00 8.99 9.80 10.79 10.79 9.80 8.99 8.00 10.79 6.20 9.80 5.21 8.00 7.01 6.20 5.21 5.21 6.20 7.01 8.00 5.21 9.80 6.20 10.79Z" />
-          </svg>
+          <Symbol name="control:clear" size={16} />
         </button>
       ) : null}
     </div>

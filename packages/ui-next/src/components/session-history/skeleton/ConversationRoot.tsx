@@ -13,10 +13,11 @@ interface ConversationRootProps {
     chat: ReactNode;
     trajectory: ReactNode;
     composer: ReactNode;
+    composerBackground?: 'gradient' | 'transparent';
     hideHeader?: boolean;
 }
 
-export function ConversationRoot({ blank, title, renaming, titleEditor, actions, view, onViewChange, chat, trajectory, composer, hideHeader = false }: ConversationRootProps) {
+export function ConversationRoot({ blank, title, renaming, titleEditor, actions, view, onViewChange, chat, trajectory, composer, composerBackground = 'gradient', hideHeader = false }: ConversationRootProps) {
     const composerSeatRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const seat = composerSeatRef.current;
@@ -29,7 +30,7 @@ export function ConversationRoot({ blank, title, renaming, titleEditor, actions,
         return () => observer.disconnect();
     }, []);
 
-    return <div className={css.root} data-phase="active">
+    return <div className={css.root} data-phase="active" data-composer-background={composerBackground}>
         <header className={`${css.header}${blank || hideHeader ? ` ${css.headerHidden}` : ''}`}>
             <div className={css.titleRow}>
                 <div className={css.titleCluster}>

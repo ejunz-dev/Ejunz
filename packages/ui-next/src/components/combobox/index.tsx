@@ -17,6 +17,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { Symbol } from "../symbol";
 import { Input } from "../input";
 import { useControllable } from "../../share/internal/controllable";
 import { cx } from "../../share/internal/cx";
@@ -456,9 +457,7 @@ export const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<H
           else show();
         }}
       >
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M4.5 6.5 8 10l3.5-3.5" />
-        </svg>
+        <Symbol name="history:chevron-down-outline-14" size={16} />
       </button>
       {name != null && <input type="hidden" name={name} value={value ?? ""} disabled={props.disabled} />}
       {mounted &&
@@ -499,9 +498,7 @@ export const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<H
               >
                 <span>{labelOf(item)}</span>
                 {item.value === value && (
-                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="m3.5 8.5 3 3 6-7" />
-                  </svg>
+                  <Symbol name="history:check-outline-16" size={16} />
                 )}
               </div>
             ))}

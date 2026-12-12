@@ -107,6 +107,7 @@ html:has(.desk) body {
 
 .desk-topbar__side--left { flex: 1 1 auto; }
 .desk-topbar__nav { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; height: 100%; }
+.desk-topbar__side--right .desk-topbar__nav-toggle { display: none; flex: none; justify-content: center; width: 34px; padding: 0; }
 .desk-topbar__items {
   display: flex;
   flex: 1 1 auto;
@@ -121,8 +122,8 @@ html:has(.desk) body {
 }
 .desk-topbar__items::-webkit-scrollbar { display: none; }
 .desk-topbar__nav-item { flex: none; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
-.desk-topbar__nav-item.is-active { background: rgb(255 255 255 / 13%); color: var(--fg); }
 .desk-topbar__side--right { flex: none; gap: 2px; }
+.desk-topbar__desktop-actions { display: flex; align-items: center; gap: 2px; }
 
 .desk-brand {
   display: flex;
@@ -139,41 +140,24 @@ html:has(.desk) body {
   mix-blend-mode: screen;
 }
 
-.desk-app {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  max-width: min(320px, 40vw);
-  height: calc(var(--tb-h) - 6px);
-  padding: 0 8px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: rgb(237 237 237 / 86%);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color .12s, color .12s;
-}
-
-.desk-app--idle { cursor: default; }
-
-.desk-app:hover,
-.desk-app[aria-expanded="true"] { background: rgb(255 255 255 / 13%); color: var(--fg); }
-
-.desk-app--idle:hover { background: transparent; color: rgb(237 237 237 / 86%); }
-
-.desk-app__name,
-.desk-app__detail {
+.desk-sidebar-wrapper.lg-sidebar-wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  --lg-sidebar-inset: 0px;
+  --lg-sidebar-width: 264px;
+  --lg-sidebar-width-mobile: min(84vw, 320px);
 }
 
-.desk-app__detail { color: rgb(237 237 237 / 55%); font-weight: 400; }
-
-.desk-app svg { flex: none; }
+.desk-mobile-sidebar.lg-sidebar-panel { border-radius: 0 16px 16px 0; }
+.desk-mobile-sidebar__header { flex-direction: row; align-items: center; justify-content: space-between; min-height: 56px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; }
+.desk-mobile-sidebar__brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.desk-mobile-sidebar__brand img { display: block; width: auto; height: 20px; }
+.desk-mobile-sidebar__close { display: grid; flex: none; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.desk-mobile-sidebar__close:hover { background: rgb(255 255 255 / 10%); }
 
 .desk-footer {
   display: flex;
@@ -270,7 +254,6 @@ html:has(.desk) body {
 }
 
 .desk-menu { position: relative; }
-.desk-menu--app .desk-menu__panel { right: auto; left: 0; }
 
 .desk-menu__panel {
   position: absolute;
@@ -320,6 +303,9 @@ html:has(.desk) body {
 }
 
 .desk-menu__item:disabled { opacity: .5; cursor: default; }
+
+.desk:has(.desk-window-switcher) .desk-workspace { z-index: 75; }
+.desk:has(.desk-window-switcher) .desk-widgets { opacity: .2; filter: blur(16px); }
 
 .desk-workspace {
   position: absolute;
@@ -376,20 +362,6 @@ html:has(.desk) body {
 .desk-widgets .nodes-desktop-mcp__header h2 { color: #ededed; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .desk-widgets :is(.nodes-desktop-mcp, .nodes-desktop-widget-error) { background: rgb(8 8 8 / 94%); }
-}
-
-/* Groupspace follows Unkernel's Terminal glass: the title stays solid, while
-   the frame clears and the content body tints and blurs the wallpaper behind it. */
-.desk:not(.is-compact) .desk-container--groupspace:not(.is-max) { background: transparent; }
-.desk:not(.is-compact) .desk-container--groupspace:not(.is-max) > .desk-container__body.uix-shell {
-  background: rgb(8 8 8 / 60%);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  backdrop-filter: blur(20px) saturate(1.5);
-}
-.desk.theme--light:not(.is-compact) .desk-container--groupspace:not(.is-max) > .desk-container__body.uix-shell { background: rgb(255 255 255 / 72%); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .desk:not(.is-compact) .desk-container--groupspace:not(.is-max) > .desk-container__body.uix-shell { background: rgb(8 8 8 / 94%); }
-  .desk.theme--light:not(.is-compact) .desk-container--groupspace:not(.is-max) > .desk-container__body.uix-shell { background: rgb(255 255 255 / 94%); }
 }
 
 .desk .ea-selectionToolbar {
@@ -804,8 +776,14 @@ html:has(.desk) body {
 @media (pointer: coarse) {
   .desk { --tb-h: 40px; --win-title: 40px; }
   .desk.is-compact .desk-container__title { height: 34px; }
-  .desk-topbar__btn,
-  .desk-app { min-width: 34px; }
+  .desk-topbar__btn { min-width: 34px; }
+}
+
+@media (max-width: 700px) {
+  .desk-topbar__nav { flex: none; }
+  .desk-topbar__items { display: none; }
+  .desk-topbar__desktop-actions { display: none; }
+  .desk-topbar__side--right .desk-topbar__nav-toggle { display: inline-flex; }
 }
 
 @media (any-pointer: coarse) {
@@ -862,7 +840,6 @@ html:has(.desk) body {
 
 .desk.theme--light .desk-topbar { text-shadow: none; }
 .desk.theme--light.is-compact .desk-topbar { background: rgb(255 255 255 / 92%); }
-.desk.theme--light .desk-app[aria-expanded="true"],
 .desk.theme--light .desk-topbar__link:hover,
 .desk.theme--light .desk-footer__link:hover { background: rgb(0 0 0 / 6%); color: #171717; }
 .desk.theme--light .desk-container__btn:hover { background: rgb(0 0 0 / 6%); color: #171717; }
@@ -911,4 +888,6 @@ html:has(.desk) body {
   --bd-surface: #fff;
   --bd-ink: #171717;
   --bd-line: #eaeaea;
+  --lp-bg-page: #fff;
+  --lp-bg-card: #fafafa;
 }

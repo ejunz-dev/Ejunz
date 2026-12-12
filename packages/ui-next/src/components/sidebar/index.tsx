@@ -25,6 +25,7 @@ import {
 import { createPortal, flushSync } from "react-dom";
 
 import { Button, type ButtonProps } from "../button";
+import { Symbol } from "../symbol";
 import { useControllable } from "../../share/internal/controllable";
 import { cx } from "../../share/internal/cx";
 import { useLayout } from "../../share/internal/layout";
@@ -300,18 +301,8 @@ export const Sidebar: ForwardRefExoticComponent<SidebarProps & RefAttributes<HTM
   );
 });
 
-const sidebarIcon = (
-  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
-    <rect x="2.25" y="3.75" width="13.5" height="10.5" rx="2.75" />
-    <path d="M6.75 3.75v10.5" />
-  </svg>
-);
-
-const chevron = (
-  <svg className="lg-sidebar-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="m3.5 1.5 3.5 3.5-3.5 3.5" />
-  </svg>
-);
+const sidebarIcon = <Symbol name="sidebar" size={18} />;
+const chevron = <Symbol name="history:chevron-right-outline-14" size={10} className="lg-sidebar-chevron" />;
 
 /**
  * A glass button that shows and hides the sidebar. In the sidebar's header it's

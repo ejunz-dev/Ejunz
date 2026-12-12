@@ -449,7 +449,9 @@ function shellStore() {
     try {
         const system = host.Ejunz?.model?.system as { get?: (key: string) => unknown } | undefined;
         if (!system?.get) return { desktopPrefs: null };
-        return { desktopPrefs: system.get('desktop.prefs') ?? null };
+        return {
+            desktopPrefs: system.get('desktop.prefs') ?? null,
+        };
     } catch (error) {
         console.error(error);
         return { desktopPrefs: null };
