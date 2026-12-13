@@ -120,6 +120,7 @@ export function Tooltip({
   const wrapperRef = useRef<HTMLElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const timers = useRef<{ show?: ReturnType<typeof setTimeout>; hide?: ReturnType<typeof setTimeout> }>({});
+  const pinned = useRef(false);
   const controlled = isOpen !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = useState(isDefaultOpen);
   const open = controlled ? isOpen : uncontrolledOpen;
@@ -144,10 +145,22 @@ export function Tooltip({
 
   const requestClose = useCallback(() => {
     clearTimers();
+    pinned.current = false;
     if (!open) return;
     if (!controlled) setUncontrolledOpen(false);
     onOpenChange?.(false);
   }, [clearTimers, controlled, onOpenChange, open]);
+
+  const togglePinned = useCallback(() => {
+    clearTimers();
+    if (!isEnabled) return;
+    if (pinned.current) {
+      requestClose();
+      return;
+    }
+    pinned.current = true;
+    requestOpen();
+  }, [clearTimers, isEnabled, requestClose, requestOpen]);
 
   const scheduleOpen = useCallback(() => {
     clearTimers();
@@ -156,6 +169,7 @@ export function Tooltip({
   }, [clearTimers, delay, isEnabled, open, requestOpen]);
 
   const scheduleClose = useCallback(() => {
+    if (pinned.current) return;
     if (timers.current.show) clearTimeout(timers.current.show);
     timers.current.show = undefined;
     if (timers.current.hide) clearTimeout(timers.current.hide);
@@ -216,6 +230,7 @@ export function Tooltip({
   useEffect(() => {
     if (isEnabled) return;
     clearTimers();
+    pinned.current = false;
     if (!controlled) setUncontrolledOpen(false);
   }, [clearTimers, controlled, isEnabled]);
 
@@ -232,6 +247,7 @@ export function Tooltip({
 
   const onBlurCapture = (event: FocusEvent<HTMLElement>) => {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+    pinned.current = false;
     scheduleClose();
   };
 
@@ -251,6 +267,7 @@ export function Tooltip({
         tabIndex={textOnly ? 0 : undefined}
         onPointerEnter={(event) => event.pointerType !== "touch" && scheduleOpen()}
         onPointerLeave={scheduleClose}
+        onClick={togglePinned}
         onFocusCapture={requestOpen}
         onBlurCapture={onBlurCapture}
         onKeyDown={(event) => event.key === "Escape" && requestClose()}

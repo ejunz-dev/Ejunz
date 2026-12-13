@@ -1,19 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUiContext } from '../context/page-data';
-import { useRouteMap } from '../hooks/use-route-map';
 import { i18n } from '../service/i18n';
-import { Icon, type IconSource } from '../components/icon';
+import { Icon } from '../components/icon';
 import { containerSectionForPage } from '../registry/container';
 import { useContainerSession } from '../containers/session';
-
-interface NavItem {
-  name: string;
-  displayName?: string;
-  args?: Record<string, string>;
-  prefix?: string;
-  href?: string;
-  icon?: IconSource;
-}
+import { readApps, type AppItem } from './app-items';
 
 function pageKey(name: string, template: string): string {
   if (name === 'desktop') return name;
@@ -21,34 +12,20 @@ function pageKey(name: string, template: string): string {
   return fromTemplate || name;
 }
 
-function isDesktop(page: string): boolean {
-  return page === 'desktop';
-}
-
-function isActive(item: NavItem, page: string): boolean {
+function isActive(item: AppItem, page: string): boolean {
   if (item.prefix) return page === item.name || page.startsWith(item.prefix);
   return page === item.name;
 }
 
-function isNavigable(item: NavItem, routeMap: Record<string, string>): boolean {
-  return Boolean(item.href || routeMap[item.name]);
-}
-
-function readNavItems(value: unknown): NavItem[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is NavItem => !!item && typeof item === 'object' && typeof item.name === 'string');
-}
-
 export function Apps({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ui = useUiContext();
-  const routeMap = useRouteMap();
   const session = useContainerSession();
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(0);
   const items = useMemo(
-    () => readNavItems(ui.navItems).filter((item) => !isDesktop(item.name) && isNavigable(item, routeMap)),
-    [routeMap, ui.navItems],
+    () => readApps(ui.apps),
+    [ui.apps],
   );
   const shown = useMemo(() => {
     const text = query.trim().toLowerCase();

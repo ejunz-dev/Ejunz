@@ -41,7 +41,7 @@ export { i18n } from './service/i18n';
 export { WallpaperSetting } from './components/wallpaper/WallpaperSetting';
 export { DockSettings } from './components/Dock/DockSettings';
 export { KeyboardHelp } from './components/KeyboardHelp';
-export { saveFooter, useFooterChanged } from './components/Dock/footer';
+export { saveDock, useDockChanged } from './components/Dock/dock-pins';
 export { saveDesktop, useDesktopChanged } from './components/wallpaper/wallpaper';
 export { useContainerNavigate as useDeskNavigate } from './containers/session';
 export {

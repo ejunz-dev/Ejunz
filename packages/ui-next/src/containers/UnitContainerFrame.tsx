@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useRef, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
+import { Suspense, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { PageDataProvider } from '../context/page-data';
 import { i18n } from '../service/i18n';
 import { Menu } from '../components/menu';
@@ -13,6 +13,17 @@ import { ContainerPageNavigation, pageEntry, useContainerSession, type Container
 import './container.css';
 
 type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+
+const windowMenuGlassStyle = {
+  '--lg-glass-depth': 0.55,
+  '--lg-glass-bend': 1.7,
+  '--lg-glass-dispersion': 1.4,
+  '--lg-glass-zoom': 1.29,
+  '--lg-blur': '6.5px',
+  '--lg-filter': 'saturate(1)',
+  '--lg-glass': 'rgb(255 255 255 / 0.03)',
+  '--lg-rim-shine': 0.8,
+} as CSSProperties;
 
 function usePageVersion(name: string) {
   const slot = `page:${name}` as `page:${string}`;
@@ -160,6 +171,7 @@ export function ContainerFrame({ win }: { win: ContainerWindow }) {
             className="desk-container__window-menu"
             aria-label={i18n('Window menu')}
             align="start"
+            glassStyle={windowMenuGlassStyle}
             items={[
               { label: i18n('Home Screen'), onSelect: session.minimizeAll },
               { label: i18n('All Windows'), onSelect: () => session.setWindowSwitcherOpen(true) },

@@ -2,7 +2,7 @@ import type { PageData } from '../context/page-data';
 import { endpoints } from '../globals';
 import { isSudoUrl } from '../components/sudo/sudo';
 
-const SHELL_KEYS = ['navItems', 'navDropdown', 'groupspaceItems', 'localeList', 'settingsFamilies', 'settingsItems', 'settingsSystemFamilies', 'containerRoutes', 'joinedDomains', 'domain', 'domainId', 'navBrandUrl', 'navBrandLogo', 'desktopColumns', 'desktopPrefs', 'footerPins'];
+const SHELL_KEYS = ['navItems', 'apps', 'navDropdown', 'groupspaceItems', 'localeList', 'settingsFamilies', 'settingsItems', 'settingsSystemFamilies', 'containerRoutes', 'joinedDomains', 'domain', 'domainId', 'navBrandUrl', 'navBrandLogo', 'desktopColumns', 'desktopPrefs', 'dockPins'];
 
 export class PageRedirectError extends Error {
   constructor(readonly url: string) {

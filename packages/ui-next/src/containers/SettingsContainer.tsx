@@ -10,7 +10,7 @@ import { pageComponent } from '../registry/page';
 import { containerSectionForPage } from '../registry/container';
 import { DockSettings } from '../components/Dock/DockSettings';
 import { WallpaperSetting } from '../components/wallpaper/WallpaperSetting';
-import { useFooterChanged, saveFooter } from '../components/Dock/footer';
+import { useDockChanged, saveDock } from '../components/Dock/dock-pins';
 import { useDesktopChanged, saveDesktop } from '../components/wallpaper/wallpaper';
 import { KeyboardHelp } from '../components/KeyboardHelp';
 import { loadPage, PageRedirectError } from '../desktop/load-page';
@@ -284,7 +284,7 @@ export default function ManageSetting() {
   const buildUrl = useBuildUrl();
   const replaceContainerUrl = useContainerReplaceUrl();
   const desktopChanged = useDesktopChanged();
-  const footerChanged = useFooterChanged();
+  const dockChanged = useDockChanged();
   const initialSystemData = pageKey(data.name, data.template) === 'manage_setting' && Array.isArray(data.args.settings) ? data : null;
   const [panelHistory, setPanelHistory] = useState(() => initialPanelHistory(data));
   const panelLocation = panelHistory.entries[panelHistory.index] || { family: '', itemId: null };
@@ -560,7 +560,7 @@ export default function ManageSetting() {
         setSavedSystemValues(systemValues);
       }
       if (desktopChanged) await saveDesktop();
-      if (footerChanged) await saveFooter();
+      if (dockChanged) await saveDock();
       let reload = false;
       if (theme !== (user.theme === 'dark' ? 'dark' : 'light')) {
         await savePreference(buildUrl('set_theme', { theme }), i18n('Could not save the theme.'));
@@ -615,7 +615,7 @@ export default function ManageSetting() {
   const themeDirty = theme !== (user.theme === 'dark' ? 'dark' : 'light');
   const dirtyIds = new Set([
     desktopChanged ? 'desktop' : '',
-    footerChanged ? 'footer' : '',
+    dockChanged ? 'dock' : '',
     languageDirty ? 'language' : '',
     themeDirty ? 'theme' : '',
     systemDirty ? 'system' : '',
@@ -780,7 +780,7 @@ export default function ManageSetting() {
                 {current?.description ? <p>{i18n(current.description)}</p> : null}
               </header>
               {active === 'desktop' ? <WallpaperSetting /> : null}
-              {active === 'footer' ? <DockSettings /> : null}
+              {active === 'dock' ? <DockSettings /> : null}
               {active === 'language' ? (
                 <label className="desk-settings__choice">
                   <span className="desk-settings__choice-name">{i18n('Language')}</span>

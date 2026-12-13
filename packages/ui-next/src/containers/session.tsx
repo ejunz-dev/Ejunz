@@ -10,15 +10,7 @@ import { loadPage, PageRedirectError } from '../desktop/load-page';
 import { isSudoUrl, requestSudo } from '../components/sudo/sudo';
 import { desktopBus } from '../desktop/bus';
 import { containerSectionForPage } from '../registry/container';
-
-type NavItem = {
-  name: string;
-  displayName?: string;
-  args?: Record<string, string>;
-  prefix?: string;
-  href?: string;
-  icon?: unknown;
-};
+import { readApps, type AppItem } from '../desktop/app-items';
 
 function pageKey(name: string, template: string): string {
   if (name === 'desktop') return name;
@@ -26,14 +18,9 @@ function pageKey(name: string, template: string): string {
   return fromTemplate || name;
 }
 
-function isActive(item: NavItem, page: string): boolean {
+function isActive(item: AppItem, page: string): boolean {
   if (item.prefix) return page === item.name || page.startsWith(item.prefix);
   return page === item.name;
-}
-
-function readNavItems(value: unknown): NavItem[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is NavItem => !!item && typeof item === 'object' && typeof item.name === 'string');
 }
 
 export type ContainerRect = { x: number; y: number; w: number; h: number };
@@ -59,7 +46,7 @@ type SessionValue = {
   windowSwitcherOpen: boolean;
   setWindowSwitcherOpen: (open: boolean) => void;
   workspaceRef: RefObject<HTMLDivElement | null>;
-  openItem: (item: NavItem) => void;
+  openItem: (item: AppItem) => void;
   openSudoContainer: () => void;
   focus: (id: string) => void;
   close: (id: string, animate?: boolean) => void;
@@ -111,7 +98,7 @@ export function pageEntry(data: PageData): PageEntry | undefined {
   return store.getDefault(`page:${data.name}` as `page:${string}`);
 }
 
-function titleFor(data: PageData, items: NavItem[]): string {
+function titleFor(data: PageData, items: AppItem[]): string {
   const page = pageKey(data.name, data.template);
   const section = containerSectionForPage(page, data.args.UiContext);
   const launchPage = typeof section?.launchPage === 'string' ? section.launchPage : '';
@@ -121,7 +108,7 @@ function titleFor(data: PageData, items: NavItem[]): string {
   return i18n(launcher?.displayName || match?.displayName || match?.name || containerName || page || data.name || 'Ejunz');
 }
 
-function matches(win: ContainerWindow, item: NavItem): boolean {
+function matches(win: ContainerWindow, item: AppItem): boolean {
   const route = pageKey(win.page.name, win.page.template);
   const context = win.page.args.UiContext;
   const currentSection = containerSectionForPage(route, context);
@@ -136,7 +123,7 @@ export function ContainerSession({ children }: { children: ReactNode }) {
   const buildUrl = useBuildUrl();
   const shellRef = useRef(shell);
   shellRef.current = shell;
-  const items = readNavItems(shell.args.UiContext?.navItems);
+  const items = readApps(shell.args.UiContext?.apps);
   const itemsRef = useRef(items);
   itemsRef.current = items;
   const idRef = useRef(0);
@@ -277,7 +264,7 @@ export function ContainerSession({ children }: { children: ReactNode }) {
     history.replaceState({ url }, '', url);
   }, []);
 
-  const openItem = useCallback((item: NavItem) => {
+  const openItem = useCallback((item: AppItem) => {
     const entry = store.getDefault(`page:${item.name}` as `page:${string}`) as PageEntry | undefined;
     const href = item.href || buildUrl(item.name, item.args);
     if (item.name === 'desktop') {

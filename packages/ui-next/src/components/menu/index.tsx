@@ -4,6 +4,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ForwardRefExoticComponent,
   type HTMLAttributes,
   type ReactNode,
@@ -28,6 +29,8 @@ export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
   icon?: ReactNode;
   /** The trigger edge the menu lines up with as it opens across it: its end is the right edge, and the left where text runs right to left. */
   align?: "start" | "end";
+  /** The glass surface's appearance. */
+  glassStyle?: CSSProperties;
 }
 
 // Ahead of its first opening the card is there for a few frames, too faint to
@@ -56,11 +59,11 @@ const ellipsis = <Symbol name="history:ellipsis-outline-16" size={16} />;
 export const Menu: ForwardRefExoticComponent<MenuProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   MenuProps
->(function Menu({ items, "aria-label": label, icon = ellipsis, align = "end", className, ...props }, ref) {
+>(function Menu({ items, "aria-label": label, icon = ellipsis, align = "end", glassStyle, className, ...props }, ref) {
   const [phase, setPhase] = useState<Phase>("closed");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const surfaceRef = useRef<HTMLSpanElement>(null);
+  const surfaceRef = useRef<HTMLDivElement>(null);
   const glyphRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const plateRef = useRef<HTMLSpanElement>(null);
@@ -283,7 +286,7 @@ export const Menu: ForwardRefExoticComponent<MenuProps & RefAttributes<HTMLDivEl
           data-lg-extent=""
           data-align={align}
         >
-          <Surface at={surfaceRef} />
+          <Surface at={surfaceRef} style={glassStyle} />
           <span ref={glyphRef} className="lg-menu-glyph" aria-hidden>
             {icon}
           </span>

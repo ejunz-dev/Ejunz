@@ -108,7 +108,7 @@ export const RouterProvider: React.FC<React.PropsWithChildren> = ({ children }) 
             // Shell injections are added by the initial HTML renderer. JSON
             // page-data responses omit them, so navigation must preserve these
             // while replacing page/domain-specific context values.
-            for (const key of ['navItems', 'groupspaceItems']) {
+            for (const key of ['navItems', 'apps', 'groupspaceItems']) {
               if (nextUiContext[key] === undefined && previousUiContext[key] !== undefined) {
                 nextUiContext[key] = previousUiContext[key];
               }

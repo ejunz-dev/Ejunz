@@ -2,22 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefO
 import { usePageData, useUiContext } from '../../context/page-data';
 import { setTileLocator } from '../../desktop/fx';
 import { useBuildUrl } from '../../hooks/use-build-url';
-import { useRouteMap } from '../../hooks/use-route-map';
 import { i18n } from '../../service/i18n';
-import { footerShown, useFooterPins } from './footer';
+import { dockShown, useDockPins } from './dock-pins';
 import { containerSectionForPage } from '../../registry/container';
 import { useContainerSession } from '../../containers/session';
 import { Symbol } from '../symbol';
-import type { IconSource } from '../icon';
-
-interface NavItem {
-  name: string;
-  displayName?: string;
-  args?: Record<string, string>;
-  prefix?: string;
-  href?: string;
-  icon?: IconSource;
-}
+import { readApps, type AppItem } from '../../desktop/app-items';
 
 function pageKey(name: string, template: string): string {
   if (name === 'desktop') return name;
@@ -25,27 +15,13 @@ function pageKey(name: string, template: string): string {
   return fromTemplate || name;
 }
 
-function isDesktop(page: string): boolean {
-  return page === 'desktop';
-}
-
-function isActive(item: NavItem, page: string): boolean {
+function isActive(item: AppItem, page: string): boolean {
   if (item.prefix) return page === item.name || page.startsWith(item.prefix);
   return page === item.name;
 }
 
-function isNavigable(item: NavItem, routeMap: Record<string, string>): boolean {
-  return Boolean(item.href || routeMap[item.name]);
-}
-
-function readNavItems(value: unknown): NavItem[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is NavItem => !!item && typeof item === 'object' && typeof item.name === 'string');
-}
-
-function tilesFor(items: NavItem[], routeMap: Record<string, string>): NavItem[] {
-  const visible = items.filter((item) => !isDesktop(item.name) && isNavigable(item, routeMap));
-  return visible.filter((item) => footerShown(item.name, visible.map((entry) => entry.name)));
+function tilesFor(items: AppItem[]): AppItem[] {
+  return items.filter((item) => dockShown(item.name, items.map((entry) => entry.name)));
 }
 
 const MAG_MAX = 1.3;
@@ -277,7 +253,6 @@ export interface DockProps {
 export function Dock({ appsOpen, onToggleApps, covered, compact, getIcon }: DockProps) {
   const { name, template } = usePageData();
   const ui = useUiContext();
-  const routeMap = useRouteMap();
   const buildUrl = useBuildUrl();
   const session = useContainerSession();
   const dockRef = useRef<HTMLElement>(null);
@@ -286,8 +261,8 @@ export function Dock({ appsOpen, onToggleApps, covered, compact, getIcon }: Dock
   const labelRef = useRef<HTMLDivElement>(null);
   const edgeRef = useRef<HTMLDivElement>(null);
   const page = pageKey(name, template);
-  useFooterPins();
-  const tiles = tilesFor(readNavItems(ui.navItems), routeMap);
+  useDockPins();
+  const tiles = tilesFor(readApps(ui.apps));
   const hidden = useReveal(dockRef, edgeRef, covered);
   useMagnify(pillRef, stripRef, tiles.length, compact);
   useScrollFlag(stripRef, tiles.length);
@@ -309,7 +284,7 @@ export function Dock({ appsOpen, onToggleApps, covered, compact, getIcon }: Dock
 
   return (
     <>
-      <footer className={`desk-nav${covered ? ' is-auto' : ''}${hidden ? ' is-hidden' : ''}`} id="footer" ref={dockRef} aria-label={i18n('Desktop')}>
+      <footer className={`desk-nav${covered ? ' is-auto' : ''}${hidden ? ' is-hidden' : ''}`} id="dock" ref={dockRef} aria-label={i18n('Desktop')}>
         <div className="desk-nav__label" ref={labelRef} aria-hidden><span /></div>
         <div className="desk-nav__pill" ref={pillRef}>
           <button

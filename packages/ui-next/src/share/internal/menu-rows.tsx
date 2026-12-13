@@ -1,7 +1,7 @@
-import type { JSX, ReactNode, RefObject } from "react";
+import type { CSSProperties, JSX, ReactNode, RefObject } from "react";
 
+import { Glass } from "../../components/glass";
 import { stretches } from "./press";
-import { useRefraction } from "./refraction";
 import { createSpring } from "./spring";
 
 export interface MenuItem {
@@ -17,9 +17,8 @@ export type MenuEntry = MenuItem | "separator";
 
 // A menu card's glass, there only while the menu is: it bends what's behind
 // it as any glass does (see refraction.ts).
-export function Surface({ at }: { at: RefObject<HTMLSpanElement | null> }): JSX.Element {
-  useRefraction(at);
-  return <span ref={at} className="lg-glass lg-menu-surface" aria-hidden />;
+export function Surface({ at, style }: { at: RefObject<HTMLDivElement | null>; style?: CSSProperties }): JSX.Element {
+  return <Glass ref={at} className="lg-menu-surface" style={style} aria-hidden />;
 }
 
 /** What a menu's card lists, over the plate that lights the row under the pointer. */

@@ -11,7 +11,7 @@ function storedPins(value: unknown): string[] | null | undefined {
 }
 
 function bootPins(): string[] | null {
-  return storedPins(injectedValue('footerPins')) ?? null;
+  return storedPins(injectedValue('dockPins')) ?? null;
 }
 
 let pins: string[] | null = bootPins();
@@ -37,19 +37,19 @@ function sameList(left: string[], right: string[]) {
   return right.every((name) => names.has(name));
 }
 
-export function footerPins(): string[] | null {
+export function dockPins(): string[] | null {
   return pins;
 }
 
-export function footerShown(name: string, all: string[]): boolean {
+export function dockShown(name: string, all: string[]): boolean {
   return namesOf(pins, all).includes(name);
 }
 
-export function footerDraftShown(name: string, all: string[]): boolean {
+export function dockDraftShown(name: string, all: string[]): boolean {
   return namesOf(draft === undefined ? pins : draft, all).includes(name);
 }
 
-export function toggleFooter(name: string, all: string[]) {
+export function toggleDock(name: string, all: string[]) {
   catalog = all;
   const applied = namesOf(pins, all);
   const current = namesOf(draft === undefined ? pins : draft, all);
@@ -61,23 +61,23 @@ export function toggleFooter(name: string, all: string[]) {
   emit();
 }
 
-export function footerChanged(): boolean {
+export function dockChanged(): boolean {
   return draft !== undefined;
 }
 
-export async function saveFooter(all: string[] = catalog) {
+export async function saveDock(all: string[] = catalog) {
   if (draft === undefined) return;
   const list = all.length ? all : catalog;
   const chosen = list.length ? namesOf(draft, list) : (draft ?? []);
   const next = list.length > 0 && chosen.length === list.length ? null : chosen;
   const domainId = String(injectedValue('domainId') || 'system');
-  await putSetting('footer.pins', { pins: next, domainId });
+  await putSetting('dock.pins', { pins: next, domainId });
   pins = next;
   draft = undefined;
   emit();
 }
 
-export function useFooterRevision(): number {
+export function useDockRevision(): number {
   return useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
@@ -87,22 +87,22 @@ export function useFooterRevision(): number {
   );
 }
 
-export function useFooterPins(): string[] | null {
+export function useDockPins(): string[] | null {
   return useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    footerPins,
+    dockPins,
   );
 }
 
-export function useFooterChanged(): boolean {
+export function useDockChanged(): boolean {
   return useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    footerChanged,
+    dockChanged,
   );
 }

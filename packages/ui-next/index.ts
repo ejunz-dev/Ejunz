@@ -323,20 +323,28 @@ function iconSource(value: unknown): { src: string } | { text: string } | undefi
     return undefined;
 }
 
-function buildNavItems(handler: any) {
-    const nodes = host.Ejunz?.ui?.getNodes?.('Nav') || [];
+function buildRegisteredItems(nodes: any[], handler: any) {
     return nodes.filter((item: any) => item.checker(handler)).map((item: any) => {
         const rawArgs = typeof item.args === 'function' ? item.args(handler) : item.args || {};
-        const args = Object.fromEntries(Object.entries(rawArgs).filter(([key, value]) => key !== 'prefix' && key !== 'displayName' && key !== 'icon' && ['string', 'number', 'boolean'].includes(typeof value)));
+        const args = Object.fromEntries(Object.entries(rawArgs).filter(([key, value]) => key !== 'href' && key !== 'prefix' && key !== 'displayName' && key !== 'icon' && ['string', 'number', 'boolean'].includes(typeof value)));
         const icon = iconSource(item.icon ?? rawArgs.icon);
         return {
             name: String(item.name),
             ...((item.displayName || rawArgs.displayName) ? { displayName: String(item.displayName || rawArgs.displayName) } : {}),
             args,
+            ...(rawArgs.href ? { href: String(rawArgs.href) } : {}),
             ...(rawArgs.prefix ? { prefix: String(rawArgs.prefix) } : {}),
             ...(icon ? { icon } : {}),
         };
     });
+}
+
+function buildApps(handler: any) {
+    return buildRegisteredItems(host.Ejunz?.ui?.getNodes?.('Apps') || [], handler);
+}
+
+function buildNavItems(handler: any) {
+    return buildRegisteredItems(host.Ejunz?.ui?.getNodes?.('Nav') || [], handler);
 }
 
 function buildNavDropdown(handler: any) {
@@ -448,9 +456,10 @@ async function buildShellContext(handler: any) {
 function shellStore() {
     try {
         const system = host.Ejunz?.model?.system as { get?: (key: string) => unknown } | undefined;
-        if (!system?.get) return { desktopPrefs: null };
+        if (!system?.get) return { desktopPrefs: null, dockPins: null };
         return {
             desktopPrefs: system.get('desktop.prefs') ?? null,
+            dockPins: system.get('dock.pins') ?? null,
         };
     } catch (error) {
         console.error(error);
@@ -521,6 +530,7 @@ export async function apply(ctx: Context) {
                         UiContext: {
                             ...context.handler.UiContext,
                             navItems: buildNavItems(context.handler),
+                            apps: buildApps(context.handler),
                             navDropdown: buildNavDropdown(context.handler),
                             groupspaceItems: buildGroupspaceItems(context.handler),
                             localeList: buildLocaleList(),
@@ -578,6 +588,7 @@ export async function apply(ctx: Context) {
                         UiContext: {
                             ...context.handler.UiContext,
                             navItems: buildNavItems(context.handler),
+                            apps: buildApps(context.handler),
                             navDropdown: buildNavDropdown(context.handler),
                             groupspaceItems: buildGroupspaceItems(context.handler),
                             localeList: buildLocaleList(),
