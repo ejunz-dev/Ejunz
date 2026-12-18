@@ -1,0 +1,27 @@
+{
+  "name": "@ejunz/ea-core",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Agent kernel: mechanism and extension contracts.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contracts": "./src/contracts/index.ts",
+    "./kernel": "./src/kernel/index.ts",
+    "./agent": "./src/kernel/agent.ts",
+    "./agent-loop": "./src/kernel/agent-loop.ts",
+    "./llm": "./src/kernel/llm.ts",
+    "./scope": "./src/kernel/scope.ts",
+    "./session": "./src/kernel/session.ts",
+    "./system-prompt": "./src/kernel/system-prompt.ts",
+    "./tools": "./src/tools/index.ts",
+    "./bundle": "./src/kernel/bundle.ts",
+    "./runtime": "./src/runtime.ts",
+    "./bus": "./src/bus.ts"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@ejunz/cordis": "workspace:^"
+  }
+}
