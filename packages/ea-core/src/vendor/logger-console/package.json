@@ -1,14 +1,14 @@
 {
   "name": "@ejunz/cordis-plugin-logger-console",
   "description": "Console logger exporter for cordis",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ejunz-dev/ejunz-agent.git",
-    "directory": "vendor/logger-console"
+    "url": "git+https://github.com/ejunz-dev/Ejunz.git",
+    "directory": "packages/ea-core/src/vendor/logger-console"
   },
   "type": "module",
   "main": "lib/index.js",

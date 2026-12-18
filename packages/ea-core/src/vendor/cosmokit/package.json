@@ -1,14 +1,14 @@
 {
   "name": "@ejunz/cosmokit",
   "description": "A collection of common utilities",
-  "version": "1.8.2",
+  "version": "1.9.0",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ejunz-dev/ejunz-agent.git",
-    "directory": "vendor/cosmokit"
+    "url": "git+https://github.com/ejunz-dev/Ejunz.git",
+    "directory": "packages/ea-core/src/vendor/cosmokit"
   },
   "type": "module",
   "main": "lib/index.js",
@@ -22,7 +22,7 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "lib/*.js",
+    "lib/index.js",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "src"

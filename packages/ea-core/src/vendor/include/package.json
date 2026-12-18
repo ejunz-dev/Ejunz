@@ -1,14 +1,14 @@
 {
   "name": "@ejunz/cordis-plugin-include",
   "description": "Include files in cordis configurations",
-  "version": "1.0.6",
+  "version": "1.1.0",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ejunz-dev/ejunz-agent.git",
-    "directory": "vendor/include"
+    "url": "git+https://github.com/ejunz-dev/Ejunz.git",
+    "directory": "packages/ea-core/src/vendor/include"
   },
   "type": "module",
   "main": "lib/index.js",
@@ -30,8 +30,8 @@
   "author": "Shigma <shigma10826@gmail.com>",
   "license": "MIT",
   "peerDependencies": {
-    "@ejunz/cordis": "workspace:^",
-    "@ejunz/cordis-plugin-loader": "workspace:^"
+    "@ejunz/cordis-plugin-loader": "workspace:^",
+    "@ejunz/cordis": "workspace:^"
   },
   "dependencies": {
     "@ejunz/cosmokit": "workspace:^",

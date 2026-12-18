@@ -1,14 +1,14 @@
 {
   "name": "@ejunz/cordis-plugin-hmr",
   "description": "Hot Module Replacement Plugin for Cordis",
-  "version": "1.0.16",
+  "version": "1.1.0",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ejunz-dev/ejunz-agent.git",
-    "directory": "vendor/hmr"
+    "url": "git+https://github.com/ejunz-dev/Ejunz.git",
+    "directory": "packages/ea-core/src/vendor/hmr"
   },
   "type": "module",
   "main": "lib/index.js",
@@ -22,7 +22,7 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "lib/*.js",
+    "lib/index.js",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "src"
@@ -37,19 +37,19 @@
     },
     "description": {
       "en": "Hot Module Replacement",
-      "zh": "模块热替换"
+      "zh": "\u6a21\u5757\u70ed\u66ff\u6362"
     }
   },
   "peerDependencies": {
-    "@ejunz/cordis": "workspace:^",
-    "@ejunz/cordis-plugin-timer": "workspace:^"
+    "@ejunz/cordis-plugin-timer": "workspace:^",
+    "@ejunz/cordis": "workspace:^"
   },
   "dependencies": {
     "@babel/code-frame": "^7.29.0",
-    "@ejunz/cosmokit": "workspace:^",
-    "@ejunz/schemastery": "workspace:^",
     "chokidar": "^4.0.3",
-    "picomatch": "^4.0.3"
+    "@ejunz/cosmokit": "workspace:^",
+    "picomatch": "^4.0.3",
+    "@ejunz/schemastery": "workspace:^"
   },
   "devDependencies": {
     "@types/babel__code-frame": "^7.27.0",

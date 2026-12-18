@@ -1,14 +1,14 @@
 {
   "name": "@ejunz/cordis-plugin-timer",
   "description": "Timer service for cordis",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ejunz-dev/ejunz-agent.git",
-    "directory": "vendor/timer"
+    "url": "git+https://github.com/ejunz-dev/Ejunz.git",
+    "directory": "packages/ea-core/src/vendor/timer"
   },
   "type": "module",
   "main": "lib/index.js",
@@ -19,13 +19,15 @@
       "default": "./lib/index.js"
     },
     "./src/*": "./src/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "files": [
     "lib/index.js",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
-    "src"
+    "src",
+    "locale"
   ],
   "author": "Shigma <shigma10826@gmail.com>",
   "license": "MIT",

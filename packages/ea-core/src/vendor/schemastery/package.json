@@ -1,14 +1,14 @@
 {
   "name": "@ejunz/schemastery",
   "description": "Type driven schema validator",
-  "version": "3.18.1",
+  "version": "3.19.0",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ejunz-dev/ejunz-agent.git",
-    "directory": "vendor/schemastery"
+    "url": "git+https://github.com/ejunz-dev/Ejunz.git",
+    "directory": "packages/ea-core/src/vendor/schemastery"
   },
   "type": "module",
   "main": "lib/index.cjs",
@@ -33,7 +33,7 @@
   "author": "Shigma <shigma10826@gmail.com>",
   "license": "MIT",
   "dependencies": {
-    "@ejunz/cosmokit": "workspace:^",
-    "@standard-schema/spec": "^1.1.0"
+    "@standard-schema/spec": "^1.1.0",
+    "@ejunz/cosmokit": "workspace:^"
   }
 }
