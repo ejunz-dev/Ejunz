@@ -1,27 +1,74 @@
 {
   "name": "@ejunz/ea-core",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Agent kernel: mechanism and extension contracts.",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "files": [
+    "lib",
+    "README.md"
+  ],
   "exports": {
-    ".": "./src/index.ts",
-    "./contracts": "./src/contracts/index.ts",
-    "./kernel": "./src/kernel/index.ts",
-    "./agent": "./src/kernel/agent.ts",
-    "./agent-loop": "./src/kernel/agent-loop.ts",
-    "./llm": "./src/kernel/llm.ts",
-    "./scope": "./src/kernel/scope.ts",
-    "./session": "./src/kernel/session.ts",
-    "./system-prompt": "./src/kernel/system-prompt.ts",
-    "./tools": "./src/tools/index.ts",
-    "./bundle": "./src/kernel/bundle.ts",
-    "./runtime": "./src/runtime.ts",
-    "./bus": "./src/bus.ts"
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./contracts": {
+      "types": "./lib/contracts/index.d.ts",
+      "default": "./lib/contracts/index.js"
+    },
+    "./kernel": {
+      "types": "./lib/kernel/index.d.ts",
+      "default": "./lib/kernel/index.js"
+    },
+    "./agent": {
+      "types": "./lib/kernel/agent.d.ts",
+      "default": "./lib/kernel/agent.js"
+    },
+    "./agent-loop": {
+      "types": "./lib/kernel/agent-loop.d.ts",
+      "default": "./lib/kernel/agent-loop.js"
+    },
+    "./llm": {
+      "types": "./lib/kernel/llm.d.ts",
+      "default": "./lib/kernel/llm.js"
+    },
+    "./scope": {
+      "types": "./lib/kernel/scope.d.ts",
+      "default": "./lib/kernel/scope.js"
+    },
+    "./session": {
+      "types": "./lib/kernel/session.d.ts",
+      "default": "./lib/kernel/session.js"
+    },
+    "./system-prompt": {
+      "types": "./lib/kernel/system-prompt.d.ts",
+      "default": "./lib/kernel/system-prompt.js"
+    },
+    "./tools": {
+      "types": "./lib/tools/index.d.ts",
+      "default": "./lib/tools/index.js"
+    },
+    "./bundle": {
+      "types": "./lib/kernel/bundle.d.ts",
+      "default": "./lib/kernel/bundle.js"
+    },
+    "./runtime": {
+      "types": "./lib/runtime.d.ts",
+      "default": "./lib/runtime.js"
+    },
+    "./bus": {
+      "types": "./lib/bus.d.ts",
+      "default": "./lib/bus.js"
+    }
   },
   "scripts": {
+    "build": "tsc -p tsconfig-build.json",
+    "prepack": "tsc -p tsconfig-build.json",
     "test": "node --test tests/*.test.ts"
   },
   "dependencies": {
-    "@ejunz/cordis": "workspace:^"
+    "@ejunz/cordis": "^4.0.1"
   }
 }

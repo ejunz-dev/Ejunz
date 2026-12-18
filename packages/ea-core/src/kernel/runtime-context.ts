@@ -1,4 +1,5 @@
-import type { ContentBlock, ContextSnapshotSection, MessageSource } from '../contracts/llm.ts'
+import type { ContextSnapshotSection, MessageSource } from '../contracts/llm.ts'
+import type { ContentBlock } from '../contracts/tool.ts'
 import type { Session } from './session.ts'
 
 const CLEARED = '<system-reminder>\nCurrent runtime context: none. Earlier runtime-context snapshots no longer apply.\n</system-reminder>'

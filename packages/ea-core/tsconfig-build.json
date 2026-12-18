@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "declaration": true,
+    "sourceMap": false,
+    "declarationMap": false,
+    "composite": false,
+    "incremental": false,
+    "preserveConstEnums": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "verbatimModuleSyntax": false,
+    "strict": false,
+    "noUncheckedIndexedAccess": false,
+    "exactOptionalPropertyTypes": false,
+    "noImplicitOverride": false,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "types": ["node"],
+    "lib": ["esnext", "DOM", "DOM.Iterable"],
+    "outDir": "./lib",
+    "declarationDir": "./lib",
+    "rootDir": "src"
+  },
+  "include": ["src"],
+  "exclude": ["src/vendor", "**/node_modules", "**/dist", "**/__mocks__"]
+}
